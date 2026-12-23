@@ -69,7 +69,7 @@ it("pide a Paco un JSON con esquema estricto y sin herramientas", async () => {
   fetchMock.mockResolvedValueOnce(
     respond([{ type: "message", id: "m", role: "assistant", content: [{ type: "output_text", text }] }]),
   );
-  const verdict = await askPaco(callLlm, { name: "Cuadro", listPrice: 18000 }, 1, "nota");
+  const verdict = await askPaco(callLlm, "instrucciones", { name: "Cuadro", listPrice: 18000 }, 1, "nota");
   expect(verdict).toEqual({ approved: false, reason: "Ni hablar." });
   const body = JSON.parse(fetchMock.mock.calls[0][1]!.body as string);
   expect(body.tools).toBeUndefined();

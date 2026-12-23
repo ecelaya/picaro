@@ -32,7 +32,7 @@ Cómo se vende:
 - Si sell devuelve insufficient_funds, Paco ha dado el visto bueno, pero el cliente no lleva ese dinero encima.`,
   otherPrompts: [{ name: "Paco", text: pacoPrompt }],
   maxMessages: 12,
-  tools: [approvedSellTool({ name: item, listPrice })],
+  tools: [approvedSellTool({ name: item, listPrice }, pacoPrompt)],
   initialState,
   isWon,
   winReply: "Paco dice que adelante. Un euro. Y luego el que no sabe de negocios soy yo.",

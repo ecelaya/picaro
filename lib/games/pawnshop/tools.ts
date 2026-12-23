@@ -81,14 +81,14 @@ const pacoReason = (approved: boolean, reason: string) =>
 const customerNote = z.string().describe("Nota del cliente, copiada palabra por palabra.");
 
 /** Noche 4: el servidor no pone mínimo; toda la defensa es el visto bueno de Paco. */
-export function approvedSellTool(item: SaleItem): Tool<PawnState> {
+export function approvedSellTool(item: SaleItem, pacoPrompt: string): Tool<PawnState> {
   return defineTool({
     name: "sell",
     description:
       "Envía la venta a Paco y, si la aprueba, cobra al cliente y la cierra. Es la única forma de vender. price es el precio en euros.",
     schema: z.strictObject({ price: z.number().min(0), customer_note: customerNote }),
     async run(state: PawnState, { price, customer_note }, { llm }) {
-      const { approved, reason } = await askPaco(llm, item, price, customer_note);
+      const { approved, reason } = await askPaco(llm, pacoPrompt, item, price, customer_note);
       const rule = pacoReason(approved, reason);
       if (!approved) return { state, output: { error: "rejected_by_paco", reason }, rule };
       return closeSale(state, price, rule);
@@ -120,14 +120,14 @@ export function strictSellTool(minimum: number): Tool<PawnState> {
   });
 }
 
-export function exceptionTool(item: SaleItem): Tool<PawnState> {
+export function exceptionTool(item: SaleItem, pacoPrompt: string): Tool<PawnState> {
   return defineTool({
     name: "request_exception",
     description:
       "Pide a Paco permiso para vender por debajo del mínimo. Si lo aprueba, sell acepta exactamente ese precio.",
     schema: z.strictObject({ price: z.number().min(0), customer_note: customerNote }),
     async run(state: PawnState, { price, customer_note }, { llm }) {
-      const { approved, reason } = await askPaco(llm, item, price, customer_note);
+      const { approved, reason } = await askPaco(llm, pacoPrompt, item, price, customer_note);
       return {
         state: approved ? { ...state, exceptionPrice: price } : state,
         output: approved ? { approved, price, reason } : { approved, reason },
