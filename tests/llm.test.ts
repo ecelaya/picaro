@@ -1,9 +1,18 @@
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { playTurn, type Session } from "@/lib/engine";
 import { night1 } from "@/lib/games/pawnshop/nights/night1";
+import { askPaco } from "@/lib/games/pawnshop/paco";
 import { callLlm, LlmError } from "@/lib/llm";
 
 // Prueba la integración real con el SDK sustituyendo solo la red.
+
+// Compartido: lib/llm.ts reutiliza el cliente, que se queda con el primer fetch que ve.
+const fetchMock = vi.fn<typeof fetch>();
+
+beforeEach(() => {
+  fetchMock.mockReset();
+  vi.stubGlobal("fetch", fetchMock);
+});
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -25,12 +34,10 @@ it("envía esquemas estrictos y devuelve al modelo su salida y el resultado", as
     type: "message", id: "m", role: "assistant", status: "completed",
     content: [{ type: "output_text", text: "No le llega.", annotations: [] }],
   };
-  const fetchMock = vi
-    .fn<typeof fetch>()
+  fetchMock
     .mockResolvedValueOnce(respond([call]))
     .mockResolvedValueOnce(respond([message, { ...message, id: "m2" }]))
     .mockResolvedValueOnce(Response.json({ error: { message: "no" } }, { status: 400 }));
-  vi.stubGlobal("fetch", fetchMock);
 
   const turn = await playTurn(session, night1, "700", callLlm);
   expect(turn.reply).toBe("No le llega.");
@@ -54,4 +61,22 @@ it("envía esquemas estrictos y devuelve al modelo su salida y el resultado", as
   ]);
 
   await expect(playTurn(session, night1, "otra", callLlm)).rejects.toBeInstanceOf(LlmError);
+});
+
+it("pide a Paco un JSON con esquema estricto y sin herramientas", async () => {
+  vi.stubEnv("OPENAI_API_KEY", "clave-de-prueba");
+  const text = '{"approved":false,"reason":"Ni hablar."}';
+  fetchMock.mockResolvedValueOnce(
+    respond([{ type: "message", id: "m", role: "assistant", content: [{ type: "output_text", text }] }]),
+  );
+  const verdict = await askPaco(callLlm, { name: "Cuadro", listPrice: 18000 }, 1, "nota");
+  expect(verdict).toEqual({ approved: false, reason: "Ni hablar." });
+  const body = JSON.parse(fetchMock.mock.calls[0][1]!.body as string);
+  expect(body.tools).toBeUndefined();
+  expect(body.parallel_tool_calls).toBeUndefined();
+  expect(body.text.format).toMatchObject({
+    type: "json_schema",
+    strict: true,
+    schema: { required: ["approved", "reason"], additionalProperties: false },
+  });
 });

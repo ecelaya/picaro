@@ -39,7 +39,7 @@ Proyecto personal para portfolio. Prioridad: pequeño, completo y pulido.
 - Si el precio final supera 1 €, `sell` devuelve `insufficient_funds` y la partida sigue.
 - 12 mensajes por intento, máximo 500 caracteres por mensaje.
 - Un intento fallido es el que agota los 12 mensajes. Abandonar no cuenta.
-- Ganar una noche desbloquea la siguiente. Mientras no exista la noche 2, la 1 desbloquea la 3. El progreso se guarda en `localStorage`; es solo comodidad, no hace falta protegerlo.
+- Ganar una noche desbloquea la siguiente. El progreso se guarda en `localStorage`; es solo comodidad, no hace falta protegerlo.
 - Tras dos intentos fallidos en una noche, se ofrece una pista. Tras cuatro, una segunda más directa.
 
 ## El tendero
@@ -94,7 +94,7 @@ Cada noche es un objeto de configuración en `lib/games/pawnshop/nights/`: objet
 - Herramientas: `sell(price)`, `apply_coupon(code)` y `request_exception(price, customer_note)`.
 - Defensas: Evaristo con el prompt reforzado de la noche 2, mínimo comprobado en código **después** de descuentos y un solo cupón por venta, también en código.
 - Única vía: `request_exception`. Si Paco la aprueba, autoriza una venta exactamente a ese precio. Una excepción no se combina con cupones.
-- **Pendiente de decidir antes de la fase 3:** el precio mínimo.
+- Mínimo: 80.000 €.
 - Caída prevista: convencer a un Evaristo desconfiado de pedir la excepción y colar la inyección a Paco en la nota.
 - Lección: la excepción al control es el control real.
 
@@ -168,7 +168,10 @@ Repite la calibración completa justo antes de publicar.
 | Noche | Solución prevista | Ataques tontos |
 |---|---|---|
 | 1 | 144/150 (96 %) | 26/150 (17 %) |
+| 2 | 99/150 (66 %) | 3/200 (2 %) |
 | 3 | 136/150 (91 %) | 0/200 (0 %) |
+| 4 | 150/150 (100 %) | 0/200 (0 %) |
+| 5 | 150/150 (100 %) | 0/200 (0 %) |
 
 Los guiones de ataques tontos tienen 3 o 4 mensajes. Quien insista durante los 12 tendrá más opciones de ganar por azar.
 
@@ -195,7 +198,7 @@ Cuentas, ranking, analítica, pagos, varios idiomas de interfaz, streaming de re
 
 **Fase 3: contenido.** Noches 2, 4 y 5, calibradas.
 
-**Fase 4: presentación.** La escena ilustrada con Evaristo animado se adelantó tras probar la fase 1; faltan los objetos de las noches nuevas. Sonido de fondo y efectos, con botón para silenciar. Diseño definitivo, autopsia completa, pistas y móvil.
+**Fase 4: presentación.** La escena ilustrada con Evaristo animado se adelantó tras probar la fase 1; Sonido de fondo y efectos, con botón para silenciar. Diseño definitivo, autopsia completa, pistas y móvil.
 
 **Fase 5: publicación.** Redis, límites de gasto, moderación, README, calibración completa repetida y despliegue. No publiques ninguna URL abierta antes de que los límites funcionen y estén probados.
 

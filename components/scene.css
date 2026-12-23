@@ -13,6 +13,12 @@
 .chain { fill: none; stroke: #d9a441; stroke-width: 4; stroke-dasharray: 6 4; }
 .hand { stroke: #3b2a1a; stroke-width: 3.5; stroke-linecap: round; }
 .second-hand { stroke: #a23a4a; stroke-width: 1.5; transform-origin: 670px 545px; animation: turn 60s steps(60) infinite; }
+.f-hole { fill: none; stroke: #2a1510; stroke-width: 3.5; stroke-linecap: round; }
+.egg-band { fill: none; stroke: #f0c766; stroke-width: 5; }
+.egg-band.thin { stroke-width: 2.5; stroke-linejoin: round; }
+.bars { fill: none; stroke: #0b1512; stroke-width: 7; }
+.handset { transform-origin: 238px 550px; }
+[data-mood="thinking"] .handset { animation: ring 0.16s linear infinite alternate; }
 .sparkle { fill: #fff; transform-origin: 700px 494px; animation: sparkle 3.6s ease-in-out infinite; }
 .pendulum { transform-origin: 732px 246px; animation: swing 1s ease-in-out infinite alternate; }
 .lamp { transform-origin: 530px 0; animation: sway 5s ease-in-out infinite alternate; }
@@ -72,6 +78,7 @@
 [data-mood="lost"] .brow.left { transform: translateY(5px) rotate(12deg); }
 [data-mood="lost"] .brow.right { transform: translateY(5px) rotate(-12deg); }
 
+@keyframes ring { from { transform: rotate(-3deg); } to { transform: rotate(3deg) translateY(-3px); } }
 @keyframes turn { to { transform: rotate(360deg); } }
 @keyframes swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
 @keyframes sway { from { transform: rotate(-0.8deg); } to { transform: rotate(0.8deg); } }

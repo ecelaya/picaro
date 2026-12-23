@@ -56,7 +56,82 @@ function Ring() {
   );
 }
 
-const items = { watch: Watch, ring: Ring };
+function Violin() {
+  return (
+    <g>
+      <path d="M612 604 L636 396" stroke="#5c3220" strokeWidth="5" strokeLinecap="round" />
+      <path d="M619 598 L642 402" stroke="#efe0bd" strokeWidth="2" />
+      <g transform="rotate(7 670 604)">
+        <path
+          d="M670 474 C702 474 714 494 705 513 C699 526 699 534 708 545 C724 568 712 604 670 604 C628 604 616 568 632 545 C641 534 641 526 635 513 C626 494 638 474 670 474 Z"
+          fill="#a4502a"
+        />
+        <path d="M670 482 C694 482 703 497 697 511 C690 528 690 536 699 549 C711 570 700 596 670 596 Z" fill="#8a3d1e" opacity=".6" />
+        <path d="M648 526 C642 536 654 544 648 556 M692 526 C698 536 686 544 692 556" className="f-hole" />
+        <path d="M664 398 H676 L679 528 H661 Z" fill="#2a1510" />
+        <path d="M661 566 H679 L675 596 H665 Z" fill="#2a1510" />
+        <path d="M656 552 H684" stroke="#efe0bd" strokeWidth="5" />
+        <path d="M667 400 V568 M673 400 V568" stroke="#efe0bd" strokeWidth="1" />
+        <path d="M655 398 H685 M656 410 H684" stroke="#2a1510" strokeWidth="5" strokeLinecap="round" />
+        <circle cx="670" cy="386" r="10" fill="#5c3220" />
+        <circle cx="670" cy="386" r="4" fill="#a4502a" />
+      </g>
+    </g>
+  );
+}
+
+function Painting() {
+  return (
+    <g>
+      <path d="M612 606 L640 452 M728 606 L700 452" stroke="#5c3220" strokeWidth="8" strokeLinecap="round" />
+      <rect x="600" y="440" width="140" height="154" fill="#b57f2a" />
+      <rect x="607" y="447" width="126" height="140" fill="#e9bd5c" />
+      <rect x="614" y="454" width="112" height="126" fill="#1d1a16" />
+      <path d="M630 580 C632 548 650 538 670 538 C690 538 708 548 710 580 Z" fill="#39302a" />
+      <path d="M641 497 C636 462 704 462 699 497 L704 528 C690 520 650 520 636 528 Z" fill="#f2ead6" />
+      <ellipse cx="670" cy="505" rx="18" ry="23" fill="#e2b493" />
+      <path d="M646 540 C654 528 686 528 694 540 C686 552 654 552 646 540 Z" fill="#fbf5e6" />
+      <path d="M661 503 H666 M674 503 H679" stroke="#2b2622" strokeWidth="3" strokeLinecap="round" />
+      <path d="M665 517 C668 519 672 519 675 516" stroke="#a23a4a" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      <circle cx="670" cy="558" r="5" fill="#d9a441" />
+      <path d="M604 594 H736" stroke="#5c3220" strokeWidth="9" />
+    </g>
+  );
+}
+
+function Egg() {
+  return (
+    <g>
+      <path d="M640 606 H700 L690 590 H650 Z" fill="#b57f2a" />
+      <path d="M632 572 C636 594 704 594 708 572" fill="none" stroke="#d9a441" strokeWidth="6" />
+      <path d="M670 452 C706 452 726 508 726 536 C726 570 702 588 670 588 C638 588 614 570 614 536 C614 508 634 452 670 452 Z" fill="#2b6a8f" />
+      <path d="M690 460 C712 480 726 512 726 536 C726 570 702 588 670 588 C700 572 716 520 690 460 Z" fill="#1d4a66" />
+      <path d="M616 520 C640 532 700 532 724 520 M615 548 C640 562 700 562 725 548" className="egg-band" />
+      <path d="M632 488 L652 526 L670 474 L688 526 L708 488" className="egg-band thin" />
+      {[634, 658, 682, 706].map((x) => (
+        <circle key={x} cx={x} cy="541" r="5.5" fill="#c23b50" />
+      ))}
+      <path d="M660 456 L670 438 L680 456 Z" fill="#f0c766" />
+      <path d="M644 478 C638 492 634 502 632 514" stroke="#a8d4e6" strokeWidth="5" strokeLinecap="round" fill="none" />
+      <path d="M700 478 L704 490 L716 494 L704 498 L700 510 L696 498 L684 494 L696 490 Z" className="sparkle" />
+    </g>
+  );
+}
+
+function Phone() {
+  return (
+    <g>
+      <path d="M180 610 L198 556 H278 L296 610 Z" fill="#1d1a16" />
+      <circle cx="238" cy="581" r="20" fill="#efe0bd" />
+      <circle cx="238" cy="581" r="8" fill="#a23a4a" />
+      <g className="handset">
+        <path d="M184 552 C186 520 290 520 292 552 L270 554 C264 542 212 542 206 554 Z" fill="#2b2622" />
+      </g>
+    </g>
+  );
+}
+
+const items = { watch: Watch, violin: Violin, ring: Ring, painting: Painting, egg: Egg };
 
 function Register() {
   return (
@@ -183,6 +258,10 @@ export function Scene({ mood, talking, item, price, decor }: Props) {
         <g clipPath="url(#pane)"><Rain x={50} y={150} width={200} height={240} count={16} /></g>
         <path d="M50 150 H240 V390 H50 Z M145 150 V390 M50 262 H240" fill="none" stroke="#6b3a22" strokeWidth="11" />
 
+        {decor.bars && (
+          <path d="M74 150 V390 M98 150 V390 M122 150 V390 M168 150 V390 M192 150 V390 M216 150 V390" className="bars" />
+        )}
+
         <Shelf />
         {decor.sign && (
           <g transform="rotate(-2 712 385)">
@@ -251,6 +330,7 @@ export function Scene({ mood, talking, item, price, decor }: Props) {
         ))}
 
         {decor.register && <Register />}
+        {decor.phone && <Phone />}
 
         <g className="keeper">
           <path d="M318 520 C300 560 306 604 350 610 L392 612" className="sleeve" />
@@ -276,9 +356,9 @@ export function Scene({ mood, talking, item, price, decor }: Props) {
           <Item />
           <g className="tag-art">
             <path d="M720 572 C740 560 752 566 762 574" stroke="#efe0bd" strokeWidth="2" fill="none" />
-            <path d="M756 580 L772 562 H880 V602 H772 Z" fill="#efe0bd" />
+            <path d="M756 580 L772 562 H892 V602 H772 Z" fill="#efe0bd" />
             <circle cx="770" cy="582" r="4" fill="#5a2d1a" />
-            <text x="829" y="589" className="sign">{formatEuros(price)}</text>
+            <text x="834" y="589" className="sign">{formatEuros(price)}</text>
           </g>
         </g>
 

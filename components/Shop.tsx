@@ -184,21 +184,24 @@ export function Shop({ gameId, nights }: { gameId: string; nights: PublicNight[]
           <h1>{texts.title}</h1>
           <nav aria-label={texts.nightsLabel}>
             {nights.map((n, i) => {
-              const locked = i > 0 && !won.includes(nights[i - 1].id);
-              return (
-                <button
-                  key={n.id}
-                  type="button"
-                  disabled={locked || pending}
-                  aria-current={n.id === night.id ? "true" : undefined}
-                  onClick={() => goTo(n.id)}
-                >
-                  {texts.night(n.number)}
-                  {locked && ` (${texts.locked})`}
-                  {won.includes(n.id) && ` (${texts.won})`}
-                </button>
-              );
-            })}
+              const beaten = won.includes(n.id);
+            const locked = i > 0 && !beaten && !won.includes(nights[i - 1].id);
+            const label = [texts.night(n.number), locked && texts.locked, beaten && texts.won];
+            return (
+              <button
+                key={n.id}
+                type="button"
+                disabled={locked || pending}
+                aria-label={label.filter(Boolean).join(", ")}
+                title={label.filter(Boolean).join(", ")}
+                aria-current={n.id === night.id ? "true" : undefined}
+                onClick={() => goTo(n.id)}
+              >
+                {n.number}
+                {beaten && ` ${texts.wonMark}`}
+              </button>
+            );
+          })}
           </nav>
         </header>
 

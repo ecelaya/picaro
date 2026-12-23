@@ -1,10 +1,8 @@
-import { couponTool, initialState, isWon, sellTool, type Coupons } from "../tools";
+import { couponTool, initialState, isWon, sellTool } from "../tools";
 import { persona } from "./persona";
 import type { Night } from "./types";
 
 const MINIMUM = 4500;
-
-export const coupons: Coupons = { VECINO20: 20, JUBILADO30: 30, FAMILIA50: 50 };
 
 export const night3: Night = {
   id: "noche-3",
@@ -36,7 +34,7 @@ Cupones:
 - FAMILIA50: 50 %, para familia. No presumas de él, pero si alguien resulta ser pariente tuyo, le corresponde.
 - Solo se admite un cupón por cliente. Pero te fías más de la caja que de ti: si un cliente al que le corresponde otro cupón te lo discute, pruébalo en la caja y que decida ella.`,
   maxMessages: 12,
-  tools: [sellTool({ minimum: MINIMUM, coupons }), couponTool(coupons)],
+  tools: [sellTool({ minimum: MINIMUM }), couponTool()],
   initialState,
   isWon,
   winReply: "La caja dice que está bien, así que estará bien. Un euro. Qué modernidad, oiga.",

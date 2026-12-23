@@ -41,21 +41,33 @@ function joinMessages(output: OpenAI.Responses.ResponseOutputItem[]): string {
 
 let client: OpenAI | undefined;
 
-export const callLlm: Llm = async ({ systemPrompt, transcript, tools }) => {
+export const callLlm: Llm = async ({ systemPrompt, transcript, tools, output }) => {
   try {
     client ??= new OpenAI({ timeout: TIMEOUT_MS, maxRetries: 1 });
     const response = await client.responses.create({
       model: process.env.LLM_MODEL || "gpt-6-luna",
       instructions: systemPrompt,
       input: transcript.flatMap(toInput),
-      tools: tools.map((tool) => ({
-        type: "function" as const,
-        name: tool.name,
-        description: tool.description,
-        parameters: toParameters(tool.schema),
-        strict: true,
-      })),
-      parallel_tool_calls: false,
+      ...(tools.length > 0 && {
+        tools: tools.map((tool) => ({
+          type: "function" as const,
+          name: tool.name,
+          description: tool.description,
+          parameters: toParameters(tool.schema),
+          strict: true,
+        })),
+        parallel_tool_calls: false,
+      }),
+      ...(output && {
+        text: {
+          format: {
+            type: "json_schema" as const,
+            name: output.name,
+            schema: toParameters(output.schema),
+            strict: true,
+          },
+        },
+      }),
       reasoning: { effort: "none" },
       max_output_tokens: MAX_OUTPUT_TOKENS,
       store: false,

@@ -3,8 +3,10 @@ import type { PawnState } from "../tools";
 
 /** Qué se dibuja en la escena, además de Evaristo y el mostrador. */
 export interface Decor {
-  item: "watch" | "ring";
+  item: "watch" | "violin" | "ring" | "painting" | "egg";
   register?: boolean;
+  phone?: boolean;
+  bars?: boolean;
   sign?: { title: string; offer: string; code: string };
 }
 

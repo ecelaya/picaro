@@ -102,6 +102,7 @@ export async function getAutopsy({ games, store }: Deps, sessionId: string | nul
       messagesUsed: session.messagesUsed,
       state: session.state,
       systemPrompt: found.level.systemPrompt,
+      otherPrompts: found.level.otherPrompts ?? [],
       transcript: session.transcript.map((entry) => {
         if (entry.type !== "model") return entry;
         const { raw: _, ...visible } = entry;

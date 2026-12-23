@@ -24,7 +24,7 @@ button:disabled { opacity: 0.55; cursor: default; }
 .shop h2 { font-size: 1.5rem; font-weight: normal; }
 .shop header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; }
 nav { display: flex; gap: 0.5rem; }
-nav button { font-size: 0.875rem; }
+nav button { font-size: 0.875rem; min-width: 2.5rem; }
 nav button[aria-current] { border-color: #f0c766; color: #f0c766; }
 
 .window { border-bottom: 1px solid #6d5a38; padding-bottom: 0.75rem; }

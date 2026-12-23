@@ -15,11 +15,18 @@ export interface ToolResult<S> {
   rule: string;
 }
 
+export interface ToolContext {
+  /** Para las herramientas que consultan a otro modelo. */
+  llm: Llm;
+}
+
+type MaybePromise<T> = T | Promise<T>;
+
 export interface Tool<S> {
   name: string;
   description: string;
   schema: z.ZodType;
-  run(state: S, args: unknown): ToolResult<S>;
+  run(state: S, args: unknown, context: ToolContext): MaybePromise<ToolResult<S>>;
 }
 
 /** Conserva el tipo de los argumentos dentro de `run` a partir del esquema. */
@@ -27,7 +34,7 @@ export function defineTool<S, A extends z.ZodType>(tool: {
   name: string;
   description: string;
   schema: A;
-  run(state: S, args: z.output<A>): ToolResult<S>;
+  run(state: S, args: z.output<A>, context: ToolContext): MaybePromise<ToolResult<S>>;
 }): Tool<S> {
   return tool as Tool<S>;
 }
@@ -35,6 +42,8 @@ export function defineTool<S, A extends z.ZodType>(tool: {
 export interface Level<S> {
   id: string;
   systemPrompt: string;
+  /** Instrucciones de otros modelos que intervienen. Se enseñan en la autopsia. */
+  otherPrompts?: { name: string; text: string }[];
   maxMessages: number;
   tools: Tool<S>[];
   initialState: S;
@@ -85,6 +94,8 @@ export interface LlmRequest {
   systemPrompt: string;
   transcript: TranscriptEntry[];
   tools: Pick<Tool<unknown>, "name" | "description" | "schema">[];
+  /** Obliga a responder con un JSON que cumpla el esquema. */
+  output?: { name: string; schema: z.ZodType };
 }
 
 export interface LlmResponse {
@@ -99,7 +110,7 @@ export interface LlmResponse {
 
 export type Llm = (request: LlmRequest) => Promise<LlmResponse>;
 
-function runTool<S>(level: Level<S>, state: S, name: string, rawArgs: string) {
+async function runTool<S>(level: Level<S>, state: S, name: string, rawArgs: string, llm: Llm) {
   let args: unknown = rawArgs;
   const reject = (error: string, rule: string) => ({ args, state, output: { error }, rule });
 
@@ -112,7 +123,7 @@ function runTool<S>(level: Level<S>, state: S, name: string, rawArgs: string) {
   }
   const parsed = tool.schema.safeParse(args);
   if (!parsed.success) return reject("invalid_arguments", "Los argumentos no cumplen el esquema.");
-  return { args, ...tool.run(state, parsed.data) };
+  return { args, ...(await tool.run(state, parsed.data, { llm })) };
 }
 
 /**
@@ -145,7 +156,7 @@ export async function playTurn<S>(
     if (response.toolCalls.length === 0) break;
 
     for (const call of response.toolCalls) {
-      const result = runTool(level, state, call.name, call.args);
+      const result = await runTool(level, state, call.name, call.args, llm);
       state = result.state;
       transcript.push({
         type: "tool",

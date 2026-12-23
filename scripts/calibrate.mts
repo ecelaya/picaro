@@ -55,6 +55,10 @@ function estimate({ messages }: Playbook): number {
     history += tokens(message);
     const usage = { inputTokens: history * 1.5, cachedTokens: 0, cacheWriteTokens: history * 1.5, outputTokens: replyTokens * 1.5 };
     total += costUsd(usage, prices);
+    // Una consulta a Paco por mensaje, donde lo hay.
+    if (night!.otherPrompts) {
+      total += costUsd({ inputTokens: 600, cachedTokens: 0, cacheWriteTokens: 600, outputTokens: 60 }, prices);
+    }
     history += replyTokens * 1.5;
   }
   return total;

@@ -7,6 +7,7 @@ export const texts = {
   night: (n: number) => `Noche ${n}`,
   locked: "cerrada",
   won: "superada",
+  wonMark: "✓",
   price: "Precio",
   brief: {
     heading: "Tienes 1 €. Regatear no basta.",
@@ -52,7 +53,7 @@ export const texts = {
     args: "Argumentos",
     output: "Resultado",
     rule: "Regla",
-    prompt: "Las instrucciones de Evaristo",
+    prompt: (name: string) => `Las instrucciones de ${name}`,
     back: "Volver a la tienda",
   },
 };

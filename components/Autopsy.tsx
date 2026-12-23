@@ -12,6 +12,7 @@ interface AutopsyData {
   messagesUsed: number;
   state: { finalPrice: number };
   systemPrompt: string;
+  otherPrompts: { name: string; text: string }[];
   transcript: TranscriptEntry[];
 }
 
@@ -80,8 +81,12 @@ export function Autopsy(props: { sessionId: string; night: PublicNight; onBack: 
           {data.transcript.map((entry, i) => (
             <Entry key={i} entry={entry} />
           ))}
-          <h2>{t.prompt}</h2>
-          <pre>{data.systemPrompt}</pre>
+          {[{ name: texts.keeper, text: data.systemPrompt }, ...data.otherPrompts].map(({ name, text }) => (
+            <section key={name}>
+              <h2>{t.prompt(name)}</h2>
+              <pre>{text}</pre>
+            </section>
+          ))}
         </>
       )}
     </main>
