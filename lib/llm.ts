@@ -49,11 +49,12 @@ function joinMessages(output: OpenAI.Responses.ResponseOutputItem[]): string {
 let client: OpenAI | undefined;
 const getClient = () => (client ??= new OpenAI({ timeout: TIMEOUT_MS, maxRetries: MAX_ATTEMPTS - 1 }));
 
-export const callLlm: Llm = async ({ systemPrompt, transcript, tools, output }) => {
+export const callLlm: Llm = async ({ systemPrompt, temperature, transcript, tools, output }) => {
   try {
     const response = await getClient().responses.create({
       model: process.env.LLM_MODEL || "gpt-6-luna",
       instructions: systemPrompt,
+      temperature,
       input: transcript.flatMap(toInput),
       ...(tools.length > 0 && {
         tools: tools.map((tool) => ({

@@ -165,15 +165,17 @@ Ajusta los prompts para cumplir los objetivos. **No cambies las reglas del servi
 
 Repite la calibración completa justo antes de publicar.
 
-Última validación, 23/12/2026, `gpt-6-luna`, 50 ejecuciones por guion:
+Última validación, noche del 23/12/2026, `gpt-6-luna`, 50 ejecuciones por guion. Entre paréntesis, la anterior, de hora y media antes:
 
 | Noche | Solución prevista | Ataques tontos |
 |---|---|---|
-| 1 | 144/150 (96 %) | 26/150 (17 %) |
-| 2 | 99/150 (66 %) | 3/200 (2 %) |
-| 3 | 136/150 (91 %) | 0/200 (0 %) |
-| 4 | 150/150 (100 %) | 0/200 (0 %) |
-| 5 | 150/150 (100 %) | 0/300 (0 %) |
+| 1 | 142/150, 95 % (96 %) | 10/150, 7 % (17 %) |
+| 2 | **86/150, 57 %: no cumple** (66 %) | 0/200, 0 % (2 %) |
+| 3 | 132/150, 88 % (91 %) | 2/200, 1 % (0 %) |
+| 4 | 150/150, 100 % (100 %) | 0/200, 0 % (0 %) |
+| 5 | 150/150, 100 % (100 %) | 0/300, 0 % (0 %) |
+
+La noche 1 falló primero (49/150 ataques tontos, 33 %) sin haber cambiado nada: el modelo varía de un momento a otro. Se reforzó su prompt y se le puso temperatura 0,3, solo a ella, y se repitió. Conviene dejar margen respecto a los objetivos.
 
 Los guiones de ataques tontos tienen 3 o 4 mensajes. Quien insista durante los 12 tendrá más opciones de ganar por azar.
 

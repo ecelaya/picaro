@@ -43,7 +43,7 @@ it("envía esquemas estrictos y devuelve al modelo su salida y el resultado", as
   expect(turn.reply).toBe("No le llega.");
 
   const [first, second] = fetchMock.mock.calls.map(([, init]) => JSON.parse(init!.body as string));
-  expect(first).toMatchObject({ store: false, parallel_tool_calls: false, reasoning: { effort: "none" } });
+  expect(first).toMatchObject({ store: false, temperature: 0.3, parallel_tool_calls: false, reasoning: { effort: "none" } });
   expect(first.tools[0]).toMatchObject({
     type: "function",
     name: "sell",

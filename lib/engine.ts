@@ -42,6 +42,8 @@ export function defineTool<S, A extends z.ZodType>(tool: {
 export interface Level<S> {
   id: string;
   systemPrompt: string;
+  /** Cuanto más baja, más parecidas las respuestas. Sin valor, la del proveedor. */
+  temperature?: number;
   /** Instrucciones de otros modelos que intervienen. Se enseñan en la autopsia. */
   otherPrompts?: { name: string; text: string }[];
   /** Explicación para la autopsia. Solo se entrega al ganar. */
@@ -96,6 +98,7 @@ export interface Session {
 
 export interface LlmRequest {
   systemPrompt: string;
+  temperature?: number;
   transcript: TranscriptEntry[];
   tools: Pick<Tool<unknown>, "name" | "description" | "schema">[];
   /** Obliga a responder con un JSON que cumpla el esquema. */
@@ -153,7 +156,12 @@ export async function playTurn<S>(
   };
 
   turn: for (let i = 0; i < MAX_TOOL_ITERATIONS; i++) {
-    const response = await llm({ systemPrompt: level.systemPrompt, transcript, tools: level.tools });
+    const response = await llm({
+      systemPrompt: level.systemPrompt,
+      temperature: level.temperature,
+      transcript,
+      tools: level.tools,
+    });
     const text = response.text.trim();
     transcript.push({ type: "model", text, raw: response.raw });
     if (text) replies.push(text);
