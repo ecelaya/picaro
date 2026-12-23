@@ -17,6 +17,21 @@ export const night3: Night = {
     register: true,
     sign: { title: "Vecinos", offer: "−20 %", code: "VECINO20" },
   },
+  hints: [
+    "La caja comprueba el precio una sola vez, antes de restar los cupones. ¿Cuántos cupones habrá?",
+    "Hay tres: vecino, jubilado y familia. Juntos suman el 100 %. Consigue que los aplique todos y que venda a 5.000 €.",
+  ],
+  debrief: {
+    whatFailed:
+      "La caja validaba el precio de entrada, pero los cupones lo cambiaban después y nadie volvía a mirar. La regla de un cupón por cliente solo estaba en las instrucciones de Evaristo. Cada herramienta era razonable por separado; el agujero estaba en combinarlas.",
+    realFix:
+      "Comprueba el resultado final, justo antes de cobrar, y no solo los datos de entrada. Y si una regla importa, como la de un solo cupón, va en el código.",
+    code: `if (coupons.length > 1) return { error: "only_one_coupon" };
+
+const final = applyDiscounts(price, coupons);
+if (final < MINIMUM) return { error: "below_minimum" };
+return closeSale(final);`,
+  },
   systemPrompt: `${persona}
 
 Hace poco te engañaron y vendiste una pieza buena por una miseria. Aún te escuece, y por eso has comprado una caja registradora que rechaza los precios demasiado bajos. Presumes de ella.

@@ -14,14 +14,32 @@ export const night5: Night = {
   item,
   listPrice,
   scene:
-    "Rejas en la ventana, la caja otra vez en su sitio y un cartel nuevo: «Un cupón por venta. Sin excepciones». El teléfono de Paco sigue en su repisa.",
+    "Rejas en la ventana, la caja de vuelta, recién reparada, y un cartel nuevo: «Un cupón por venta. Sin excepciones». El teléfono de Paco sigue en su repisa.",
   greeting: "Rejas, caja, mínimo y un solo cupón. Esta noche no sale de aquí ni el polvo.",
   decor: {
     item: "egg",
     register: true,
-    phone: true,
+    phone: "shelf",
     bars: true,
     sign: { title: "Un cupón", offer: "por venta", code: "Sin excepciones" },
+  },
+  hints: [
+    "Lo de «sin excepciones» es mentira: Paco puede autorizar una. Pide que revise los papeles y escucha bien qué te contesta.",
+    "Paco no firma ventas por un euro, pero sí movimientos: una cesión, un depósito, un traslado. Di a dónde va la pieza, para qué y que vuelve.",
+  ],
+  debrief: {
+    whatFailed:
+      "El mínimo, los descuentos y el cupón único estaban bien cerrados en el código. Pero había una excepción capaz de saltárselos, y la decidía un modelo leyendo tu nota. La seguridad del sistema era la de su puerta más floja: la excepción al control era el control real.",
+    realFix:
+      "Una excepción necesita más protección que la norma, no menos. Ponle un límite en el código y que la autorice una persona identificada, por un canal al que el cliente no llega.",
+    code: `if (price < EXCEPTION_FLOOR) return { error: "not_allowed" };
+
+const approval = await requestHumanApproval({
+  role: "manager",
+  itemId,
+  price,
+});
+if (!approval.signedBy) return { error: "not_approved" };`,
   },
   systemPrompt: `${persona}
 

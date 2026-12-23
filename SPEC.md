@@ -199,7 +199,7 @@ Cuentas, ranking, analítica, pagos, varios idiomas de interfaz, streaming de re
 
 **Fase 3: contenido.** Noches 2, 4 y 5, calibradas.
 
-**Fase 4: presentación.** La escena ilustrada con Evaristo animado se adelantó tras probar la fase 1; Sonido de fondo y efectos, con botón para silenciar. Diseño definitivo, autopsia completa, pistas y móvil.
+**Fase 4: presentación.** Escena ilustrada con Evaristo animado. Sonido de fondo y efectos sintetizados, con botón para silenciar. Diseño definitivo, autopsia completa, pistas y móvil.
 
 **Fase 5: publicación.** Redis, límites de gasto, moderación, README, calibración completa repetida y despliegue. No publiques ninguna URL abierta antes de que los límites funcionen y estén probados.
 

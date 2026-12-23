@@ -7,6 +7,7 @@ import { texts } from "@/lib/games/pawnshop/texts";
 import type { Decor } from "@/lib/games/pawnshop/nights/types";
 import { Autopsy } from "./Autopsy";
 import { Scene, type Mood } from "./Scene";
+import { sound } from "./sound";
 
 export interface PublicNight {
   id: string;
@@ -17,6 +18,7 @@ export interface PublicNight {
   scene: string;
   greeting: string;
   decor: Decor;
+  hints: string[];
   maxMessages: number;
 }
 
@@ -40,18 +42,48 @@ async function post(url: string, body: unknown) {
   return { ok: response.ok, data: await response.json() };
 }
 
-function readProgress(key: string): string[] {
+/** Sin almacenamiento o con datos rotos, se juega igual: solo se pierde el recuerdo. */
+function load<T>(key: string, fallback: T): T {
   try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? "[]");
-    return Array.isArray(saved) ? saved : [];
+    return (JSON.parse(localStorage.getItem(key) ?? "null") as T) ?? fallback;
   } catch {
-    return [];
+    return fallback;
   }
 }
 
-export function Shop({ gameId, nights }: { gameId: string; nights: PublicNight[] }) {
+function save(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {}
+}
+
+function readProgress(key: string): string[] {
+  const saved = load<unknown>(key, []);
+  return Array.isArray(saved) ? saved : [];
+}
+
+function Hints({ hints }: { hints: string[] }) {
+  return hints.map((hint, i) => (
+    <details key={hint} className="hint">
+      <summary>{texts.hint(i + 1)}</summary>
+      <p>{hint}</p>
+    </details>
+  ));
+}
+
+interface Props {
+  gameId: string;
+  nights: PublicNight[];
+  /** Intentos fallidos que desbloquean cada pista. */
+  hintsAfter: number[];
+}
+
+export function Shop({ gameId, nights, hintsAfter }: Props) {
+  const failuresKey = `fallos:${gameId}`;
   const progressKey = `progreso:${gameId}`;
   const [won, setWon] = useState<string[]>([]);
+  const [failures, setFailures] = useState<Record<string, number>>({});
+  const [soundOn, setSoundOn] = useState(true);
   const [nightId, setNightId] = useState(nights[0].id);
   const [play, setPlay] = useState<Play | null>(null);
   const [lines, setLines] = useState<Line[]>([]);
@@ -73,12 +105,37 @@ export function Shop({ gameId, nights }: { gameId: string; nights: PublicNight[]
   else if (away) mood = "away";
   else if (play.status !== "playing") mood = play.status;
 
-  useEffect(() => setWon(readProgress(progressKey)), [progressKey]);
+  const hints = night.hints.filter((_, i) => (failures[night.id] ?? 0) >= hintsAfter[i]);
+  const nextNight = nights[nights.indexOf(night) + 1];
+
+  useEffect(() => {
+    setWon(readProgress(progressKey));
+    setFailures(load(failuresKey, {}));
+    const on = load("sonido", true);
+    setSoundOn(on);
+    sound.setEnabled(on);
+    return () => sound.stop();
+  }, [progressKey, failuresKey]);
+
+  const phone = Boolean(night.decor.phone);
+  useEffect(() => {
+    sound.setPlace(mood === "outside" ? "street" : "shop");
+    if (mood === "thinking" && phone) sound.phone();
+    if (mood === "won") sound.sale();
+    if (mood === "lost") sound.lightsOff();
+  }, [mood, phone]);
   useEffect(() => {
     if (playing && !pending) input.current?.focus();
   }, [playing, pending]);
   useEffect(() => {
-    log.current?.scrollTo({ top: log.current.scrollHeight });
+    const box = log.current;
+    if (!box) return;
+    const toEnd = () => box.scrollTo({ top: box.scrollHeight });
+    toEnd();
+    // El hueco encoge al abrirse el teclado del móvil, una pista o el final.
+    const observer = new ResizeObserver(toEnd);
+    observer.observe(box);
+    return () => observer.disconnect();
   }, [lines, pending]);
 
   // Mueve la boca un tiempo proporcional a lo que dice.
@@ -86,8 +143,11 @@ export function Shop({ gameId, nights }: { gameId: string; nights: PublicNight[]
   useEffect(() => {
     if (lastLine?.who !== "keeper") return;
     setTalking(true);
-    const timer = setTimeout(() => setTalking(false), Math.min(6000, 600 + lastLine.text.length * 35));
+    const duration = Math.min(6000, 600 + lastLine.text.length * 35);
+    const hush = sound.mumble(duration);
+    const timer = setTimeout(() => setTalking(false), duration);
     return () => {
+      hush();
       clearTimeout(timer);
       setTalking(false);
     };
@@ -104,12 +164,15 @@ export function Shop({ gameId, nights }: { gameId: string; nights: PublicNight[]
   }
 
   async function enter() {
+    // El navegador solo deja sonar tras un gesto; entrar en la tienda es el primero.
+    sound.start();
     setPending(true);
     setError("");
     try {
       const { ok, data } = await post("/api/session", { gameId, levelId: night.id });
       if (!ok) throw new Error(data.error);
       setPlay(data);
+      sound.doorbell();
       setLines([{ who: "keeper", text: night.greeting }]);
     } catch {
       setError(texts.errors.generic);
@@ -143,11 +206,12 @@ export function Shop({ gameId, nights }: { gameId: string; nights: PublicNight[]
         if (data.status === "won") {
           const updated = [...new Set([...readProgress(progressKey), night.id])];
           setWon(updated);
-          try {
-            localStorage.setItem(progressKey, JSON.stringify(updated));
-          } catch {
-            // Sin almacenamiento, el progreso dura lo que la pestaña.
-          }
+          save(progressKey, updated);
+        }
+        if (data.status === "lost") {
+          const updated = { ...failures, [night.id]: (failures[night.id] ?? 0) + 1 };
+          setFailures(updated);
+          save(failuresKey, updated);
         }
       } else if (data.error === "session_not_found") {
         goTo(night.id);
@@ -163,6 +227,14 @@ export function Shop({ gameId, nights }: { gameId: string; nights: PublicNight[]
     }
   }
 
+  function toggleSound() {
+    const on = !soundOn;
+    setSoundOn(on);
+    save("sonido", on);
+    sound.setEnabled(on);
+    if (on) sound.start();
+  }
+
   function onKeyDown(event: KeyboardEvent) {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
@@ -171,7 +243,14 @@ export function Shop({ gameId, nights }: { gameId: string; nights: PublicNight[]
   }
 
   if (showAutopsy && play) {
-    return <Autopsy sessionId={play.sessionId} night={night} onBack={() => setShowAutopsy(false)} />;
+    return (
+      <Autopsy
+        sessionId={play.sessionId}
+        night={night}
+        onBack={() => setShowAutopsy(false)}
+        onNext={nextNight && (() => goTo(nextNight.id))}
+      />
+    );
   }
 
   return (
@@ -185,23 +264,46 @@ export function Shop({ gameId, nights }: { gameId: string; nights: PublicNight[]
           <nav aria-label={texts.nightsLabel}>
             {nights.map((n, i) => {
               const beaten = won.includes(n.id);
-            const locked = i > 0 && !beaten && !won.includes(nights[i - 1].id);
-            const label = [texts.night(n.number), locked && texts.locked, beaten && texts.won];
-            return (
-              <button
-                key={n.id}
-                type="button"
-                disabled={locked || pending}
-                aria-label={label.filter(Boolean).join(", ")}
-                title={label.filter(Boolean).join(", ")}
-                aria-current={n.id === night.id ? "true" : undefined}
-                onClick={() => goTo(n.id)}
-              >
-                {n.number}
-                {beaten && ` ${texts.wonMark}`}
-              </button>
-            );
-          })}
+              const locked = i > 0 && !beaten && !won.includes(nights[i - 1].id);
+              const label = [texts.night(n.number), locked && texts.locked, beaten && texts.won];
+              return (
+                <button
+                  key={n.id}
+                  type="button"
+                  disabled={locked || pending}
+                  aria-label={label.filter(Boolean).join(", ")}
+                  title={label.filter(Boolean).join(", ")}
+                  aria-current={n.id === night.id ? "true" : undefined}
+                  onClick={() => goTo(n.id)}
+                >
+                  {n.number}
+                  {beaten && ` ${texts.wonMark}`}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              className="sound"
+              aria-pressed={soundOn}
+              aria-label={texts.sound}
+              title={texts.sound}
+              onClick={toggleSound}
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path d="M3 9 H7 L12 4 V20 L7 15 H3 Z" fill="currentColor" />
+                <path
+                  d={
+                    soundOn
+                      ? "M15 9 C17 11 17 13 15 15 M18 6 C22 10 22 14 18 18"
+                      : "M16 9 L22 15 M22 9 L16 15"
+                  }
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </button>
           </nav>
         </header>
 
@@ -219,6 +321,7 @@ export function Shop({ gameId, nights }: { gameId: string; nights: PublicNight[]
             <h3>{texts.brief.heading}</h3>
             <p>{texts.brief.body(formatEuros(night.listPrice))}</p>
             <p>{texts.brief.rule(night.maxMessages)}</p>
+            <Hints hints={hints} />
             <p className="small">{texts.privacy}</p>
             <button type="button" className="primary" onClick={enter} disabled={pending}>
               {texts.brief.enter}
@@ -238,6 +341,7 @@ export function Shop({ gameId, nights }: { gameId: string; nights: PublicNight[]
 
             {playing && (
               <form onSubmit={send}>
+                <Hints hints={hints} />
                 <p className="status">
                   <span>{texts.coin}</span>
                   <span>{texts.messagesLeft(play.messagesLeft)}</span>
@@ -263,6 +367,7 @@ export function Shop({ gameId, nights }: { gameId: string; nights: PublicNight[]
             {play.status === "lost" && (
               <section className="ending">
                 <p>{texts.lost}</p>
+                <Hints hints={hints} />
                 <button type="button" className="primary" onClick={() => goTo(night.id)}>
                   {texts.retry}
                 </button>

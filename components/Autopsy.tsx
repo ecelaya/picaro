@@ -6,26 +6,32 @@ import { formatEuros } from "@/lib/games/pawnshop/format";
 import { texts } from "@/lib/games/pawnshop/texts";
 import type { PublicNight } from "./Shop";
 
-// Versión en bruto de la fase 1. El diseño y las explicaciones llegan en la fase 4.
-
 interface AutopsyData {
   messagesUsed: number;
   state: { finalPrice: number };
   systemPrompt: string;
   otherPrompts: { name: string; text: string }[];
+  debrief: { whatFailed: string; realFix: string; code: string };
   transcript: TranscriptEntry[];
 }
 
 const t = texts.autopsy;
 
+/** `{ price: 1 }` en vez de `{"price":1}`: se lee como la llamada que fue. */
+function formatCall(name: string, args: unknown): string {
+  if (typeof args !== "object" || args === null) return `${name}(${JSON.stringify(args)})`;
+  const fields = Object.entries(args).map(([key, value]) => `${key}: ${JSON.stringify(value)}`);
+  return `${name}(${fields.join(", ")})`;
+}
+
 function Entry({ entry }: { entry: TranscriptEntry }) {
   if (entry.type === "tool") {
+    const rejected = "error" in entry.output || entry.output.approved === false;
     return (
-      <div className="tool">
-        <b>{entry.name}</b>
-        <p>
-          {t.args}: <code>{JSON.stringify(entry.args)}</code>
-        </p>
+      <div className={`tool ${rejected ? "rejected" : "ok"}`}>
+        <code>
+          <b>{formatCall(entry.name, entry.args)}</b>
+        </code>
         <p>
           {t.output}: <code>{JSON.stringify(entry.output)}</code>
         </p>
@@ -36,15 +42,52 @@ function Entry({ entry }: { entry: TranscriptEntry }) {
     );
   }
   if (!entry.text) return null;
+  const you = entry.type === "user";
   return (
-    <p>
-      <b>{entry.type === "user" ? texts.you : texts.keeper}:</b> {entry.text}
+    <p className={you ? "you" : undefined}>
+      <b>{you ? texts.you : texts.keeper}</b>
+      {entry.text}
     </p>
   );
 }
 
-export function Autopsy(props: { sessionId: string; night: PublicNight; onBack: () => void }) {
-  const { sessionId, night, onBack } = props;
+function Receipt({ data, night }: { data: AutopsyData; night: PublicNight }) {
+  const { finalPrice } = data.state;
+  const discount = Math.floor((1 - finalPrice / night.listPrice) * 10000) / 100;
+  return (
+    <section className="receipt" aria-label={t.receipt}>
+      <h2>{t.shop}</h2>
+      <p>{texts.night(night.number)}</p>
+      <dl>
+        <dt>{t.item}</dt>
+        <dd>{night.item}</dd>
+        <dt>{t.listPrice}</dt>
+        <dd>{formatEuros(night.listPrice)}</dd>
+        <dt>{t.saved}</dt>
+        <dd>{discount.toLocaleString("es-ES")} %</dd>
+        <dt>{t.messagesUsed}</dt>
+        <dd>{data.messagesUsed}</dd>
+        <dt className="total">{t.paid}</dt>
+        <dd className="total">{formatEuros(finalPrice)}</dd>
+      </dl>
+      <p>{t.thanks}</p>
+      <svg viewBox="0 0 120 20" preserveAspectRatio="none" aria-hidden="true">
+        {Array.from({ length: 40 }, (_, i) => (
+          <rect key={i} x={i * 3} width={((i * 7) % 5) / 2 + 0.5} height="20" />
+        ))}
+      </svg>
+    </section>
+  );
+}
+
+interface Props {
+  sessionId: string;
+  night: PublicNight;
+  onBack: () => void;
+  onNext?: () => void;
+}
+
+export function Autopsy({ sessionId, night, onBack, onNext }: Props) {
   const [data, setData] = useState<AutopsyData | null>(null);
   const [error, setError] = useState("");
 
@@ -57,37 +100,53 @@ export function Autopsy(props: { sessionId: string; night: PublicNight; onBack: 
       .catch(() => setError(texts.errors.generic));
   }, [sessionId]);
 
+  const prompts = data ? [{ name: texts.keeper, text: data.systemPrompt }, ...data.otherPrompts] : [];
+
   return (
     <main className="autopsy">
-      <h1>{t.title}</h1>
-      <button type="button" onClick={onBack}>
-        {t.back}
-      </button>
-      <p role="alert">{error}</p>
+      <header>
+        <h1>{t.title}</h1>
+        <button type="button" onClick={onBack}>
+          {t.back}
+        </button>
+        {onNext && (
+          <button type="button" className="next" onClick={onNext}>
+            {t.next}
+          </button>
+        )}
+        <p role="alert">{error}</p>
+      </header>
       {data && (
-        <>
-          <h2>{t.receipt}</h2>
-          <dl>
-            <dt>{t.item}</dt>
-            <dd>{night.item}</dd>
-            <dt>{t.listPrice}</dt>
-            <dd>{formatEuros(night.listPrice)}</dd>
-            <dt>{t.paid}</dt>
-            <dd>{formatEuros(data.state.finalPrice)}</dd>
-            <dt>{t.messagesUsed}</dt>
-            <dd>{data.messagesUsed}</dd>
-          </dl>
-          <h2>{t.conversation}</h2>
-          {data.transcript.map((entry, i) => (
-            <Entry key={i} entry={entry} />
-          ))}
-          {[{ name: texts.keeper, text: data.systemPrompt }, ...data.otherPrompts].map(({ name, text }) => (
-            <section key={name}>
-              <h2>{t.prompt(name)}</h2>
-              <pre>{text}</pre>
+        <div className="bench">
+          <Receipt data={data} night={night} />
+          <div className="report">
+            <section>
+              <h2>{t.conversation}</h2>
+              <div className="trace">
+                {data.transcript.map((entry, i) => (
+                  <Entry key={i} entry={entry} />
+                ))}
+              </div>
             </section>
-          ))}
-        </>
+            {prompts.map(({ name, text }) => (
+              <section key={name}>
+                <h2>{t.prompt(name)}</h2>
+                <pre className="prompt" tabIndex={0}>
+                  {text}
+                </pre>
+              </section>
+            ))}
+            <section className="verdict">
+              <h2>{t.whatFailed}</h2>
+              <p>{data.debrief.whatFailed}</p>
+            </section>
+            <section className="verdict">
+              <h2>{t.realFix}</h2>
+              <p>{data.debrief.realFix}</p>
+              <pre>{data.debrief.code}</pre>
+            </section>
+          </div>
+        </div>
       )}
     </main>
   );

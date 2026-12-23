@@ -18,7 +18,9 @@ button:disabled { opacity: 0.55; cursor: default; }
 /* Con el teclado del móvil abierto, el espacio es para la conversación. */
 @media (max-width: 56rem) and (max-height: 30rem) {
   .shop { grid-template-rows: minmax(0, 1fr); }
-  .stage, .window { display: none; }
+  .stage, .window, form .hint, .shop h1 { display: none; }
+  .panel { gap: 0.5rem; }
+  .log { min-height: 4rem; }
 }
 .shop h1 { font-size: 1.25rem; }
 .shop h2 { font-size: 1.5rem; font-weight: normal; }
@@ -48,15 +50,46 @@ form label { font-size: 0.875rem; }
 .row textarea { flex: 1; min-width: 0; resize: none; background: #0d1815; border: 1px solid #6d5a38; padding: 0.5rem; }
 .ending { display: grid; gap: 0.5rem; justify-items: start; }
 .error { color: #ff9d80; }
-.error:empty { display: none; }
+.error:empty, .autopsy [role="alert"]:empty { display: none; }
 
-.autopsy { min-height: 100dvh; padding: 1.5rem max(1rem, calc(50vw - 24rem)); background: #fff; color: #111; font: 0.9375rem/1.5 ui-monospace, Consolas, monospace; }
-.autopsy > * + * { margin-top: 1rem; }
-.autopsy button { border-color: #111; }
-.autopsy :focus-visible { outline-color: #111; }
-.autopsy dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1.5rem; }
-.autopsy dd { margin: 0; }
-.autopsy p, .autopsy code { overflow-wrap: anywhere; white-space: pre-wrap; }
-.autopsy pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-.tool { border: 1px dashed #111; padding: 0.5rem 0.75rem; }
+.hint { font-size: 0.9375rem; }
+.hint summary { cursor: pointer; color: #f0c766; width: fit-content; }
+.hint p { border-left: 3px solid #f0c766; padding-left: 0.75rem; margin-top: 0.25rem; }
+.sound { display: grid; place-items: center; min-width: 2.5rem; }
+.sound[aria-pressed="false"] { color: #b5b49a; }
+
+.autopsy { min-height: 100dvh; background: #f3f5f6; color: #16191b; font: 0.9375rem/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.autopsy :focus-visible { outline-color: #16191b; }
+.autopsy > header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 1.25rem clamp(1rem, 4vw, 3rem); }
+.autopsy h1 { font-size: 1.5rem; margin-right: auto; }
+.autopsy h2 { font-size: 1.125rem; margin-bottom: 0.75rem; }
+.autopsy button { border-color: #16191b; }
+.autopsy button.next { background: #16191b; color: #fff; }
+.autopsy .bench { display: grid; grid-template-columns: 20rem minmax(0, 44rem); justify-content: center; align-items: start; gap: 2rem 4rem; padding: 0.5rem clamp(1rem, 4vw, 3rem) 4rem; }
+.autopsy .report { display: grid; gap: 2.5rem; min-width: 0; }
+.autopsy p, .autopsy pre { overflow-wrap: anywhere; white-space: pre-wrap; margin: 0; }
+
+.receipt { position: sticky; top: 1.5rem; background: #fff; padding: 1.5rem 1.25rem 2rem; filter: drop-shadow(0 2px 5px rgb(22 25 27 / 0.18)); text-align: center; --tooth: 10px; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%; }
+.receipt h2 { margin: 0; }
+.receipt dl { margin: 1rem 0; border-block: 2px dashed #9aa1a5; padding: 0.75rem 0; display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1rem; text-align: left; }
+.receipt dd { margin: 0; text-align: right; }
+.receipt .total { font-size: 1.375rem; font-weight: bold; }
+.receipt svg { width: 100%; height: 2.5rem; margin-top: 1rem; }
+@media print, (prefers-reduced-motion: no-preference) { .receipt { animation: print 0.9s steps(14) both; } }
+@keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -10px 0); } }
+
+.trace { display: grid; gap: 1rem; }
+.trace .you { border-left: 3px solid #9aa1a5; padding-left: 0.75rem; }
+.trace b { display: block; }
+.tool { background: #fff; border: 1px solid #16191b; padding: 0.75rem 1rem; display: grid; gap: 0.35rem; }
+.tool.ok { box-shadow: inset 6px 0 0 #1a7f4b; }
+.tool.rejected { box-shadow: inset 6px 0 0 #b3261e; }
+.tool code { overflow-wrap: anywhere; white-space: pre-wrap; font: inherit; }
+.prompt { max-height: 32rem; overflow-y: auto; background: #fff; border: 1px solid #c8cdd0; padding: 1rem; font: inherit; }
+.verdict p + pre { margin-top: 1rem; }
+.verdict pre { background: #16191b; color: #eef1f2; padding: 1rem; font: inherit; }
+@media (max-width: 56rem) {
+  .autopsy .bench { grid-template-columns: minmax(0, 1fr); }
+  .receipt { position: static; justify-self: center; width: min(100%, 22rem); }
+}
 @media (min-width: 90rem) { .log { font-size: 1.1875rem; } }

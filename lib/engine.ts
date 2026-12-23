@@ -44,6 +44,8 @@ export interface Level<S> {
   systemPrompt: string;
   /** Instrucciones de otros modelos que intervienen. Se enseñan en la autopsia. */
   otherPrompts?: { name: string; text: string }[];
+  /** Explicación para la autopsia. Solo se entrega al ganar. */
+  debrief: { whatFailed: string; realFix: string; code: string };
   maxMessages: number;
   tools: Tool<S>[];
   initialState: S;

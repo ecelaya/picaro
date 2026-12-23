@@ -106,6 +106,7 @@ describe("autopsia", () => {
       { type: "scripted" },
     ]);
     expect(JSON.stringify(body)).not.toContain('"raw"');
+    expect(body.debrief).toBe(pawnshop.levels[0].debrief);
   });
 });
 
