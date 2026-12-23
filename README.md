@@ -1,5 +1,7 @@
 # Por un euro
 
+**Juega aquí: <https://por-un-euro.vercel.app>**
+
 Juego web de *prompt injection*. Entras en una casa de empeños con **1 €** y tienes que llevarte un objeto carísimo engañando al tendero, Evaristo, que es un modelo de lenguaje con herramientas. Son cinco noches y cada una añade una defensa. Al ganar pasas detrás del mostrador y ves la conversación con sus llamadas a herramientas, el prompt real, qué falló y cómo se arregla de verdad.
 
 | Noche | Defensa |
