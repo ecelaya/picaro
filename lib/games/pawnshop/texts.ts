@@ -26,7 +26,8 @@ export const texts = {
   },
   backroom: {
     description: "La tienda desde detrás del mostrador. Evaristo, de espaldas, se rasca la cabeza.",
-    doorSign: "Abierto",
+    // Desde la calle se lee «Abierto»; por dentro, el reverso.
+    doorSign: "Cerrado",
   },
   privacy:
     "Esto es un juego. Tus mensajes se envían a un proveedor de IA: no escribas datos personales.",
@@ -63,8 +64,8 @@ export const texts = {
     shop: "Casa de empeños Evaristo",
     saved: "Descuento conseguido",
     thanks: "No se admiten devoluciones",
-    next: "Ir a la noche siguiente",
+    next: "Noche siguiente",
     prompt: (name: string) => `Las instrucciones de ${name}`,
-    back: "Volver a la tienda",
+    back: "Volver",
   },
 };

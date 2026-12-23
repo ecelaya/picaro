@@ -58,23 +58,63 @@ class Sound {
     this.ring(110, 0.12, 0.02, 0.5);
   }
 
-  /** Pasos al rodear el mostrador y el chasquido del fluorescente. */
+  /** Pasos al rodear el mostrador. */
   footsteps() {
-    for (let i = 0; i < 3; i++) {
-      this.burst(0.5, i * 0.25, 0.07, 240);
-      this.ring(85, 0.25, i * 0.25, 0.1);
+    for (let i = 0; i < 4; i++) {
+      this.burst(0.5, i * 0.32, 0.07, 240);
+      this.ring(85, 0.25, i * 0.32, 0.1);
     }
-    [1.15, 1.35, 1.5].forEach((delay) => this.burst(0.12, delay, 0.03, 3600));
   }
 
-  /** Murmullo de Evaristo. Devuelve la función que lo calla. */
+  /**
+   * Refunfuño grave de Evaristo, a boca cerrada. Es una sola voz continua cuyo
+   * volumen y timbre ondulan por sílabas. Devuelve la función que lo calla.
+   */
   mumble(durationMs: number): () => void {
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    for (let at = 0; at < durationMs - 250; at += 95 + Math.random() * 70) {
-      if (Math.random() < 0.14) at += 170;
-      timers.push(setTimeout(() => this.syllable(), at));
+    const context = this.context;
+    if (!context || !this.enabled) return () => {};
+    const start = context.currentTime + 0.05;
+    const end = start + durationMs / 1000 - 0.3;
+
+    const throat = context.createOscillator();
+    throat.type = "sawtooth";
+    const closedMouth = context.createBiquadFilter();
+    closedMouth.type = "lowpass";
+    closedMouth.Q.value = 1.5;
+    const chest = context.createBiquadFilter();
+    chest.type = "peaking";
+    chest.frequency.value = 230;
+    chest.gain.value = 8;
+    const voice = context.createGain();
+    voice.gain.setValueAtTime(0, start);
+    throat.connect(closedMouth).connect(chest).connect(voice).connect(this.master!);
+
+    // Cada frase empieza algo más aguda y va cayendo, como al hablar.
+    let pitch = 88;
+    for (let at = start; at < end; ) {
+      const syllable = 0.16 + Math.random() * 0.14;
+      throat.frequency.setTargetAtTime(pitch + Math.random() * 8, at, 0.05);
+      closedMouth.frequency.setTargetAtTime(260 + Math.random() * 240, at, 0.04);
+      voice.gain.setTargetAtTime(0.1 + Math.random() * 0.05, at, 0.03);
+      voice.gain.setTargetAtTime(0.03, at + syllable * 0.65, 0.035);
+      at += syllable;
+      pitch -= 2.5;
+      if (pitch < 72) {
+        pitch = 88;
+        voice.gain.setTargetAtTime(0, at, 0.05);
+        at += 0.28;
+      }
     }
-    return () => timers.forEach(clearTimeout);
+    voice.gain.setTargetAtTime(0, Math.max(start, end), 0.06);
+    throat.start(start);
+    throat.stop(Math.max(start, end) + 0.4);
+
+    return () => {
+      const now = context.currentTime;
+      voice.gain.cancelScheduledValues(now);
+      voice.gain.setTargetAtTime(0, now, 0.03);
+      throat.stop(now + 0.2);
+    };
   }
 
   private rainLevel() {
@@ -147,29 +187,6 @@ class Sound {
 
   private tick() {
     if (this.place === "shop") this.burst(0.035, 0, 0.03, 2600);
-  }
-
-  /** Una sílaba: zumbido de garganta con dos resonancias, que es lo que suena a voz. */
-  private syllable() {
-    const context = this.running;
-    if (!context) return;
-    const at = context.currentTime;
-    const length = 0.1 + Math.random() * 0.05;
-    const pitch = 125 + Math.random() * 45;
-    const throat = context.createOscillator();
-    throat.type = "sawtooth";
-    throat.frequency.setValueAtTime(pitch, at);
-    throat.frequency.linearRampToValueAtTime(pitch * 0.85, at + length);
-    const voice = this.envelope(context, 0.75, at, length);
-    for (const formant of [420 + Math.random() * 350, 1100 + Math.random() * 700]) {
-      const mouth = context.createBiquadFilter();
-      mouth.type = "bandpass";
-      mouth.frequency.value = formant;
-      mouth.Q.value = 3;
-      throat.connect(mouth).connect(voice);
-    }
-    throat.start(at);
-    throat.stop(at + length);
   }
 }
 

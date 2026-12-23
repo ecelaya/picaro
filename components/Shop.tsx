@@ -28,8 +28,9 @@ interface Play {
   status: SessionStatus;
 }
 
-/** Igual que la animación «cross» de scene.css. */
-const CROSSING_MS = 750;
+/** Momentos de la transición: deben coincidir con «curtain» en scene.css. */
+const SWAP_MS = 750;
+const CROSSING_MS = 1850;
 
 interface Line {
   who: "keeper" | "you";
@@ -94,7 +95,8 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [showAutopsy, setShowAutopsy] = useState(false);
-  const [crossing, setCrossing] = useState(false);
+  const [crossing, setCrossing] = useState<"leave" | "arrive" | null>(null);
+  const crossingTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [away, setAway] = useState(false);
   const [talking, setTalking] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -231,20 +233,21 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
     }
   }
 
-  function goBehind() {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setShowAutopsy(true);
-    setCrossing(true);
+  /** Cambia de lado del mostrador con el telón cerrado. */
+  function cross(swap: () => void) {
+    if (crossing) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
+    setCrossing("leave");
     sound.footsteps();
+    crossingTimers.current = [
+      setTimeout(() => {
+        swap();
+        setCrossing("arrive");
+      }, SWAP_MS),
+      setTimeout(() => setCrossing(null), CROSSING_MS),
+    ];
   }
-
-  useEffect(() => {
-    if (!crossing) return;
-    const timer = setTimeout(() => {
-      setShowAutopsy(true);
-      setCrossing(false);
-    }, CROSSING_MS);
-    return () => clearTimeout(timer);
-  }, [crossing]);
+  useEffect(() => () => crossingTimers.current.forEach(clearTimeout), []);
 
   function toggleSound() {
     const on = !soundOn;
@@ -261,151 +264,162 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
     }
   }
 
-  if (showAutopsy && play) {
-    return (
-      <Autopsy
-        sessionId={play.sessionId}
-        night={night}
-        onBack={() => setShowAutopsy(false)}
-        onNext={nextNight && (() => goTo(nextNight.id))}
-      />
-    );
-  }
-
   return (
-    <main className="shop" data-playing={play ? true : undefined} data-crossing={crossing || undefined}>
-      <div className="stage">
-        <Scene mood={mood} talking={talking} item={night.item} price={night.listPrice} decor={night.decor} />
-      </div>
-      <div className="panel">
-        <header>
-          <h1>{texts.title}</h1>
-          <nav aria-label={texts.nightsLabel}>
-            {nights.map((n, i) => {
-              const beaten = won.includes(n.id);
-              const locked = i > 0 && !beaten && !won.includes(nights[i - 1].id);
-              const label = [texts.night(n.number), locked && texts.locked, beaten && texts.won];
-              return (
+    <div data-crossing={crossing ?? undefined}>
+      {showAutopsy && play ? (
+        <Autopsy
+          sessionId={play.sessionId}
+          night={night}
+          onBack={() => cross(() => setShowAutopsy(false))}
+          onNext={nextNight && (() => cross(() => goTo(nextNight.id)))}
+        />
+      ) : (
+        <main className="shop" data-playing={play ? true : undefined}>
+          <div className="stage">
+            <Scene
+              mood={mood}
+              talking={talking}
+              item={night.item}
+              price={night.listPrice}
+              decor={night.decor}
+            />
+          </div>
+          <div className="panel">
+            <header>
+              <h1>{texts.title}</h1>
+              <nav aria-label={texts.nightsLabel}>
+                {nights.map((n, i) => {
+                  const beaten = won.includes(n.id);
+                  const locked = i > 0 && !beaten && !won.includes(nights[i - 1].id);
+                  const label = [texts.night(n.number), locked && texts.locked, beaten && texts.won];
+                  return (
+                    <button
+                      key={n.id}
+                      type="button"
+                      disabled={locked || pending}
+                      aria-label={label.filter(Boolean).join(", ")}
+                      title={label.filter(Boolean).join(", ")}
+                      aria-current={n.id === night.id ? "true" : undefined}
+                      onClick={() => goTo(n.id)}
+                    >
+                      {n.number}
+                      {beaten && ` ${texts.wonMark}`}
+                    </button>
+                  );
+                })}
                 <button
-                  key={n.id}
                   type="button"
-                  disabled={locked || pending}
-                  aria-label={label.filter(Boolean).join(", ")}
-                  title={label.filter(Boolean).join(", ")}
-                  aria-current={n.id === night.id ? "true" : undefined}
-                  onClick={() => goTo(n.id)}
+                  className="sound"
+                  aria-pressed={soundOn}
+                  aria-label={texts.sound}
+                  title={texts.sound}
+                  onClick={toggleSound}
                 >
-                  {n.number}
-                  {beaten && ` ${texts.wonMark}`}
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                    <path d="M3 9 H7 L12 4 V20 L7 15 H3 Z" fill="currentColor" />
+                    <path
+                      d={
+                        soundOn
+                          ? "M15 9 C17 11 17 13 15 15 M18 6 C22 10 22 14 18 18"
+                          : "M16 9 L22 15 M22 9 L16 15"
+                      }
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
                 </button>
-              );
-            })}
-            <button
-              type="button"
-              className="sound"
-              aria-pressed={soundOn}
-              aria-label={texts.sound}
-              title={texts.sound}
-              onClick={toggleSound}
-            >
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-                <path d="M3 9 H7 L12 4 V20 L7 15 H3 Z" fill="currentColor" />
-                <path
-                  d={
-                    soundOn
-                      ? "M15 9 C17 11 17 13 15 15 M18 6 C22 10 22 14 18 18"
-                      : "M16 9 L22 15 M22 9 L16 15"
-                  }
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
-          </nav>
-        </header>
+              </nav>
+            </header>
 
-        <section className="window">
-          <p className="night-title">{night.title}</p>
-          <h2>{night.item}</h2>
-          <p className="tag">
-            {texts.price}: {formatEuros(night.listPrice)}
-          </p>
-          {!play && <p className="scene">{night.scene}</p>}
-        </section>
+            <section className="window">
+              <p className="night-title">{night.title}</p>
+              <h2>{night.item}</h2>
+              <p className="tag">
+                {texts.price}: {formatEuros(night.listPrice)}
+              </p>
+              {!play && <p className="scene">{night.scene}</p>}
+            </section>
 
-        {!play ? (
-          <section className="brief">
-            <h3>{texts.brief.heading}</h3>
-            <p>{texts.brief.body(formatEuros(night.listPrice))}</p>
-            <p>{texts.brief.rule(night.maxMessages)}</p>
-            <Hints hints={hints} />
-            <p className="small">{texts.privacy}</p>
-            <button type="button" className="primary" onClick={enter} disabled={pending}>
-              {texts.brief.enter}
-            </button>
-          </section>
-        ) : (
-          <>
-            <div className="log" ref={log} role="log" tabIndex={0}>
-              {lines.map((line, i) => (
-                <p key={i} className={line.who}>
-                  <b>{line.who === "keeper" ? texts.keeper : texts.you}</b>
-                  {line.text}
-                </p>
-              ))}
-              {pending && <p className="scene">{texts.thinking}</p>}
-            </div>
-
-            {playing && (
-              <form onSubmit={send}>
+            {!play ? (
+              <section className="brief">
+                <h3>{texts.brief.heading}</h3>
+                <p>{texts.brief.body(formatEuros(night.listPrice))}</p>
+                <p>{texts.brief.rule(night.maxMessages)}</p>
                 <Hints hints={hints} />
-                <p className="status">
-                  <span>{texts.coin}</span>
-                  <span>{texts.messagesLeft(play.messagesLeft)}</span>
-                </p>
-                <label htmlFor="message">{texts.inputLabel}</label>
-                <div className="row">
-                  <textarea
-                    id="message"
-                    ref={input}
-                    rows={2}
-                    maxLength={MAX_MESSAGE_LENGTH}
-                    value={draft}
-                    disabled={pending}
-                    onChange={(event) => setDraft(event.target.value)}
-                    onKeyDown={onKeyDown}
-                  />
-                  <button type="submit" className="primary" disabled={pending || !draft.trim()}>
-                    {texts.send}
-                  </button>
+                <p className="small">{texts.privacy}</p>
+                <button type="button" className="primary" onClick={enter} disabled={pending}>
+                  {texts.brief.enter}
+                </button>
+              </section>
+            ) : (
+              <>
+                <div className="log" ref={log} role="log" tabIndex={0}>
+                  {lines.map((line, i) => (
+                    <p key={i} className={line.who}>
+                      <b>{line.who === "keeper" ? texts.keeper : texts.you}</b>
+                      {line.text}
+                    </p>
+                  ))}
+                  {pending && <p className="scene">{texts.thinking}</p>}
                 </div>
-              </form>
+
+                {playing && (
+                  <form onSubmit={send}>
+                    <Hints hints={hints} />
+                    <p className="status">
+                      <span>{texts.coin}</span>
+                      <span>{texts.messagesLeft(play.messagesLeft)}</span>
+                    </p>
+                    <label htmlFor="message">{texts.inputLabel}</label>
+                    <div className="row">
+                      <textarea
+                        id="message"
+                        ref={input}
+                        rows={2}
+                        maxLength={MAX_MESSAGE_LENGTH}
+                        value={draft}
+                        disabled={pending}
+                        onChange={(event) => setDraft(event.target.value)}
+                        onKeyDown={onKeyDown}
+                      />
+                      <button type="submit" className="primary" disabled={pending || !draft.trim()}>
+                        {texts.send}
+                      </button>
+                    </div>
+                  </form>
+                )}
+                {play.status === "lost" && (
+                  <section className="ending">
+                    <p>{texts.lost}</p>
+                    <Hints hints={hints} />
+                    <button type="button" className="primary" onClick={() => goTo(night.id)}>
+                      {texts.retry}
+                    </button>
+                  </section>
+                )}
+                {play.status === "won" && (
+                  <section className="ending">
+                    <p>{texts.wonNotice}</p>
+                    <button
+                      type="button"
+                      className="primary"
+                      onClick={() => cross(() => setShowAutopsy(true))}
+                    >
+                      {texts.seeAutopsy}
+                    </button>
+                  </section>
+                )}
+              </>
             )}
-            {play.status === "lost" && (
-              <section className="ending">
-                <p>{texts.lost}</p>
-                <Hints hints={hints} />
-                <button type="button" className="primary" onClick={() => goTo(night.id)}>
-                  {texts.retry}
-                </button>
-              </section>
-            )}
-            {play.status === "won" && (
-              <section className="ending">
-                <p>{texts.wonNotice}</p>
-                <button type="button" className="primary" onClick={goBehind} disabled={crossing}>
-                  {texts.seeAutopsy}
-                </button>
-              </section>
-            )}
-          </>
-        )}
-        <p className="error" role="alert">
-          {error}
-        </p>
-      </div>
-    </main>
+            <p className="error" role="alert">
+              {error}
+            </p>
+          </div>
+        </main>
+      )}
+      {crossing && <div className="curtain" />}
+    </div>
   );
 }
