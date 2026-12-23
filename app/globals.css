@@ -75,7 +75,7 @@ form label { font-size: 0.875rem; }
 .receipt dd { margin: 0; text-align: right; }
 .receipt .total { font-size: 1.375rem; font-weight: bold; }
 .receipt svg { width: 100%; height: 2.5rem; margin-top: 1rem; }
-@media (prefers-reduced-motion: no-preference) { .receipt { animation: print 1.2s 0.75s steps(18) both; } }
+@media (prefers-reduced-motion: no-preference) { .receipt { animation: print 1.2s 0.35s steps(18) both; } }
 @keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -10px 0); } }
 
 .trace { display: grid; gap: 1rem; }

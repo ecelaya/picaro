@@ -84,11 +84,13 @@ function Receipt({ data, night }: { data: AutopsyData; night: PublicNight }) {
 interface Props {
   sessionId: string;
   night: PublicNight;
+  /** El informe, o su error, ya está en pantalla. */
+  onReady: () => void;
   onBack: () => void;
   onNext?: () => void;
 }
 
-export function Autopsy({ sessionId, night, onBack, onNext }: Props) {
+export function Autopsy({ sessionId, night, onReady, onBack, onNext }: Props) {
   const [data, setData] = useState<AutopsyData | null>(null);
   const [error, setError] = useState("");
 
@@ -100,6 +102,10 @@ export function Autopsy({ sessionId, night, onBack, onNext }: Props) {
       })
       .catch(() => setError(texts.errors.generic));
   }, [sessionId]);
+
+  useEffect(() => {
+    if (data || error) onReady();
+  }, [data, error, onReady]);
 
   const prompts = data ? [{ name: texts.keeper, text: data.systemPrompt }, ...data.otherPrompts] : [];
 

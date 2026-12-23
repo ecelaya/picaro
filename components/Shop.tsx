@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { MAX_MESSAGE_LENGTH, type SessionStatus } from "@/lib/engine";
 import { formatEuros } from "@/lib/games/pawnshop/format";
 import { texts } from "@/lib/games/pawnshop/texts";
@@ -28,9 +28,11 @@ interface Play {
   status: SessionStatus;
 }
 
-/** Momentos de la transición: deben coincidir con «curtain» en scene.css. */
-const SWAP_MS = 750;
-const CROSSING_MS = 1850;
+/** Duración de cada mitad de la transición: igual que en scene.css. */
+const LEAVE_MS = 700;
+const ARRIVE_MS = 1000;
+/** Si el informe tarda más, el telón se abre igualmente. */
+const MAX_WAIT_MS = 2000;
 
 interface Line {
   who: "keeper" | "you";
@@ -95,10 +97,10 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [showAutopsy, setShowAutopsy] = useState(false);
-  const [crossing, setCrossing] = useState<"leave" | "arrive" | null>(null);
-  const crossingTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const [crossing, setCrossing] = useState<"leave" | "wait" | "arrive" | null>(null);
   const [away, setAway] = useState(false);
   const [talking, setTalking] = useState(false);
+  const pendingSwap = useRef<() => void>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
 
@@ -237,17 +239,33 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
   function cross(swap: () => void) {
     if (crossing) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
+    pendingSwap.current = swap;
     setCrossing("leave");
     sound.footsteps();
-    crossingTimers.current = [
-      setTimeout(() => {
-        swap();
-        setCrossing("arrive");
-      }, SWAP_MS),
-      setTimeout(() => setCrossing(null), CROSSING_MS),
-    ];
   }
-  useEffect(() => () => crossingTimers.current.forEach(clearTimeout), []);
+
+  /** Abre el telón cuando el navegador ya ha pintado la escena nueva. */
+  const openCurtain = useCallback(() => {
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => setCrossing((phase) => (phase === "wait" ? "arrive" : phase))),
+    );
+  }, []);
+
+  useEffect(() => {
+    if (!crossing) return;
+    const next = {
+      leave: () => {
+        pendingSwap.current?.();
+        setCrossing("wait");
+      },
+      wait: () => setCrossing("arrive"),
+      arrive: () => setCrossing(null),
+    }[crossing];
+    const timer = setTimeout(next, { leave: LEAVE_MS, wait: MAX_WAIT_MS, arrive: ARRIVE_MS }[crossing]);
+    // La tienda está lista al montarse; la autopsia avisa cuando tiene los datos.
+    if (crossing === "wait" && !showAutopsy) openCurtain();
+    return () => clearTimeout(timer);
+  }, [crossing, showAutopsy, openCurtain]);
 
   function toggleSound() {
     const on = !soundOn;
@@ -270,6 +288,7 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
         <Autopsy
           sessionId={play.sessionId}
           night={night}
+          onReady={openCurtain}
           onBack={() => cross(() => setShowAutopsy(false))}
           onNext={nextNight && (() => cross(() => goTo(nextNight.id)))}
         />
