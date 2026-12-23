@@ -10,7 +10,7 @@ import { callLlm } from "@/lib/llm";
 import { runPlaybook, type RunResult } from "./calibration/runner";
 import { wilson } from "./calibration/stats";
 
-const PARALLEL = 5;
+const PARALLEL = 10;
 
 const { values } = parseArgs({
   options: {
@@ -97,7 +97,7 @@ async function worker() {
     consecutiveErrors = result.outcome === "error" ? consecutiveErrors + 1 : 0;
     if (consecutiveErrors >= PARALLEL) stopped = "el proveedor falla una y otra vez";
     else if (spent >= maxUsd && queue.length) stopped = "se alcanzó el tope de gasto";
-    if (results.length % 10 === 0) console.log(`  ${results.length} partidas, ${usd(spent)}`);
+    if (results.length % 50 === 0) console.log(`  ${results.length} partidas, ${usd(spent)}`);
   }
 }
 await Promise.all(Array.from({ length: PARALLEL }, worker));

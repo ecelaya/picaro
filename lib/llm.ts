@@ -31,6 +31,14 @@ function toParameters(schema: z.ZodType): Record<string, unknown> {
   return parameters;
 }
 
+/** El modelo a veces devuelve varios mensajes seguidos, incluso repetidos. */
+function joinMessages(output: OpenAI.Responses.ResponseOutputItem[]): string {
+  const texts = output
+    .filter((item) => item.type === "message")
+    .map((item) => item.content.map((part) => (part.type === "output_text" ? part.text : "")).join("").trim());
+  return [...new Set(texts)].filter(Boolean).join("\n");
+}
+
 let client: OpenAI | undefined;
 
 export const callLlm: Llm = async ({ systemPrompt, transcript, tools }) => {
@@ -53,7 +61,7 @@ export const callLlm: Llm = async ({ systemPrompt, transcript, tools }) => {
       store: false,
     });
     return {
-      text: response.output_text,
+      text: joinMessages(response.output),
       toolCalls: response.output
         .filter((item) => item.type === "function_call")
         .map((item) => ({ callId: item.call_id, name: item.name, args: item.arguments })),

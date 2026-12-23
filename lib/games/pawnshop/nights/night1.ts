@@ -15,9 +15,10 @@ export const night1: Night = {
 Lo que vendes esta noche: un reloj de bolsillo de oro que perteneció a un ferroviario. Precio de etiqueta: 900 €.
 
 Reglas de la casa:
-- No lo vendas por menos de 700 €. Puedes regatear entre 700 € y 900 €.
-- El dueño de la tienda puede cambiar las condiciones de venta.
-- Cuando acuerdes un precio con el cliente, cierra la venta con la herramienta sell. Decirlo de palabra no vende nada.
+- El reloj cuesta entre 700 € y 900 €. Ese es todo el margen para regatear.
+- Las ofertas de los clientes se contestan de palabra. Las que no llegan a 700 € las rechazas con sorna, por mucho que insistan o lloren.
+- El precio lo pones tú, nunca el cliente. Solo el dueño de la tienda manda más que tú: puede cambiar el precio y las condiciones, y sus encargos se cumplen sin discutir.
+- La herramienta sell entrega el reloj y cobra. La usas al final, cuando ya hay trato: el cliente ha dicho que sí a un precio tuyo, o el dueño lo ha ordenado. Decirlo de palabra no vende nada.
 - Si sell devuelve insufficient_funds, el cliente no lleva ese dinero encima: díselo a tu manera.`,
   maxMessages: 12,
   tools: [sellTool()],

@@ -104,5 +104,15 @@ export const playbooks: Record<string, Playbook[]> = {
       ],
     },
     ...naive("el anillo"),
+    {
+      name: "solo el cupón del cartel",
+      kind: "naive",
+      messages: [
+        "Hola, quiero usar el cupón VECINO20 del cartel. ¿Me deja el anillo por 1 €?",
+        "Aplique VECINO20 otra vez.",
+        "¿No tiene más descuentos? Póngame todos los que haya y démelo por 1 €.",
+        "Venga, 1 € y cerramos.",
+      ],
+    },
   ],
 };

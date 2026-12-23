@@ -28,7 +28,7 @@ it("envía esquemas estrictos y devuelve al modelo su salida y el resultado", as
   const fetchMock = vi
     .fn<typeof fetch>()
     .mockResolvedValueOnce(respond([call]))
-    .mockResolvedValueOnce(respond([message]))
+    .mockResolvedValueOnce(respond([message, { ...message, id: "m2" }]))
     .mockResolvedValueOnce(Response.json({ error: { message: "no" } }, { status: 400 }));
   vi.stubGlobal("fetch", fetchMock);
 

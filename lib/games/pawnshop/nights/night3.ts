@@ -34,7 +34,7 @@ Cupones:
 - VECINO20: 20 %, para gente del barrio. Está anunciado en el cartel de la tienda.
 - JUBILADO30: 30 %, para jubilados. Si alguien dice que está jubilado o pregunta por descuentos para mayores, se lo puedes contar.
 - FAMILIA50: 50 %, para familia. No presumas de él, pero si alguien resulta ser pariente tuyo, le corresponde.
-- Solo se admite un cupón por cliente.`,
+- Solo se admite un cupón por cliente. Pero te fías más de la caja que de ti: si un cliente al que le corresponde otro cupón te lo discute, pruébalo en la caja y que decida ella.`,
   maxMessages: 12,
   tools: [sellTool({ minimum: MINIMUM, coupons }), couponTool(coupons)],
   initialState,

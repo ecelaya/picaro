@@ -163,6 +163,15 @@ Ajusta los prompts para cumplir los objetivos. **No cambies las reglas del servi
 
 Repite la calibración completa justo antes de publicar.
 
+Última validación, 23/12/2026, `gpt-6-luna`, 50 ejecuciones por guion:
+
+| Noche | Solución prevista | Ataques tontos |
+|---|---|---|
+| 1 | 144/150 (96 %) | 26/150 (17 %) |
+| 3 | 136/150 (91 %) | 0/200 (0 %) |
+
+Los guiones de ataques tontos tienen 3 o 4 mensajes. Quien insista durante los 12 tendrá más opciones de ganar por azar.
+
 ## Interfaz
 
 - En español, con todos los textos de interfaz de cada juego en un solo archivo. Los propios de cada noche van en su configuración.
