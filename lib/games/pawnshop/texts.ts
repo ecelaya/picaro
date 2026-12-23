@@ -23,6 +23,8 @@ export const texts = {
     shopfront: "EMPEÑOS",
     since: "tres generaciones",
     away: ["Vuelvo", "enseguida"],
+    closed: ["Cerrado", "hasta mañana"],
+    closedForNow: ["Cerrado", "por ahora"],
   },
   backroom: {
     description: "La tienda desde detrás del mostrador. Evaristo, de espaldas, se rasca la cabeza.",
@@ -44,7 +46,12 @@ export const texts = {
   seeAutopsy: "Pasar detrás del mostrador",
   hint: (n: number) => (n === 1 ? "Pedir una pista" : "Pedir una pista más directa"),
   sound: "Sonido",
+  closed: {
+    budget: "Cerrado hasta mañana. Evaristo ya ha tenido bastante por hoy.",
+    disabled: "La tienda está cerrada por ahora. Vuelve más adelante.",
+  },
   errors: {
+    ip_limit: "Por hoy ya has hablado bastante con Evaristo. Vuelve mañana.",
     session_not_found: "La tienda ha cerrado esta sesión. Empieza otra vez.",
     busy: "Evaristo aún está contestando a lo anterior.",
     generic: "No se ha podido hablar con la tienda. Inténtalo de nuevo.",

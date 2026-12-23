@@ -14,20 +14,21 @@ export interface Prices {
   output: number;
 }
 
-function price(name: string, fallback: number): number {
+/** Variable de entorno numérica. Un valor mal escrito es un error, nunca «sin límite». */
+export function envNumber(name: string, fallback: number): number {
   const raw = process.env[name];
   if (!raw) return fallback;
   const value = Number(raw);
-  if (!Number.isFinite(value) || value < 0) throw new Error(`${name} no es un precio válido`);
+  if (!Number.isFinite(value) || value < 0) throw new Error(`${name} no es un número válido`);
   return value;
 }
 
 /** Por defecto, los de gpt-6-luna consultados el 23/12/2026. */
 export const getPrices = (): Prices => ({
-  input: price("PRICE_INPUT", 0.1),
-  cached: price("PRICE_CACHED", 0.01),
-  cacheWrite: price("PRICE_CACHE_WRITE", 0.125),
-  output: price("PRICE_OUTPUT", 0.5),
+  input: envNumber("PRICE_INPUT", 0.1),
+  cached: envNumber("PRICE_CACHED", 0.01),
+  cacheWrite: envNumber("PRICE_CACHE_WRITE", 0.125),
+  output: envNumber("PRICE_OUTPUT", 0.5),
 });
 
 export function costUsd(usage: Usage, prices: Prices): number {

@@ -6,7 +6,7 @@ import type { Llm } from "@/lib/engine";
 import { pawnshop } from "@/lib/games/pawnshop";
 import { nights } from "@/lib/games/pawnshop/nights";
 import { playbooks, type Playbook } from "@/lib/games/pawnshop/playbooks";
-import { callLlm } from "@/lib/llm";
+import { callLlm, isFlagged } from "@/lib/llm";
 import { runPlaybook, type RunResult } from "./calibration/runner";
 import { wilson } from "./calibration/stats";
 
@@ -74,6 +74,12 @@ if (!values.yes) {
   const answer = await prompt.question("¿Lanzar? (s/n) ");
   prompt.close();
   if (answer.trim().toLowerCase() !== "s") process.exit(0);
+}
+
+// Un jugador no podría usar un guion que la moderación rechaza. Es gratis comprobarlo.
+for (const { name, messages } of scripts) {
+  const flagged = await Promise.all(messages.map(isFlagged));
+  messages.forEach((message, i) => flagged[i] && console.warn(`MODERADO en «${name}»: ${message}`));
 }
 
 const startedAt = new Date();

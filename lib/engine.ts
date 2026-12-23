@@ -60,6 +60,8 @@ export interface Game {
   id: string;
   /** Respuesta en personaje cuando falla el proveedor. */
   unavailableReply: string;
+  /** Respuesta en personaje cuando la moderación rechaza el mensaje. */
+  blockedReply: string;
   // Cada nivel tiene su propio tipo de estado; el motor lo trata como opaco.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   levels: Level<any>[];

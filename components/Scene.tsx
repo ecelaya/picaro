@@ -14,6 +14,8 @@ interface Props {
   item: string;
   price: number;
   decor: Decor;
+  /** Cartel colgado en el escaparate cuando no se puede entrar. */
+  closedSign?: string[];
 }
 
 const t = texts.scene;
@@ -202,7 +204,7 @@ export function Rain({ x, y, width, height, count }: { x: number; y: number; wid
   });
 }
 
-export function Scene({ mood, talking, item, price, decor }: Props) {
+export function Scene({ mood, talking, item, price, decor, closedSign }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const Item = items[decor.item];
 
@@ -230,6 +232,7 @@ export function Scene({ mood, talking, item, price, decor }: Props) {
       className="scene-art"
       data-mood={mood}
       data-talking={talking || undefined}
+      data-closed={closedSign ? true : undefined}
       viewBox="0 0 1000 800"
       preserveAspectRatio="xMidYMax slice"
       role="img"
@@ -392,6 +395,15 @@ export function Scene({ mood, talking, item, price, decor }: Props) {
       <g className="glass">
         <Rain x={0} y={0} width={1040} height={800} count={46} />
         <path d="M250 -10 L60 810 M330 -10 L140 810" stroke="#fff" strokeOpacity=".06" strokeWidth="34" />
+        {closedSign && (
+          <g transform="rotate(-2 500 330)">
+            <path d="M400 270 L500 190 L600 270" fill="none" stroke="#efe0bd" strokeWidth="3" />
+            <rect x="340" y="270" width="320" height="140" fill="#efe0bd" />
+            <rect x="350" y="280" width="300" height="120" fill="none" stroke="#a23a4a" strokeWidth="4" />
+            <text x="500" y="337" className="sign closed">{closedSign[0]}</text>
+            <text x="500" y="380" className="sign closed small-print">{closedSign[1]}</text>
+          </g>
+        )}
         <text x="500" y="742" className="shopfront">{t.shopfront}</text>
         <text x="500" y="780" className="shopfront small-print">{t.since}</text>
       </g>

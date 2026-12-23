@@ -96,6 +96,7 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [closed, setClosed] = useState<keyof typeof texts.closed | null>(null);
   const [showAutopsy, setShowAutopsy] = useState(false);
   const [crossing, setCrossing] = useState<"leave" | "wait" | "arrive" | null>(null);
   const [away, setAway] = useState(false);
@@ -171,6 +172,16 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
     setShowAutopsy(false);
   }
 
+  /** Devuelve al jugador a la calle, con el cartel puesto. */
+  function closeShop(error: unknown): boolean {
+    const reason = error === "closed_budget" ? "budget" : error === "closed_disabled" ? "disabled" : null;
+    if (!reason) return false;
+    goTo(night.id);
+    setClosed(reason);
+    setError(texts.closed[reason]);
+    return true;
+  }
+
   async function enter() {
     // El navegador solo deja sonar tras un gesto; entrar en la tienda es el primero.
     sound.start();
@@ -178,7 +189,9 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
     setError("");
     try {
       const { ok, data } = await post("/api/session", { gameId, levelId: night.id });
+      if (closeShop(ok ? null : data.error)) return;
       if (!ok) throw new Error(data.error);
+      setClosed(null);
       setPlay(data);
       sound.doorbell();
       setLines([{ who: "keeper", text: night.greeting }]);
@@ -221,12 +234,15 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
           setFailures(updated);
           save(failuresKey, updated);
         }
+      } else if (closeShop(data.error)) {
+        return;
       } else if (data.error === "session_not_found") {
         goTo(night.id);
         setError(texts.errors.session_not_found);
       } else {
         setAway(data.error === "unavailable");
-        giveBack(data.reply ?? (data.error === "busy" ? texts.errors.busy : texts.errors.generic));
+        const known: Record<string, string> = texts.errors;
+        giveBack(data.reply ?? known[data.error] ?? texts.errors.generic);
       }
     } catch {
       giveBack(texts.errors.generic);
@@ -301,6 +317,7 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
               item={night.item}
               price={night.listPrice}
               decor={night.decor}
+              closedSign={closed ? { budget: texts.scene.closed, disabled: texts.scene.closedForNow }[closed] : undefined}
             />
           </div>
           <div className="panel">

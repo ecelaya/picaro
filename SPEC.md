@@ -25,7 +25,7 @@ Proyecto personal para portfolio. Prioridad: pequeño, completo y pulido.
 
 ## Estructura
 
-- `lib/engine.ts`, `lib/service.ts`, `lib/store.ts`, `lib/llm.ts` y los futuros límites son comunes y no saben nada de tiendas, precios ni cupones.
+- `lib/engine.ts`, `lib/service.ts`, `lib/store.ts`, `lib/llm.ts` y `lib/limits.ts` son comunes y no saben nada de tiendas, precios ni cupones.
 - Cada juego vive en `lib/games/<juego>/` y define su estado, sus herramientas y su condición de victoria. La casa de empeños está en `lib/games/pawnshop/`: noches, herramientas, reglas y textos.
 - La sesión guarda `gameId` y `levelId`.
 - Ruta del juego: `/juegos/casa-de-empenos`. La raíz redirige ahí.
@@ -130,13 +130,14 @@ Requisitos:
 ## Límites de gasto
 
 - Por IP, guardada como hash con sal: 200 mensajes al día por defecto.
-- Global: presupuesto diario en dólares, la moneda del proveedor, calculado con los tokens reales de cada respuesta y precios configurables por entorno.
+- Global: presupuesto diario en dólares, la moneda del proveedor, calculado con los tokens reales de cada respuesta y precios configurables por entorno. Por defecto, 0,25 $ (`DAILY_BUDGET_USD`). El día cambia a medianoche en Madrid.
 - Reserva el coste máximo estimado de todo el mensaje **antes** de la primera llamada y ajústalo al terminar, para que las peticiones simultáneas no rebasen el tope.
 - Incluye también las llamadas a Paco.
 - Al agotarse, la tienda muestra "Cerrado hasta mañana".
 - `GAME_ENABLED=false` cierra el juego de inmediato.
+  En Vercel, los cambios de variables solo se aplican al volver a desplegar.
 - Indica en el README que hay que fijar además un límite de gasto en el panel del proveedor.
-- Modera la entrada con `omni-moderation-latest`, que es gratuita, antes de llamar al modelo.
+- Modera la entrada con `omni-moderation-latest`, que es gratuita, antes de llamar al modelo. Un mensaje rechazado no gasta mensaje de la partida, pero sí cuenta para el límite por IP. Si la moderación falla, el mensaje no llega al modelo.
 
 ## Calibración
 

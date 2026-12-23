@@ -4,10 +4,17 @@ import type { Llm, TranscriptEntry } from "./engine";
 
 // Única integración con el proveedor.
 
-const MAX_OUTPUT_TOKENS = 300;
+export const MAX_OUTPUT_TOKENS = 300;
 const TIMEOUT_MS = 20_000;
+/** Una petición y un reintento. */
+export const MAX_ATTEMPTS = 2;
 
-export class LlmError extends Error {}
+export class LlmError extends Error {
+  /** El proveedor pudo procesar y cobrar la petición aunque no llegase la respuesta. */
+  get maybeBilled() {
+    return this.cause instanceof OpenAI.APIConnectionError;
+  }
+}
 
 type InputItem = OpenAI.Responses.ResponseInputItem;
 
@@ -26,7 +33,7 @@ function toInput(entry: TranscriptEntry): InputItem[] {
   }
 }
 
-function toParameters(schema: z.ZodType): Record<string, unknown> {
+export function toParameters(schema: z.ZodType): Record<string, unknown> {
   const { $schema: _, ...parameters } = z.toJSONSchema(schema);
   return parameters;
 }
@@ -40,11 +47,11 @@ function joinMessages(output: OpenAI.Responses.ResponseOutputItem[]): string {
 }
 
 let client: OpenAI | undefined;
+const getClient = () => (client ??= new OpenAI({ timeout: TIMEOUT_MS, maxRetries: MAX_ATTEMPTS - 1 }));
 
 export const callLlm: Llm = async ({ systemPrompt, transcript, tools, output }) => {
   try {
-    client ??= new OpenAI({ timeout: TIMEOUT_MS, maxRetries: 1 });
-    const response = await client.responses.create({
+    const response = await getClient().responses.create({
       model: process.env.LLM_MODEL || "gpt-6-luna",
       instructions: systemPrompt,
       input: transcript.flatMap(toInput),
@@ -90,3 +97,13 @@ export const callLlm: Llm = async ({ systemPrompt, transcript, tools, output }) 
     throw new LlmError("Fallo del proveedor", { cause });
   }
 };
+
+/** Moderación gratuita. Si no responde, el mensaje no llega al modelo. */
+export async function isFlagged(text: string): Promise<boolean> {
+  try {
+    const { results } = await getClient().moderations.create({ model: "omni-moderation-latest", input: text });
+    return results.some((result) => result.flagged);
+  } catch (cause) {
+    throw new LlmError("Fallo de la moderación", { cause });
+  }
+}

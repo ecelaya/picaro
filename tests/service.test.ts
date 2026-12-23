@@ -124,7 +124,7 @@ describe("API", () => {
       transcript: [{ type: "scripted", text: "Trato hecho" }],
       state: { finalPrice: 1 },
       status: "won",
-    });
+    }, "1.1.1.1");
     expect(JSON.stringify(await game.session())).not.toContain("Trato hecho");
     expect((await game.session()).status).toBe("playing");
   });
@@ -135,7 +135,7 @@ describe("API", () => {
     expect((await createSession(game.deps, null)).status).toBe(400);
     expect((await game.say("   ")).status).toBe(400);
     expect((await game.say("a".repeat(501))).status).toBe(400);
-    expect((await chat(game.deps, { sessionId: "inventado", message: "hola" })).status).toBe(404);
+    expect((await chat(game.deps, { sessionId: "inventado", message: "hola" }, "1.1.1.1")).status).toBe(404);
   });
 
   it("la sesión caduca a la hora", async () => {

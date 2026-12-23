@@ -1,6 +1,7 @@
 import { MAX_MESSAGE_LENGTH, playTurn, type Game, type Llm, type Session } from "./engine";
+import { maxTurnCost, meter, type Limits } from "./limits";
 import { LlmError } from "./llm";
-import type { SessionStore } from "./store";
+import type { Store } from "./store";
 
 // Lógica de las rutas, separada de Next para probarla sin red.
 
@@ -8,8 +9,11 @@ const SESSION_TTL_MS = 60 * 60 * 1000;
 
 export interface Deps {
   games: Game[];
-  store: SessionStore;
+  store: Store;
+  limits: Limits;
   llm: Llm;
+  /** Moderación de lo que escribe el jugador. */
+  isFlagged(text: string): Promise<boolean>;
 }
 
 export interface Result {
@@ -30,7 +34,7 @@ function findLevel(games: Game[], gameId: string | null, levelId: string | null)
   return game && level ? { game, level } : null;
 }
 
-export async function createSession({ games, store }: Deps, body: unknown): Promise<Result> {
+export async function createSession({ games, store, limits }: Deps, body: unknown): Promise<Result> {
   const found = findLevel(games, field(body, "gameId"), field(body, "levelId"));
   if (!found) return fail(400, "unknown_level");
 
@@ -44,6 +48,10 @@ export async function createSession({ games, store }: Deps, body: unknown): Prom
     transcript: [],
     expiresAt: Date.now() + SESSION_TTL_MS,
   };
+  // Que quepa al menos un primer mensaje de la longitud máxima.
+  const longest = "ñ".repeat(MAX_MESSAGE_LENGTH);
+  const closed = await limits.closed(maxTurnCost(session, found.level, longest, limits.prices));
+  if (closed) return fail(503, `closed_${closed}`);
   await store.save(session);
   return {
     status: 201,
@@ -51,10 +59,18 @@ export async function createSession({ games, store }: Deps, body: unknown): Prom
   };
 }
 
-export async function chat({ games, store, llm }: Deps, body: unknown): Promise<Result> {
+/** Ajustes de cierre: si fallan, el turno sigue siendo válido y el límite peca de prudente. */
+async function tidy(task: Promise<void>) {
+  await task.catch((error) => console.error("No se pudo ajustar el almacén", error));
+}
+
+export async function chat(deps: Deps, body: unknown, ip: string): Promise<Result> {
+  const { games, store, limits, llm, isFlagged } = deps;
   const sessionId = field(body, "sessionId");
   const message = field(body, "message")?.trim();
   if (!sessionId || !message || message.length > MAX_MESSAGE_LENGTH) return fail(400, "invalid_request");
+  const closed = await limits.closed();
+  if (closed) return fail(503, `closed_${closed}`);
 
   // La sesión se comprueba antes de bloquear para no crear bloqueos de IDs inventados,
   // y se vuelve a leer después porque puede haber cambiado entretanto.
@@ -75,17 +91,27 @@ export async function chat({ games, store, llm }: Deps, body: unknown): Promise<
       status: s.status,
     });
 
+    if (!(await limits.countMessage(ip))) return fail(429, "ip_limit");
+    const settle = await limits.reserve(maxTurnCost(session, level, message, limits.prices));
+    if (!settle) return fail(503, "closed_budget");
+
+    const metered = meter(llm, limits.prices);
     try {
-      const turn = await playTurn(session, level, message, llm);
+      if (await isFlagged(message)) {
+        return { status: 422, body: { error: "flagged", ...view(session, game.blockedReply) } };
+      }
+      const turn = await playTurn(session, level, message, metered.llm);
       await store.save(turn.session);
       return { status: 200, body: view(turn.session, turn.reply) };
     } catch (error) {
       if (!(error instanceof LlmError)) throw error;
       console.error(error.message, error.cause);
       return { status: 503, body: { error: "unavailable", ...view(session, game.unavailableReply) } };
+    } finally {
+      await tidy(settle(metered.spent()));
     }
   } finally {
-    await unlock();
+    await tidy(unlock());
   }
 }
 

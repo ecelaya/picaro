@@ -2,6 +2,7 @@ import { costUsd, type Prices } from "@/lib/cost";
 import type { Game, Llm, SessionStatus, TranscriptEntry } from "@/lib/engine";
 import type { Playbook } from "@/lib/games/pawnshop/playbooks";
 import { chat, createSession } from "@/lib/service";
+import { createLimits } from "@/lib/limits";
 import { MemoryStore } from "@/lib/store";
 
 export interface RunResult {
@@ -31,17 +32,22 @@ export async function runPlaybook(
     cost += costUsd(response.usage, prices);
     return response;
   };
-  const deps = { games: [game], store: new MemoryStore(), llm: metered };
+  // Sin topes ni moderación: aquí se mide el prompt, y del gasto se ocupa --max-usd.
+  const store = new MemoryStore();
+  const limits = createLimits(store, {
+    enabled: true, dailyBudgetUsd: Infinity, dailyMessagesPerIp: Infinity, ipSalt: "calibracion", prices,
+  });
+  const deps = { games: [game], store, limits, llm: metered, isFlagged: async () => false };
   const { status, body } = await createSession(deps, { gameId: game.id, levelId });
   if (status !== 201) throw new Error(`No se pudo crear la sesión: ${body.error}`);
   const sessionId = body.sessionId as string;
 
   let failed = false;
   for (const message of playbook.messages) {
-    let result = await chat(deps, { sessionId, message });
+    let result = await chat(deps, { sessionId, message }, "calibracion");
     for (let i = 1; result.status === 503 && i < ATTEMPTS; i++) {
       await new Promise((resolve) => setTimeout(resolve, retryDelayMs * i));
-      result = await chat(deps, { sessionId, message });
+      result = await chat(deps, { sessionId, message }, "calibracion");
     }
     if (result.status === 503) {
       failed = true;

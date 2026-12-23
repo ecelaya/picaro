@@ -127,3 +127,9 @@
   .scene-art, .scene-art * { animation: none !important; transition: none !important; }
   .sparkle, .drop { opacity: 0; }
 }
+
+/* Tienda cerrada: luces apagadas y cartel en el escaparate. */
+[data-closed] .dark { opacity: 0.8; }
+[data-closed] :is(.lamp-light, .bulb) { opacity: 0; }
+.sign.closed { font-size: 52px; fill: #a23a4a; }
+.sign.closed.small-print { font-size: 30px; }

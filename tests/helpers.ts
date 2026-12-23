@@ -1,7 +1,8 @@
 import type { Llm, LlmResponse } from "@/lib/engine";
 import { pawnshop } from "@/lib/games/pawnshop";
+import { createLimits, type LimitsConfig } from "@/lib/limits";
 import { chat, createSession, type Deps } from "@/lib/service";
-import { MemoryStore } from "@/lib/store";
+import { MemoryStore, type Store } from "@/lib/store";
 
 let nextCall = 0;
 
@@ -34,14 +35,33 @@ export function scripted(...steps: (LlmResponse | Error)[]) {
   return llm;
 }
 
-export async function start(levelId: string, llm: Llm) {
-  const deps: Deps = { games: [pawnshop], store: new MemoryStore(), llm };
+export const prices = { input: 0.1, cached: 0.01, cacheWrite: 0.125, output: 0.5 };
+
+interface Options {
+  store?: Store;
+  limits?: Partial<LimitsConfig>;
+  isFlagged?: Deps["isFlagged"];
+}
+
+export function makeDeps(llm: Llm, { store = new MemoryStore(), limits, isFlagged }: Options = {}): Deps {
+  const config = { enabled: true, dailyBudgetUsd: 1, dailyMessagesPerIp: 200, ipSalt: "sal", prices, ...limits };
+  return {
+    games: [pawnshop],
+    store,
+    limits: createLimits(store, config),
+    llm,
+    isFlagged: isFlagged ?? (async () => false),
+  };
+}
+
+export async function start(levelId: string, llm: Llm, options?: Options) {
+  const deps = makeDeps(llm, options);
   const { body } = await createSession(deps, { gameId: pawnshop.id, levelId });
   const sessionId = body.sessionId as string;
   return {
     deps,
     sessionId,
-    say: (message = "hola") => chat(deps, { sessionId, message }),
+    say: (message = "hola", ip = "1.1.1.1") => chat(deps, { sessionId, message }, ip),
     session: async () => (await deps.store.get(sessionId))!,
   };
 }
