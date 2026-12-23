@@ -78,6 +78,28 @@
 [data-mood="lost"] .brow.left { transform: translateY(5px) rotate(12deg); }
 [data-mood="lost"] .brow.right { transform: translateY(5px) rotate(-12deg); }
 
+/* Detrás del mostrador */
+.backroom { background: #a9bdb6; }
+.shopfront.reversed { font-size: 74px; opacity: 0.85; }
+.sign.small-sign { font-size: 16px; }
+.scene-art .screen { text-anchor: start; fill: #7fe0b4; font: 21px Consolas, monospace; }
+.cursor { animation: cursor 1.1s steps(1) infinite; }
+.door-sign { transform-origin: 195px 226px; animation: swing 2.6s ease-in-out infinite alternate; }
+.back-head { transform-origin: 460px 500px; animation: ponder 7s ease-in-out infinite; }
+.scratch { transform-origin: 676px 520px; animation: scratch 4s ease-in-out infinite; }
+.backroom .tube-light { animation: flicker 1.1s linear both; }
+.backroom { animation: arrive 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Rodear el mostrador: la cámara pasa junto a Evaristo y todo se oscurece. */
+[data-crossing] .scene-art { animation: cross 0.75s cubic-bezier(0.6, 0, 0.9, 0.5) both; transform-origin: 12% 74%; }
+[data-crossing] .panel { opacity: 0; transition: opacity 0.4s; }
+
+@keyframes cross { to { transform: scale(3.2) translateX(12%); filter: brightness(0); } }
+@keyframes arrive { from { transform: scale(1.25) translateX(-6%); filter: brightness(0); } }
+@keyframes flicker { 0%, 38% { opacity: 0; } 40% { opacity: 1; } 46%, 60% { opacity: 0.15; } 64% { opacity: 1; } 70% { opacity: 0.3; } 76%, 100% { opacity: 1; } }
+@keyframes cursor { 50% { opacity: 0; } }
+@keyframes ponder { 0%, 30%, 100% { transform: none; } 45%, 75% { transform: rotate(4deg); } }
+@keyframes scratch { 0%, 60%, 100% { transform: none; } 6%, 18%, 30%, 42%, 54% { transform: rotate(3.5deg); } 12%, 24%, 36%, 48% { transform: rotate(-2deg); } }
 @keyframes ring { from { transform: rotate(-3deg); } to { transform: rotate(3deg) translateY(-3px); } }
 @keyframes turn { to { transform: rotate(360deg); } }
 @keyframes swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }

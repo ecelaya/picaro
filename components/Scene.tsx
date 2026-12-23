@@ -183,7 +183,7 @@ function Shelf() {
   );
 }
 
-function Rain({ x, y, width, height, count }: { x: number; y: number; width: number; height: number; count: number }) {
+export function Rain({ x, y, width, height, count }: { x: number; y: number; width: number; height: number; count: number }) {
   // Reparto fijo, sin azar: el servidor y el navegador deben pintar lo mismo.
   return Array.from({ length: count }, (_, i) => {
     const left = x + ((i * 61.8) % 100) * (width / 100);

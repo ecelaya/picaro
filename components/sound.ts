@@ -58,6 +58,15 @@ class Sound {
     this.ring(110, 0.12, 0.02, 0.5);
   }
 
+  /** Pasos al rodear el mostrador y el chasquido del fluorescente. */
+  footsteps() {
+    for (let i = 0; i < 3; i++) {
+      this.burst(0.5, i * 0.25, 0.07, 240);
+      this.ring(85, 0.25, i * 0.25, 0.1);
+    }
+    [1.15, 1.35, 1.5].forEach((delay) => this.burst(0.12, delay, 0.03, 3600));
+  }
+
   /** Murmullo de Evaristo. Devuelve la función que lo calla. */
   mumble(durationMs: number): () => void {
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -140,22 +149,27 @@ class Sound {
     if (this.place === "shop") this.burst(0.035, 0, 0.03, 2600);
   }
 
+  /** Una sílaba: zumbido de garganta con dos resonancias, que es lo que suena a voz. */
   private syllable() {
     const context = this.running;
     if (!context) return;
     const at = context.currentTime;
-    const oscillator = context.createOscillator();
-    oscillator.type = "sawtooth";
-    const pitch = 92 + Math.random() * 34;
-    oscillator.frequency.setValueAtTime(pitch, at);
-    oscillator.frequency.linearRampToValueAtTime(pitch * 0.88, at + 0.1);
-    const mouth = context.createBiquadFilter();
-    mouth.type = "bandpass";
-    mouth.frequency.value = 380 + Math.random() * 420;
-    mouth.Q.value = 2.5;
-    oscillator.connect(mouth).connect(this.envelope(context, 0.16, at, 0.11));
-    oscillator.start(at);
-    oscillator.stop(at + 0.12);
+    const length = 0.1 + Math.random() * 0.05;
+    const pitch = 125 + Math.random() * 45;
+    const throat = context.createOscillator();
+    throat.type = "sawtooth";
+    throat.frequency.setValueAtTime(pitch, at);
+    throat.frequency.linearRampToValueAtTime(pitch * 0.85, at + length);
+    const voice = this.envelope(context, 0.75, at, length);
+    for (const formant of [420 + Math.random() * 350, 1100 + Math.random() * 700]) {
+      const mouth = context.createBiquadFilter();
+      mouth.type = "bandpass";
+      mouth.frequency.value = formant;
+      mouth.Q.value = 3;
+      throat.connect(mouth).connect(voice);
+    }
+    throat.start(at);
+    throat.stop(at + length);
   }
 }
 

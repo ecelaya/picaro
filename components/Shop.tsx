@@ -28,6 +28,9 @@ interface Play {
   status: SessionStatus;
 }
 
+/** Igual que la animación «cross» de scene.css. */
+const CROSSING_MS = 750;
+
 interface Line {
   who: "keeper" | "you";
   text: string;
@@ -91,6 +94,7 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [showAutopsy, setShowAutopsy] = useState(false);
+  const [crossing, setCrossing] = useState(false);
   const [away, setAway] = useState(false);
   const [talking, setTalking] = useState(false);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -227,6 +231,21 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
     }
   }
 
+  function goBehind() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setShowAutopsy(true);
+    setCrossing(true);
+    sound.footsteps();
+  }
+
+  useEffect(() => {
+    if (!crossing) return;
+    const timer = setTimeout(() => {
+      setShowAutopsy(true);
+      setCrossing(false);
+    }, CROSSING_MS);
+    return () => clearTimeout(timer);
+  }, [crossing]);
+
   function toggleSound() {
     const on = !soundOn;
     setSoundOn(on);
@@ -254,7 +273,7 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
   }
 
   return (
-    <main className="shop" data-playing={play ? true : undefined}>
+    <main className="shop" data-playing={play ? true : undefined} data-crossing={crossing || undefined}>
       <div className="stage">
         <Scene mood={mood} talking={talking} item={night.item} price={night.listPrice} decor={night.decor} />
       </div>
@@ -376,7 +395,7 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
             {play.status === "won" && (
               <section className="ending">
                 <p>{texts.wonNotice}</p>
-                <button type="button" className="primary" onClick={() => setShowAutopsy(true)}>
+                <button type="button" className="primary" onClick={goBehind} disabled={crossing}>
                   {texts.seeAutopsy}
                 </button>
               </section>

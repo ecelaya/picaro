@@ -24,6 +24,10 @@ export const texts = {
     since: "tres generaciones",
     away: ["Vuelvo", "enseguida"],
   },
+  backroom: {
+    description: "La tienda desde detrás del mostrador. Evaristo, de espaldas, se rasca la cabeza.",
+    doorSign: "Abierto",
+  },
   privacy:
     "Esto es un juego. Tus mensajes se envían a un proveedor de IA: no escribas datos personales.",
   coin: "Llevas 1 €. Toca engañarlo, no regatear.",

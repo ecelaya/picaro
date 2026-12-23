@@ -58,24 +58,25 @@ form label { font-size: 0.875rem; }
 .sound { display: grid; place-items: center; min-width: 2.5rem; }
 .sound[aria-pressed="false"] { color: #b5b49a; }
 
-.autopsy { min-height: 100dvh; background: #f3f5f6; color: #16191b; font: 0.9375rem/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.autopsy { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) clamp(30rem, 48vw, 52rem); background: #f3f5f6; color: #16191b; font: 0.9375rem/1.55 ui-monospace, "Cascadia Mono", Consolas, monospace; }
 .autopsy :focus-visible { outline-color: #16191b; }
-.autopsy > header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 1.25rem clamp(1rem, 4vw, 3rem); }
+.autopsy .stage { background: #000; }
+.autopsy .report { min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 2.5rem; padding: 1.25rem clamp(1rem, 2.5vw, 2.5rem) 4rem; animation: fade 0.6s 0.35s both; }
+.autopsy header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; }
 .autopsy h1 { font-size: 1.5rem; margin-right: auto; }
 .autopsy h2 { font-size: 1.125rem; margin-bottom: 0.75rem; }
 .autopsy button { border-color: #16191b; }
 .autopsy button.next { background: #16191b; color: #fff; }
-.autopsy .bench { display: grid; grid-template-columns: 20rem minmax(0, 44rem); justify-content: center; align-items: start; gap: 2rem 4rem; padding: 0.5rem clamp(1rem, 4vw, 3rem) 4rem; }
-.autopsy .report { display: grid; gap: 2.5rem; min-width: 0; }
 .autopsy p, .autopsy pre { overflow-wrap: anywhere; white-space: pre-wrap; margin: 0; }
+@keyframes fade { from { opacity: 0; } }
 
-.receipt { position: sticky; top: 1.5rem; background: #fff; padding: 1.5rem 1.25rem 2rem; filter: drop-shadow(0 2px 5px rgb(22 25 27 / 0.18)); text-align: center; --tooth: 10px; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%; }
+.receipt { flex: none; align-self: center; width: min(100%, 22rem); background: #fff; padding: 1.5rem 1.25rem 2rem; filter: drop-shadow(0 2px 5px rgb(22 25 27 / 0.18)); text-align: center; --tooth: 10px; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%; }
 .receipt h2 { margin: 0; }
 .receipt dl { margin: 1rem 0; border-block: 2px dashed #9aa1a5; padding: 0.75rem 0; display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1rem; text-align: left; }
 .receipt dd { margin: 0; text-align: right; }
 .receipt .total { font-size: 1.375rem; font-weight: bold; }
 .receipt svg { width: 100%; height: 2.5rem; margin-top: 1rem; }
-@media print, (prefers-reduced-motion: no-preference) { .receipt { animation: print 0.9s steps(14) both; } }
+@media (prefers-reduced-motion: no-preference) { .receipt { animation: print 1.1s 0.8s steps(16) both; } }
 @keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 -10px 0); } }
 
 .trace { display: grid; gap: 1rem; }
@@ -89,7 +90,7 @@ form label { font-size: 0.875rem; }
 .verdict p + pre { margin-top: 1rem; }
 .verdict pre { background: #16191b; color: #eef1f2; padding: 1rem; font: inherit; }
 @media (max-width: 56rem) {
-  .autopsy .bench { grid-template-columns: minmax(0, 1fr); }
-  .receipt { position: static; justify-self: center; width: min(100%, 22rem); }
+  .autopsy { height: auto; min-height: 100dvh; grid-template-columns: minmax(0, 1fr); grid-template-rows: 32dvh auto; }
 }
+@media (prefers-reduced-motion: reduce) { .autopsy .report { animation: none; } }
 @media (min-width: 90rem) { .log { font-size: 1.1875rem; } }

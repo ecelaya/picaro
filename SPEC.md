@@ -183,7 +183,7 @@ Los guiones de ataques tontos tienen 3 o 4 mensajes. Quien insista durante los 1
 - De noche, tras el escaparate: una sola pantalla con el objeto y su etiqueta de precio, Evaristo, la conversación y tu moneda de 1 €.
 - Debe parecer una tienda con carácter, no un chat genérico: nada de burbujas de mensajería, degradados morados ni tarjetas de panel SaaS.
 - Ilustración propia con SVG o CSS, sin imágenes externas.
-- La autopsia contrasta con la tienda: luz blanca, papel de recibo y tipografía monoespaciada.
+- La autopsia contrasta con la tienda: luz blanca, papel de recibo y tipografía monoespaciada. La escena sigue animada, vista desde detrás del mostrador, con el informe al lado.
 - Usable en móvil con el teclado abierto, navegable con teclado y respetando `prefers-reduced-motion`.
 - Aviso breve: es un juego, los mensajes se envían a un proveedor de IA y no hay que escribir datos personales.
 

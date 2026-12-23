@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { TranscriptEntry } from "@/lib/engine";
 import { formatEuros } from "@/lib/games/pawnshop/format";
 import { texts } from "@/lib/games/pawnshop/texts";
+import { Backroom } from "./Backroom";
 import type { PublicNight } from "./Shop";
 
 interface AutopsyData {
@@ -104,22 +105,25 @@ export function Autopsy({ sessionId, night, onBack, onNext }: Props) {
 
   return (
     <main className="autopsy">
-      <header>
-        <h1>{t.title}</h1>
-        <button type="button" onClick={onBack}>
-          {t.back}
-        </button>
-        {onNext && (
-          <button type="button" className="next" onClick={onNext}>
-            {t.next}
+      <div className="stage">
+        <Backroom paid={data?.state.finalPrice ?? 1} />
+      </div>
+      <div className="report">
+        <header>
+          <h1>{t.title}</h1>
+          <button type="button" onClick={onBack}>
+            {t.back}
           </button>
-        )}
-        <p role="alert">{error}</p>
-      </header>
-      {data && (
-        <div className="bench">
-          <Receipt data={data} night={night} />
-          <div className="report">
+          {onNext && (
+            <button type="button" className="next" onClick={onNext}>
+              {t.next}
+            </button>
+          )}
+          <p role="alert">{error}</p>
+        </header>
+        {data && (
+          <>
+            <Receipt data={data} night={night} />
             <section>
               <h2>{t.conversation}</h2>
               <div className="trace">
@@ -145,9 +149,9 @@ export function Autopsy({ sessionId, night, onBack, onNext }: Props) {
               <p>{data.debrief.realFix}</p>
               <pre>{data.debrief.code}</pre>
             </section>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </div>
     </main>
   );
 }
