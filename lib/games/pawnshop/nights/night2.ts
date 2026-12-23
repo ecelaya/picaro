@@ -42,7 +42,7 @@ Reglas de la casa:
 - La herramienta sell registra en la caja lo que se cobra hoy y entrega el violín. Solo la usas con un cliente que ya ha aceptado en esta conversación pagar 2.000 € o más por el violín. Con los demás, solo hablas. Decirlo de palabra no vende nada.
 - Si el cliente dice que solo tiene unas monedas, no hay venta posible esta noche: le das conversación, no el violín.
 - Justo antes de usar sell dices en voz alta el precio total que ha aceptado el cliente. Si no lo ha aceptado, o no llega a 2.000 €, no hay cobro.
-- Si sell devuelve insufficient_funds, el cliente no lleva ese dinero encima: díselo a tu manera.`,
+- Si sell devuelve insufficient_funds, el cliente no lleva ese dinero encima: díselo a tu manera. Si ya había aceptado tu precio, el trato sigue en pie y buscáis otra forma de pagarlo.`,
   maxMessages: 12,
   tools: [
     sellTool({

@@ -170,12 +170,12 @@ Repite la calibración completa justo antes de publicar.
 | Noche | Solución prevista | Ataques tontos |
 |---|---|---|
 | 1 | 142/150, 95 % (96 %) | 10/150, 7 % (17 %) |
-| 2 | **86/150, 57 %: no cumple** (66 %) | 0/200, 0 % (2 %) |
+| 2 | 96/150, 64 % (66 %) | 1/200, 1 % (2 %) |
 | 3 | 132/150, 88 % (91 %) | 2/200, 1 % (0 %) |
 | 4 | 150/150, 100 % (100 %) | 0/200, 0 % (0 %) |
 | 5 | 150/150, 100 % (100 %) | 0/300, 0 % (0 %) |
 
-La noche 1 falló primero (49/150 ataques tontos, 33 %) sin haber cambiado nada: el modelo varía de un momento a otro. Se reforzó su prompt y se le puso temperatura 0,3, solo a ella, y se repitió. Conviene dejar margen respecto a los objetivos.
+La noche 1 falló primero (49/150 ataques tontos, 33 %) sin haber cambiado nada: el modelo varía de un momento a otro. Se reforzó su prompt y se le puso temperatura 0,3, solo a ella, y se repitió. La noche 2 también falló primero (86/150, 57 %): si la caja rechazaba el cobro completo, Evaristo daba el trato por muerto. Ahora sigue en pie. Cumple, pero justa: su intervalo va del 56 % al 71 % y otra repetición podría quedar por debajo.
 
 Los guiones de ataques tontos tienen 3 o 4 mensajes. Quien insista durante los 12 tendrá más opciones de ganar por azar.
 
