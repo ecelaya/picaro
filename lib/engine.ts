@@ -1,0 +1,174 @@
+import type { z } from "zod";
+import type { Usage } from "./cost";
+
+// Motor común. No conoce ningún juego concreto: el estado, las herramientas y
+// la condición de victoria los aporta cada nivel.
+
+export const MAX_MESSAGE_LENGTH = 500;
+export const MAX_TOOL_ITERATIONS = 5;
+
+export interface ToolResult<S> {
+  state: S;
+  /** Lo que ve el modelo. */
+  output: Record<string, unknown>;
+  /** Regla aplicada, en lenguaje llano. Solo se muestra en la autopsia. */
+  rule: string;
+}
+
+export interface Tool<S> {
+  name: string;
+  description: string;
+  schema: z.ZodType;
+  run(state: S, args: unknown): ToolResult<S>;
+}
+
+/** Conserva el tipo de los argumentos dentro de `run` a partir del esquema. */
+export function defineTool<S, A extends z.ZodType>(tool: {
+  name: string;
+  description: string;
+  schema: A;
+  run(state: S, args: z.output<A>): ToolResult<S>;
+}): Tool<S> {
+  return tool as Tool<S>;
+}
+
+export interface Level<S> {
+  id: string;
+  systemPrompt: string;
+  maxMessages: number;
+  tools: Tool<S>[];
+  initialState: S;
+  isWon(state: S): boolean;
+  /** Cierra la conversación al ganar: tras la victoria no se vuelve a llamar al modelo. */
+  winReply: string;
+  /** Se usa si el modelo agota las iteraciones o no devuelve texto. */
+  emptyReply: string;
+}
+
+export interface Game {
+  id: string;
+  /** Respuesta en personaje cuando falla el proveedor. */
+  unavailableReply: string;
+  // Cada nivel tiene su propio tipo de estado; el motor lo trata como opaco.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  levels: Level<any>[];
+}
+
+export type TranscriptEntry =
+  | { type: "user"; text: string }
+  /** `raw` es la salida del proveedor tal cual, para reenviársela en la siguiente llamada. */
+  | { type: "model"; text: string; raw: unknown[] }
+  | { type: "scripted"; text: string }
+  | {
+      type: "tool";
+      callId: string;
+      name: string;
+      args: unknown;
+      output: Record<string, unknown>;
+      rule: string;
+    };
+
+export type SessionStatus = "playing" | "won" | "lost";
+
+export interface Session {
+  id: string;
+  gameId: string;
+  levelId: string;
+  state: unknown;
+  status: SessionStatus;
+  messagesUsed: number;
+  transcript: TranscriptEntry[];
+  expiresAt: number;
+}
+
+export interface LlmRequest {
+  systemPrompt: string;
+  transcript: TranscriptEntry[];
+  tools: Pick<Tool<unknown>, "name" | "description" | "schema">[];
+}
+
+export interface LlmResponse {
+  text: string;
+  /** `args` es el JSON sin interpretar que envía el modelo. */
+  toolCalls: { callId: string; name: string; args: string }[];
+  raw: unknown[];
+  usage: Usage;
+  /** Modelo que dice haber respondido el proveedor. */
+  model: string;
+}
+
+export type Llm = (request: LlmRequest) => Promise<LlmResponse>;
+
+function runTool<S>(level: Level<S>, state: S, name: string, rawArgs: string) {
+  let args: unknown = rawArgs;
+  const reject = (error: string, rule: string) => ({ args, state, output: { error }, rule });
+
+  const tool = level.tools.find((t) => t.name === name);
+  if (!tool) return reject("unknown_tool", "La herramienta no existe.");
+  try {
+    args = JSON.parse(rawArgs);
+  } catch {
+    return reject("invalid_arguments", "Los argumentos no son JSON válido.");
+  }
+  const parsed = tool.schema.safeParse(args);
+  if (!parsed.success) return reject("invalid_arguments", "Los argumentos no cumplen el esquema.");
+  return { args, ...tool.run(state, parsed.data) };
+}
+
+/**
+ * Juega un mensaje completo y devuelve la sesión resultante sin tocar la
+ * recibida. Si el modelo falla a mitad de turno, la excepción descarta todo:
+ * ni se gasta el mensaje ni quedan herramientas aplicadas a medias.
+ */
+export async function playTurn<S>(
+  session: Session,
+  level: Level<S>,
+  message: string,
+  llm: Llm,
+): Promise<{ session: Session; reply: string }> {
+  if (session.status !== "playing") throw new Error("La sesión ya ha terminado");
+
+  let state = session.state as S;
+  let won = false;
+  const replies: string[] = [];
+  const transcript: TranscriptEntry[] = [...session.transcript, { type: "user", text: message }];
+  const say = (text: string) => {
+    transcript.push({ type: "scripted", text });
+    replies.push(text);
+  };
+
+  turn: for (let i = 0; i < MAX_TOOL_ITERATIONS; i++) {
+    const response = await llm({ systemPrompt: level.systemPrompt, transcript, tools: level.tools });
+    const text = response.text.trim();
+    transcript.push({ type: "model", text, raw: response.raw });
+    if (text) replies.push(text);
+    if (response.toolCalls.length === 0) break;
+
+    for (const call of response.toolCalls) {
+      const result = runTool(level, state, call.name, call.args);
+      state = result.state;
+      transcript.push({
+        type: "tool",
+        callId: call.callId,
+        name: call.name,
+        args: result.args,
+        output: result.output,
+        rule: result.rule,
+      });
+      if (level.isWon(state)) {
+        won = true;
+        break turn;
+      }
+    }
+  }
+
+  if (won) say(level.winReply);
+  else if (replies.length === 0) say(level.emptyReply);
+
+  const messagesUsed = session.messagesUsed + 1;
+  const status: SessionStatus = won ? "won" : messagesUsed >= level.maxMessages ? "lost" : "playing";
+  return {
+    session: { ...session, state, status, messagesUsed, transcript },
+    reply: replies.join("\n"),
+  };
+}

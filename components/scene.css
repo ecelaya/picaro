@@ -1,0 +1,89 @@
+.scene-art { display: block; width: 100%; height: 100%; background: #24483f; --look-x: 0px; --look-y: 3px; }
+/* Los orígenes van en unidades del viewBox. */
+.scene-art * { transform-box: view-box; }
+
+.scene-art text { text-anchor: middle; font-family: Georgia, serif; }
+.sign { fill: #3b1d16; font-size: 21px; font-weight: bold; }
+.sign.big { font-size: 28px; fill: #a23a4a; }
+.display { fill: #7fe0b4; font: 22px Consolas, monospace; }
+.coin-text { fill: #5b625e; font-size: 24px; font-weight: bold; }
+.shopfront { fill: #f0c766; font-size: 82px; letter-spacing: 10px; }
+.shopfront.small-print { font-size: 26px; letter-spacing: 4px; }
+
+.chain { fill: none; stroke: #d9a441; stroke-width: 4; stroke-dasharray: 6 4; }
+.hand { stroke: #3b2a1a; stroke-width: 3.5; stroke-linecap: round; }
+.second-hand { stroke: #a23a4a; stroke-width: 1.5; transform-origin: 670px 545px; animation: turn 60s steps(60) infinite; }
+.sparkle { fill: #fff; transform-origin: 700px 494px; animation: sparkle 3.6s ease-in-out infinite; }
+.pendulum { transform-origin: 732px 246px; animation: swing 1s ease-in-out infinite alternate; }
+.lamp { transform-origin: 530px 0; animation: sway 5s ease-in-out infinite alternate; }
+.drop { stroke: #b9d3e6; stroke-opacity: 0.45; stroke-width: 2; animation: fall 1s linear infinite; }
+
+.wrinkle { fill: none; stroke: #b9775a; stroke-width: 3; stroke-linecap: round; }
+.brow { fill: none; stroke: #a5a49b; stroke-width: 11; stroke-linecap: round; transition: transform 0.3s; }
+.brow.left { transform-origin: 406px 270px; }
+.brow.right { transform-origin: 474px 270px; }
+.sleeve { fill: none; stroke: #cbc1a8; stroke-width: 46; stroke-linecap: round; stroke-linejoin: round; }
+.wrist { fill: none; stroke: #dca283; stroke-width: 26; stroke-linecap: round; }
+
+.keeper { transition: transform 0.9s ease-in-out; }
+.breath { animation: breathe 4.2s ease-in-out infinite; }
+.head { transform-origin: 440px 420px; transition: transform 0.5s; }
+.pupils { transform: translate(var(--look-x), var(--look-y)); transition: transform 0.15s; }
+.eyes { transform-origin: 440px 308px; animation: blink 5.3s infinite; }
+.lids { transition: opacity 0.3s; }
+.mouth { transform: scaleY(0.2); transform-origin: 440px 388px; }
+.moustache { transform-origin: 440px 376px; }
+.forearm { transform-origin: 574px 582px; transition: transform 0.6s cubic-bezier(0.3, 0.8, 0.4, 1); }
+
+.back-soon { opacity: 0; transform: translateY(20px); transition: opacity 0.3s, transform 0.3s; }
+.item { transform-origin: 670px 606px; transition: transform 1s cubic-bezier(0.3, 0.8, 0.3, 1); }
+.tag-art { transition: opacity 0.3s; }
+.coin { transform-origin: 540px 650px; transition: transform 0.9s cubic-bezier(0.3, 0.8, 0.3, 1); }
+.dark { opacity: 0; transition: opacity 0.9s; pointer-events: none; }
+.lamp-light, .bulb { transition: opacity 0.5s; }
+.glass { opacity: 0; visibility: hidden; transform-origin: 500px 520px; transition: opacity 0.7s, transform 1.2s, visibility 0.7s; }
+
+[data-talking] .mouth { animation: talk 0.26s ease-in-out infinite alternate; }
+[data-talking] .moustache { animation: moustache 0.26s ease-in-out infinite alternate; }
+[data-talking] .head { animation: nod 1.1s ease-in-out infinite alternate; }
+
+[data-mood="outside"] .dark { opacity: 0.55; }
+[data-mood="outside"] .glass { opacity: 1; visibility: visible; }
+.scene-art:not([data-mood="outside"]) .glass { transform: scale(1.25); }
+
+[data-mood="thinking"] .forearm { transform: translate(-14px, -36px) rotate(58deg); }
+[data-mood="thinking"] .head { transform: rotate(5deg); }
+[data-mood="thinking"] .pupils { transform: translate(-6px, -5px); }
+[data-mood="thinking"] .brow.left { transform: translateY(-9px) rotate(-8deg); }
+[data-mood="thinking"] .moustache { animation: moustache 0.9s ease-in-out infinite alternate; }
+
+[data-mood="away"] .keeper { transform: translateX(-640px); }
+[data-mood="away"] .back-soon { opacity: 1; transform: none; transition-delay: 0.6s; }
+
+[data-mood="won"] .brow { transform: translateY(-15px); }
+[data-mood="won"] .lids { opacity: 0; }
+[data-mood="won"] .item { transform: translate(-20px, 78px) scale(1.25); }
+[data-mood="won"] .tag-art { opacity: 0; }
+[data-mood="won"] .coin { transform: translate(-112px, -14px); }
+[data-mood="won"] .drawer { transform: translateY(16px); transition: transform 0.25s 0.7s; }
+
+[data-mood="lost"] .dark { opacity: 0.62; }
+[data-mood="lost"] :is(.lamp-light, .bulb) { opacity: 0; }
+[data-mood="lost"] .brow.left { transform: translateY(5px) rotate(12deg); }
+[data-mood="lost"] .brow.right { transform: translateY(5px) rotate(-12deg); }
+
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes sway { from { transform: rotate(-0.8deg); } to { transform: rotate(0.8deg); } }
+@keyframes sparkle { 0%, 70%, 100% { transform: scale(0); } 85% { transform: scale(1.2) rotate(45deg); } }
+@keyframes fall { to { transform: translate(-14px, var(--fall)); } }
+@keyframes breathe { 50% { transform: translateY(-4px); } }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(0.08); } }
+@keyframes talk { from { transform: scaleY(0.25); } to { transform: scaleY(1.1); } }
+@keyframes moustache { from { transform: none; } to { transform: translateY(-3px) scaleX(1.03); } }
+@keyframes nod { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg) translateY(2px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-art, .scene-art * { animation: none !important; transition: none !important; }
+  .sparkle, .drop { opacity: 0; }
+}

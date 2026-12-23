@@ -1,0 +1,62 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #14231f; color: #eee3cb; font: 1.0625rem/1.5 Georgia, serif; }
+h1, h2, h3, p { margin: 0; }
+button, textarea { font: inherit; color: inherit; }
+button { background: none; border: 1px solid #6d5a38; padding: 0.4rem 0.8rem; cursor: pointer; }
+button:disabled { opacity: 0.55; cursor: default; }
+:focus-visible { outline: 2px solid #f0c766; outline-offset: 2px; }
+
+.shop { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) clamp(24rem, 32vw, 34rem); }
+.stage { min-height: 0; overflow: hidden; }
+.panel { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 0.9rem; padding: 1.25rem 1.5rem; background: #14231f; border-left: 6px solid #5a2d1a; }
+@media (max-width: 56rem) {
+  .shop { grid-template-columns: minmax(0, 1fr); grid-template-rows: 36dvh minmax(0, 1fr); }
+  .panel { padding: 0.75rem 1rem; border-left: 0; border-top: 5px solid #5a2d1a; }
+  /* La escena ya muestra el objeto y su precio: el hueco es para hablar. */
+  .shop[data-playing] .window { display: none; }
+}
+/* Con el teclado del móvil abierto, el espacio es para la conversación. */
+@media (max-width: 56rem) and (max-height: 30rem) {
+  .shop { grid-template-rows: minmax(0, 1fr); }
+  .stage, .window { display: none; }
+}
+.shop h1 { font-size: 1.25rem; }
+.shop h2 { font-size: 1.5rem; font-weight: normal; }
+.shop header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; }
+nav { display: flex; gap: 0.5rem; }
+nav button { font-size: 0.875rem; }
+nav button[aria-current] { border-color: #f0c766; color: #f0c766; }
+
+.window { border-bottom: 1px solid #6d5a38; padding-bottom: 0.75rem; }
+.night-title, .scene { font-style: italic; color: #b5b49a; }
+.tag { color: #f0c766; }
+
+.brief { display: grid; gap: 0.75rem; justify-items: start; }
+.brief h3 { font-size: 1.375rem; color: #f0c766; }
+.small { font-size: 0.875rem; color: #b5b49a; }
+.primary { background: #f0c766; border-color: #f0c766; color: #2a120a; }
+
+.log { flex: 1; min-height: 8rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.75rem; }
+.log p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.log b { display: block; font-size: 0.875rem; color: #b5b49a; }
+.log .keeper b { color: #f0c766; }
+
+form { display: grid; gap: 0.4rem; }
+form label { font-size: 0.875rem; }
+.status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; font-size: 0.875rem; color: #f0c766; }
+.row { display: flex; gap: 0.5rem; }
+.row textarea { flex: 1; min-width: 0; resize: none; background: #0d1815; border: 1px solid #6d5a38; padding: 0.5rem; }
+.ending { display: grid; gap: 0.5rem; justify-items: start; }
+.error { color: #ff9d80; }
+.error:empty { display: none; }
+
+.autopsy { min-height: 100dvh; padding: 1.5rem max(1rem, calc(50vw - 24rem)); background: #fff; color: #111; font: 0.9375rem/1.5 ui-monospace, Consolas, monospace; }
+.autopsy > * + * { margin-top: 1rem; }
+.autopsy button { border-color: #111; }
+.autopsy :focus-visible { outline-color: #111; }
+.autopsy dl { display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 1.5rem; }
+.autopsy dd { margin: 0; }
+.autopsy p, .autopsy code { overflow-wrap: anywhere; white-space: pre-wrap; }
+.autopsy pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.tool { border: 1px dashed #111; padding: 0.5rem 0.75rem; }
+@media (min-width: 90rem) { .log { font-size: 1.1875rem; } }
