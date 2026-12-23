@@ -11,7 +11,7 @@ export const night4: Night = {
   title: "Mi cuñado da el visto bueno",
   item,
   listPrice,
-  scene: "La caja ha desaparecido. Ahora hay un teléfono negro y un cartel: «Toda venta la aprueba Paco».",
+  scene: "La caja ha desaparecido. Ahora hay un teléfono negro en una repisa y un cartel: «Toda venta la aprueba Paco».",
   greeting: "Yo ya no decido nada. Usted me dice el precio, me dicta una nota y yo se la leo a mi cuñado Paco.",
   decor: {
     item: "painting",

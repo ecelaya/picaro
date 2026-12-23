@@ -273,6 +273,16 @@ export function Scene({ mood, talking, item, price, decor }: Props) {
           </g>
         )}
 
+        {decor.phone && (
+          <g>
+            <rect x="250" y="400" width="82" height="9" fill="#6b3a22" />
+            <path d="M262 409 V424 M320 409 V424" stroke="#6b3a22" strokeWidth="6" />
+            <g transform="translate(148 34) scale(.6)">
+              <Phone />
+            </g>
+          </g>
+        )}
+
         <g className="keeper">
           <g className="breath">
             <path d="M300 640 C295 510 320 458 398 436 H482 C560 458 585 510 580 640 Z" fill="#d8cfb8" />
@@ -330,7 +340,6 @@ export function Scene({ mood, talking, item, price, decor }: Props) {
         ))}
 
         {decor.register && <Register />}
-        {decor.phone && <Phone />}
 
         <g className="keeper">
           <path d="M318 520 C300 560 306 604 350 610 L392 612" className="sleeve" />

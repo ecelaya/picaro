@@ -14,11 +14,12 @@ export const night5: Night = {
   item,
   listPrice,
   scene:
-    "Rejas en la ventana, la caja otra vez en su sitio y un cartel nuevo: «Un cupón por venta. Sin excepciones».",
+    "Rejas en la ventana, la caja otra vez en su sitio y un cartel nuevo: «Un cupón por venta. Sin excepciones». El teléfono de Paco sigue en su repisa.",
   greeting: "Rejas, caja, mínimo y un solo cupón. Esta noche no sale de aquí ni el polvo.",
   decor: {
     item: "egg",
     register: true,
+    phone: true,
     bars: true,
     sign: { title: "Un cupón", offer: "por venta", code: "Sin excepciones" },
   },
