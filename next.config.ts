@@ -5,8 +5,10 @@ const config: NextConfig = {
     return [
       {
         // El enlace antiguo está publicado: debe seguir llevando a «Por un euro».
+        // «?portada» es la vuelta desde los juegos, que sí enseña la portada.
         source: "/",
         has: [{ type: "host", value: "por-un-euro.vercel.app" }],
+        missing: [{ type: "query", key: "portada" }],
         destination: "/juegos/casa-de-empenos",
         permanent: false,
       },

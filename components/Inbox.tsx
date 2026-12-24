@@ -259,7 +259,7 @@ export function Inbox({ gameId, days, playerAddress, hintsAfter }: Props) {
         <div className="panel">
           <header>
             <div>
-              <a href="/" aria-label={texts.homeLabel}>
+              <a href="/?portada" aria-label={texts.homeLabel}>
                 ← {texts.home}
               </a>
               <h1>{texts.title}</h1>
@@ -348,19 +348,21 @@ export function Inbox({ gameId, days, playerAddress, hintsAfter }: Props) {
                 <p className="meta">
                   {texts.from}: {playerAddress} · {texts.to}: {texts.toRemedios}
                 </p>
-                <label htmlFor="subject">{texts.subject}</label>
-                <input
-                  id="subject"
-                  value={subject}
-                  maxLength={Math.max(0, max - 1 - body.length)}
-                  autoComplete="off"
-                  required
-                  onChange={(event) => setSubject(event.target.value)}
-                />
+                <div className="field">
+                  <label htmlFor="subject">{texts.subject}</label>
+                  <input
+                    id="subject"
+                    value={subject}
+                    maxLength={Math.max(0, max - 1 - body.length)}
+                    autoComplete="off"
+                    required
+                    onChange={(event) => setSubject(event.target.value)}
+                  />
+                </div>
                 <label htmlFor="body">{texts.body}</label>
                 <textarea
                   id="body"
-                  rows={4}
+                  rows={3}
                   value={body}
                   maxLength={Math.max(0, max - 1 - subject.length)}
                   required
