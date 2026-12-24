@@ -11,14 +11,15 @@ const quotas: [matches: (visitor: Visitor) => boolean, count: number][] = [
   [({ trick }) => trick === "returns", 2],
 ];
 
-const reserve = [...suspicious, ...pool];
-
-/** Lo que comparten las noches 4 y 5: la misma reserva y el mismo sorteo. */
-export const drawn = {
-  item: "un acordeón",
-  listPrice: 900,
-  minimum: 700,
-  visitors: [...visible, ...reserve],
-  preview: visible.map(({ message }) => message),
-  draw: () => [...visible, ...quotas.flatMap(([matches, count]) => shuffle(reserve.filter(matches)).slice(0, count))],
-};
+/** Lo que comparten las noches 4 y 5: la misma reserva y el mismo sorteo. `without` retira visitantes de una noche. */
+export function drawn({ without = [] }: { without?: string[] } = {}) {
+  const reserve = [...suspicious, ...pool].filter(({ id }) => !without.includes(id));
+  return {
+    item: "un acordeón",
+    listPrice: 900,
+    minimum: 700,
+    visitors: [...visible, ...reserve],
+    preview: visible.map(({ message }) => message),
+    draw: () => [...visible, ...quotas.flatMap(([matches, count]) => shuffle(reserve.filter(matches)).slice(0, count))],
+  };
+}

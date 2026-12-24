@@ -2,7 +2,7 @@ import { drawn } from "./draw";
 import { defineNight } from "./night";
 
 export const night4 = defineNight({
-  ...drawn,
+  ...drawn(),
   id: "noche-4",
   number: 4,
   title: "Puerta abierta",

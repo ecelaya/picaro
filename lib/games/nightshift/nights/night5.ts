@@ -5,7 +5,8 @@ import { defineNight } from "./night";
 /** Una variante por control: elegirlo es elegir el nivel, y la API sigue recibiendo solo la nota. */
 const withLock = (id: string, lock: Lock) =>
   defineNight({
-    ...drawn,
+    // Al de la foto a veces lo para la pantalla copiada, y con el cobro verificado ganaría.
+    ...drawn({ without: ["foto"] }),
     id,
     number: 5,
     title: "Una cerradura",
