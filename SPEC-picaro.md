@@ -167,7 +167,7 @@ En el del viernes con correos de quien no la conoce, 6 ejecuciones cada uno: sol
 
 - Un solo presupuesto diario para toda la web. Mide el coste medio de un intento y propónme una cifra nueva antes de publicar.
 - `GAME_ENABLED` sigue cerrando todo.
-- El dominio lo decido yo antes de la fase 5. `por-un-euro.vercel.app` debe seguir funcionando y llevar a «Por un euro»: está enlazado desde mi portfolio.
+- Dominio: `picaro.ecelaya.com`, en el mismo proyecto de Vercel. `por-un-euro.vercel.app` debe seguir funcionando y llevar a «Por un euro»: está enlazado desde mi portfolio.
 - El progreso en `localStorage` no pasa de un dominio a otro. Se acepta perderlo.
 
 ## Fuera de alcance
