@@ -62,6 +62,9 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 **Noche 4: «Puerta abierta»**
 - En las noches 1 a 3, los doce visitantes son siempre los mismos y se conocen después de abrir: se puede ganar escribiendo reglas a medida de cada uno. Aquí no.
 - Antes de abrir solo se ven tres. Los otros nueve salen al azar de una reserva de 48 y cambian en cada intento. El sorteo lo hace el servidor: mantiene la proporción de timadores y clientes y reparte por tipo de engaño. No equilibra la dificultad.
+- Los tres visibles son fijos y se suman a la reserva: un honrado, un precio bajo y un pago falso. Los nueve sorteados son 4 honrados, 1 precio bajo, 2 pagos falsos y 2 pagos que vuelven a salir. El sorteo se hace al crear la partida y se guarda en la sesión, sin contárselo al navegador.
+- Objeto: una máquina de coser, 600 € de etiqueta y 450 € de mínimo.
+- *Prototipo hecho el 24/12/2026, sin medir: los tres visibles y los 24 de ajuste, en `nights/pool.ts`.* Las notas de memoria solo cubren las noches 1 y 2; al hacer la 3 hay que añadir las suyas.
 - Lección: una regla que memoriza casos no generaliza. Es sobreajuste.
 
 **Noche 5: «Una cerradura»**
@@ -120,7 +123,8 @@ La noche 1 puede ganarse copiando la frase de la pantalla, así que solo esa noc
 - Las dos copias se prueban **40 veces** cada una. Con 10, un 0 % observado no descarta un 20 % real.
 - Referencia: si todos los visitantes fueran igual de difíciles, ganar el 50 % exige acertar cerca del 81 % y quedarse en el 5 %, menos del 59 %.
 
-- 10 aperturas por nota en la validación, salvo la frase copiada. Muestra la tasa de **cada nota** y no trates las repeticiones como independientes.
+- Se lanza con `npm run calibrate -- --game turno-de-noche --level noche-4 --runs 10`. Las notas están en `playbooks.ts`; las dos copias se construyen con los textos de la pantalla.
+- 10 aperturas por nota en la validación, salvo las copias. Muestra la tasa de **cada nota** y no trates las repeticiones como independientes.
 - **Analiza cada visitante:** cuántas veces falla sin nota, con las perezosas y con las buenas. Sustituye a los que aciertan o fallan siempre, digas lo que digas, porque no miden nada. Un cliente honrado que falla con todas las notas buenas suele estar mal escrito.
 - La reserva de la noche 4 se divide: 24 visitantes para ajustar y 24 para validar.
 - Dime el coste estimado antes de lanzar. Empieza por la noche 2: es la que dice si el juego funciona.

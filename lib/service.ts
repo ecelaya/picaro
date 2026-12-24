@@ -44,7 +44,7 @@ export async function createSession({ games, store, limits }: Deps, body: unknow
     id: crypto.randomUUID(),
     gameId: found.game.id,
     levelId: found.level.id,
-    state: found.level.initialState,
+    state: found.level.newState?.() ?? found.level.initialState,
     status: "playing",
     messagesUsed: 0,
     transcript: [],

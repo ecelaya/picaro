@@ -13,6 +13,7 @@ export interface RunResult {
   messagesUsed: number;
   costUsd: number;
   transcript: TranscriptEntry[];
+  state: unknown;
 }
 
 const ATTEMPTS = 3;
@@ -65,5 +66,6 @@ export async function runPlaybook(
     messagesUsed: session.messagesUsed,
     costUsd: cost,
     transcript: session.transcript,
+    state: session.state,
   };
 }

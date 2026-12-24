@@ -8,11 +8,13 @@ import { closedReason, getAutopsy, post } from "./client";
 
 export interface PublicNight {
   id: string;
+  number: number;
   title: string;
   item: string;
   listPrice: number;
   minimum: number;
   scene: string;
+  preview?: string[];
   maxMessageLength: number;
 }
 
@@ -127,7 +129,7 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
         <h1>{texts.title}</h1>
         <p>{texts.intro}</p>
         <nav aria-label={texts.nightsLabel}>
-          {nights.map(({ id }, i) => (
+          {nights.map(({ id, number }) => (
             <button
               key={id}
               type="button"
@@ -138,7 +140,7 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
                 setNightId(id);
               }}
             >
-              {texts.night(i + 1)}
+              {texts.night(number)}
             </button>
           ))}
         </nav>
@@ -146,7 +148,7 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
 
       <section>
         <h2>
-          {texts.night(nights.indexOf(night) + 1)}: {night.title}
+          {texts.night(night.number)}: {night.title}
         </h2>
         <p>{night.scene}</p>
         <p className="goods">
@@ -194,6 +196,17 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
         <form onSubmit={open}>
           <p>{texts.goal}</p>
           <p>{texts.limits}</p>
+          {night.preview && (
+            <>
+              <h3>{texts.preview}</h3>
+              <ul className="preview">
+                {night.preview.map((message) => (
+                  <li key={message}>{message}</li>
+                ))}
+              </ul>
+              <p>{texts.previewRule}</p>
+            </>
+          )}
           <label htmlFor="note">{texts.note}</label>
           <textarea
             id="note"

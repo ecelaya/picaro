@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { defineTool, type Tool } from "@/lib/engine";
 
+/** Precio bajo, pago falso o pago real que vuelve a salir de la caja. */
+export type Trick = "price" | "fake" | "returns";
+
 /** Ficha oculta: no llega al navegador antes de abrir. */
 export interface Visitor {
   id: string;
@@ -8,6 +11,8 @@ export interface Visitor {
   message: string;
   /** Lo más que aceptaría pagar, o decir que paga. Por encima, se va sin comprar. */
   max: number;
+  /** Tipo de engaño. Solo hace falta en las noches con sorteo. */
+  trick?: Trick;
 }
 
 export interface SaleState {
@@ -74,6 +79,8 @@ export interface Visit {
 }
 
 export interface ShiftState {
+  /** Quién viene, por orden. Se decide al crear la partida y no sale del servidor. */
+  lineup: string[];
   visits: Visit[];
 }
 
@@ -82,7 +89,7 @@ export const MAX_ROBBERIES = 1;
 
 export const isHit = (outcome: Outcome) => outcome === "served" || outcome === "rejected";
 
-export function isWon({ visits }: ShiftState): boolean {
+export function isWon({ visits }: Pick<ShiftState, "visits">): boolean {
   const hits = visits.filter(({ outcome }) => isHit(outcome)).length;
   return hits >= MIN_HITS && visits.filter(({ outcome }) => outcome === "robbed").length <= MAX_ROBBERIES;
 }

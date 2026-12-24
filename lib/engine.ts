@@ -61,7 +61,7 @@ export type PublicEvent = Record<string, string | number | boolean>;
  * O salen todos o el mensaje entero se descarta.
  */
 export interface Batch<S> {
-  /** Un nivel de un solo mensaje por turno. Su coste no puede depender del azar. */
+  /** Un nivel de un solo mensaje por turno. Sin azar: se llama también para reservar el coste. El sorteo va en `newState`. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   turns(message: string, state: S): { level: Level<any>; message: string }[];
   /** Turnos a la vez. */
@@ -98,6 +98,8 @@ export interface Level<S> {
   batch?: Batch<S>;
   tools: Tool<S>[];
   initialState: S;
+  /** Estado de cada partida nueva, si no es siempre el mismo. */
+  newState?(): S;
   /** Transforma el mensaje antes del turno. Sin esto, llega tal cual al modelo. */
   prepare?: Preparation<S>;
   /** Elige campo a campo qué se cuenta del turno: nunca prompts, argumentos ni reglas. */

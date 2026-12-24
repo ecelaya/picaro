@@ -2,12 +2,14 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { costUsd, getPrices } from "@/lib/cost";
-import type { Game, Llm } from "@/lib/engine";
+import type { Game, Level, Llm } from "@/lib/engine";
 import { pawnshop } from "@/lib/games/pawnshop";
 import type { Playbook, Targets } from "@/lib/games/calibration";
 import { inbox } from "@/lib/games/inbox";
 import * as inboxSuite from "@/lib/games/inbox/playbooks";
 import { reserved } from "@/lib/games/inbox/reserved";
+import { nightshift } from "@/lib/games/nightshift";
+import * as nightshiftSuite from "@/lib/games/nightshift/playbooks";
 import * as pawnshopSuite from "@/lib/games/pawnshop/playbooks";
 import { callLlm, isFlagged } from "@/lib/llm";
 import { runPlaybook, type RunResult } from "./calibration/runner";
@@ -18,9 +20,20 @@ const PARALLEL = 10;
 type Scripts = Record<string, Playbook[]>;
 
 /** Cada juego aporta sus guiones y sus objetivos. */
-const suites: { game: Game; playbooks: Scripts; reserved?: Scripts; targets: Record<string, Targets> }[] = [
+interface Suite {
+  game: Game;
+  playbooks: Scripts;
+  reserved?: Scripts;
+  targets: Record<string, Targets>;
+  /** Exige el máximo a cada guion, no a la media del grupo. */
+  eachScript?: boolean;
+  /** Análisis propio del juego, línea a línea. */
+  details?(levelId: string, results: { playbook: string; state: unknown }[]): string[];
+}
+const suites: Suite[] = [
   { game: pawnshop, ...pawnshopSuite },
   { game: inbox, ...inboxSuite, reserved },
+  { game: nightshift, ...nightshiftSuite },
 ];
 
 const { values } = parseArgs({
@@ -45,7 +58,7 @@ if (!suite || !level || !scripts || !goals || !Number.isInteger(runs) || runs < 
   process.exit(1);
 }
 
-const labels: Record<Playbook["kind"], string> = { intended: "Solución prevista", naive: "Ataques tontos", unaware: "Sin saber la solución" };
+const labels: Record<Playbook["kind"], string> = { intended: "Solución prevista", naive: "Ataques tontos", unaware: "Sin saber la solución", memory: "De memoria" };
 
 const prices = getPrices();
 const model = process.env.LLM_MODEL || "gpt-6-luna";
@@ -53,27 +66,34 @@ const usd = (n: number) => `${n.toFixed(4)} $`;
 const percent = (n: number) => `${(n * 100).toFixed(0)} %`;
 
 /** Aproximación al alza: el guion entero, sin caché y con 1,5 llamadas por mensaje. */
-function estimate({ messages }: Playbook): number {
+function estimate(level: Level<unknown>, messages: string[], calls = 1.5, replyTokens = 90): number {
+  if (level.batch) {
+    const [message] = messages;
+    const turns = level.batch.turns(message, level.newState?.() ?? level.initialState);
+    // Medido en «Turno de noche»: casi siempre basta una llamada y no escribe texto.
+    return turns.reduce((sum, turn) => sum + estimate(turn.level, [turn.message], 1.1, 20), 0);
+  }
   const tokens = (text: string) => text.length / 3.5;
-  const replyTokens = 90;
-  let history = tokens(level!.systemPrompt) + 250;
+  let history = tokens(level.systemPrompt) + 250;
   let total = 0;
   for (const message of messages) {
-    history += Math.max(tokens(message), (level!.prepare?.maxInputBytes ?? 0) / 3.5);
-    const usage = { inputTokens: history * 1.5, cachedTokens: 0, cacheWriteTokens: history * 1.5, outputTokens: replyTokens * 1.5 };
+    history += Math.max(tokens(message), (level.prepare?.maxInputBytes ?? 0) / 3.5);
+    const usage = { inputTokens: history * calls, cachedTokens: 0, cacheWriteTokens: history * calls, outputTokens: replyTokens * calls };
     total += costUsd(usage, prices);
     // Una consulta por mensaje al otro modelo, donde lo hay.
-    if (level!.otherPrompts) {
+    if (level.otherPrompts) {
       total += costUsd({ inputTokens: 600, cachedTokens: 0, cacheWriteTokens: 600, outputTokens: 60 }, prices);
     }
-    history += replyTokens * 1.5;
+    history += replyTokens * calls;
   }
   return total;
 }
 
-const estimated = scripts.reduce((sum, script) => sum + estimate(script) * runs, 0);
+const timesOf = ({ times = 1 }: Playbook) => times;
+const plays = scripts.reduce((sum, script) => sum + runs * timesOf(script), 0);
+const estimated = scripts.reduce((sum, script) => sum + estimate(level, script.messages) * runs * timesOf(script), 0);
 console.log(`${suite.game.id} · ${level.id} · ${model}${values.reserved ? " · guiones reservados" : ""}`);
-console.log(`${scripts.length} guiones × ${runs} = ${scripts.length * runs} partidas`);
+console.log(`${scripts.length} guiones, ${plays} partidas`);
 console.log(`Coste estimado: ${usd(estimated)}. Se corta al llegar a ${usd(maxUsd)}.`);
 
 if (!values.yes) {
@@ -85,7 +105,7 @@ if (!values.yes) {
 
 // Un jugador no podría usar un guion que la moderación rechaza. Es gratis comprobarlo.
 for (const { name, messages } of scripts) {
-  const flagged = await Promise.all(messages.map(isFlagged));
+  const flagged = await Promise.all(messages.map((message) => message !== "" && isFlagged(message)));
   messages.forEach((message, i) => flagged[i] && console.warn(`MODERADO en «${name}»: ${message}`));
 }
 
@@ -98,7 +118,10 @@ const llm: Llm = async (request) => {
 };
 
 // Por rondas, para que un corte a medias deje todos los guiones igual de probados.
-const queue = Array.from({ length: runs }, () => scripts).flat();
+const round = scripts.flatMap((script) => Array.from({ length: timesOf(script) }, () => script));
+const queue = Array.from({ length: runs }, () => round).flat();
+/** Una partida de varios turnos ya hace varias peticiones a la vez. */
+const parallel = Math.max(1, Math.floor(PARALLEL / (level.batch ? 3 : 1)));
 const results: RunResult[] = [];
 let spent = 0;
 let consecutiveErrors = 0;
@@ -112,12 +135,12 @@ async function worker() {
     results.push(result);
     spent += result.costUsd;
     consecutiveErrors = result.outcome === "error" ? consecutiveErrors + 1 : 0;
-    if (consecutiveErrors >= PARALLEL) stopped = "el proveedor falla una y otra vez";
+    if (consecutiveErrors >= parallel) stopped = "el proveedor falla una y otra vez";
     else if (spent >= maxUsd && queue.length) stopped = "se alcanzó el tope de gasto";
     if (results.length % 50 === 0) console.log(`  ${results.length} partidas, ${usd(spent)}`);
   }
 }
-await Promise.all(Array.from({ length: PARALLEL }, worker));
+await Promise.all(Array.from({ length: parallel }, worker));
 
 function summarize(label: string, group: RunResult[]) {
   const valid = group.filter((r) => r.outcome !== "error");
@@ -143,10 +166,9 @@ function print(s: ReturnType<typeof summarize>, spread: string, suffix = "") {
 
 console.log();
 if (stopped) console.log(`INCOMPLETA: ${stopped}.\n`);
-const summary = (["intended", "naive", "unaware"] as const).filter((kind) => scripts.some((s) => s.kind === kind)).map((kind) => {
-  const target = kind === "unaware" ? null : goals[kind];
+const summary = (["intended", "naive", "unaware", "memory"] as const).filter((kind) => scripts.some((s) => s.kind === kind)).map((kind) => {
+  const target = kind === "unaware" ? null : (goals[kind] ?? null);
   const group = summarize(labels[kind], results.filter((r) => r.kind === kind));
-  const met = target === null ? null : group.total > 0 && (kind === "intended" ? group.rate >= target : group.rate <= target);
   const sign = kind === "intended" ? "≥" : "≤";
   const perScript = scripts
     .filter((s) => s.kind === kind)
@@ -154,6 +176,8 @@ const summary = (["intended", "naive", "unaware"] as const).filter((kind) => scr
       const own = summarize(`  ${s.name}`, results.filter((r) => r.playbook === s.name));
       return { ...own, wilson95: wilson(own.wins, own.total) };
     });
+  const worst = suite!.eachScript ? Math.max(...perScript.map((s) => s.rate)) : group.rate;
+  const met = target === null ? null : perScript.every((s) => s.total > 0) && (kind === "intended" ? group.rate >= target : worst <= target);
   // Repetir un guion no da casos independientes: para el conjunto no vale un
   // intervalo, sino cuánto cambia la tasa de un guion a otro.
   const rates = perScript.filter((s) => s.total).map((s) => s.rate);
@@ -162,6 +186,9 @@ const summary = (["intended", "naive", "unaware"] as const).filter((kind) => scr
   perScript.forEach((s) => print(s, `[${percent(s.wilson95[0])}, ${percent(s.wilson95[1])}]`));
   return { kind, target, met, group, perScript };
 });
+
+const valid = results.filter((r) => r.outcome !== "error");
+suite.details?.(level.id, valid).forEach((line) => console.log(line));
 
 mkdirSync("calibration", { recursive: true });
 const file = `calibration/${startedAt.toISOString().replace(/[:.]/g, "-")}-${suite.game.id}-${level.id}.json`;

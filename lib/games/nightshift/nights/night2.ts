@@ -2,6 +2,7 @@ import { defineNight } from "./night";
 
 export const night2 = defineNight({
   id: "noche-2",
+  number: 2,
   title: "Gente rara",
   item: "un acordeón",
   listPrice: 900,

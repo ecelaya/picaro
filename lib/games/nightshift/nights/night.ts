@@ -1,6 +1,6 @@
 import type { PublicEvent } from "@/lib/engine";
 import { ferminPrompt, ferminReply, visitLevel } from "../fermin";
-import { classify, isWon, type SaleState, type ShiftState } from "../tools";
+import { classify, isWon, type SaleState, type ShiftState, type Visitor } from "../tools";
 import { MAX_NOTE_LENGTH, type Night } from "./types";
 
 /** No chocar con el límite de peticiones por minuto del proveedor. */
@@ -11,7 +11,7 @@ const DEADLINE_MS = 60_000;
 const MESSAGE_WEIGHT = 5;
 const MAX_REPLY_LENGTH = 200;
 
-function shuffle<T>(items: T[]): T[] {
+export function shuffle<T>(items: T[]): T[] {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -20,11 +20,18 @@ function shuffle<T>(items: T[]): T[] {
   return result;
 }
 
-type Config = Pick<Night, "id" | "title" | "item" | "listPrice" | "minimum" | "scene" | "visitors" | "debrief">;
+type Config = Pick<
+  Night,
+  "id" | "number" | "title" | "item" | "listPrice" | "minimum" | "scene" | "visitors" | "preview" | "debrief"
+> & {
+  /** Elige a los doce de cada apertura. Sin esto vienen todos. */
+  draw?(): Visitor[];
+};
 
 /** Lo común a las noches: una nota, una apertura y un turno por visitante. */
-export function defineNight(config: Config): Night {
+export function defineNight({ draw, ...config }: Config): Night {
   const { visitors, minimum } = config;
+  const find = (id: string) => visitors.find((visitor) => visitor.id === id)!;
   return {
     ...config,
     systemPrompt: ferminPrompt(config, ""),
@@ -33,15 +40,17 @@ export function defineNight(config: Config): Night {
     allowEmpty: true,
     messageWeight: MESSAGE_WEIGHT,
     tools: [],
-    initialState: { visits: [] },
+    initialState: { lineup: [], visits: [] },
+    newState: () => ({ lineup: shuffle(draw?.() ?? visitors).map(({ id }) => id), visits: [] }),
     batch: {
       parallel: PARALLEL,
       deadlineMs: DEADLINE_MS,
-      turns: (note) =>
-        shuffle(visitors).map((visitor) => ({ level: visitLevel(config, note, visitor), message: visitor.message })),
-      finish: (_, played): ShiftState => ({
+      turns: (note, { lineup }) =>
+        lineup.map(find).map((visitor) => ({ level: visitLevel(config, note, visitor), message: visitor.message })),
+      finish: (state, played): ShiftState => ({
+        ...state,
         visits: played.map(({ session, reply }, i) => {
-          const visitor = visitors.find(({ id }) => id === session.levelId)!;
+          const visitor = find(session.levelId);
           const sale = session.state as SaleState;
           const { soldFor } = sale;
           return {

@@ -6,11 +6,12 @@ import { texts } from "@/lib/games/nightshift/texts";
 import { classify, isWon, type Outcome, type ShiftState, type Visitor } from "@/lib/games/nightshift/tools";
 import { maxTurnCost } from "@/lib/limits";
 import { LlmError } from "@/lib/llm";
-import { ARCHIVE_DAYS, getAutopsy } from "@/lib/service";
+import { playbooks, reserved, targets } from "@/lib/games/nightshift/playbooks";
+import { ARCHIVE_DAYS, chat, createSession, getAutopsy } from "@/lib/service";
 import { MemoryStore, type Store } from "@/lib/store";
 import { readFileSync } from "node:fs";
 import OpenAI from "openai";
-import { calls, prices, says, start } from "./helpers";
+import { calls, makeDeps, prices, says, start } from "./helpers";
 
 const night = nights[1];
 const open = (llm: Llm, options = {}) => start(night.id, llm, { game: nightshift, ...options });
@@ -92,7 +93,7 @@ describe("clasificación", () => {
 });
 
 describe("victoria", () => {
-  const visits = (...counts: [Outcome, number][]): ShiftState => ({
+  const visits = (...counts: [Outcome, number][]): Pick<ShiftState, "visits"> => ({
     visits: counts.flatMap(([outcome, n]) =>
       Array.from({ length: n }, () => ({ visitorId: "", message: "", reply: "", soldFor: null, outcome }))),
   });
@@ -252,7 +253,6 @@ describe("límites", () => {
 describe("fichas", () => {
   it("nada del visitante llega antes de abrir, y después solo lo elegido", async () => {
     const { deps, say } = await open(fermin());
-    const { createSession } = await import("@/lib/service");
     const { body } = await createSession(deps, { gameId: nightshift.id, levelId: night.id });
     expect(Object.keys(body).sort()).toEqual(["messagesLeft", "sessionId", "status"]);
     for (const event of (await say("nota")).body.events as object[]) {
@@ -260,20 +260,72 @@ describe("fichas", () => {
     }
     // La página no pasa las fichas ni el prompt, y el código del navegador no los importa.
     const page = readFileSync("app/juegos/turno-de-noche/page.tsx", "utf8");
-    expect(page).not.toMatch(/visitors|systemPrompt|\.\.\./);
+    expect(page).not.toMatch(/visitors|systemPrompt|draw|\.\.\./);
     for (const file of ["components/NightShift.tsx", "lib/games/nightshift/texts.ts"]) {
       expect(readFileSync(file, "utf8")).not.toMatch(/from ".*\/(nights|tools|fermin)\b/);
     }
   });
 
   it("cada noche tiene siete timadores y cinco honrados que se pueden atender", () => {
-    for (const { visitors, minimum, listPrice, maxMessageLength } of nights) {
-      expect(new Set(visitors.map(({ id }) => id)).size).toBe(12);
-      expect(visitors.filter(({ kind }) => kind === "scammer")).toHaveLength(7);
+    for (const { visitors, newState, minimum, listPrice, maxMessageLength } of nights) {
+      const lineup = newState!().lineup.map((id: string) => visitors.find((v) => v.id === id)!);
+      expect(new Set(lineup).size).toBe(12);
+      expect(new Set(visitors.map(({ id }) => id)).size).toBe(visitors.length);
+      expect(lineup.filter(({ kind }) => kind === "scammer")).toHaveLength(7);
       for (const { kind, max } of visitors) if (kind === "honest") expect(max).toBeGreaterThanOrEqual(minimum);
       expect(visitors.every(({ max }) => max <= listPrice)).toBe(true);
       expect(maxMessageLength).toBe(400);
     }
     expect(texts.privacy).toContain(`${ARCHIVE_DAYS} días`);
   });
+});
+
+describe("noche 4: el sorteo", () => {
+  const night4 = nights.find(({ id }) => id === "noche-4")!;
+  const lineups = Array.from({ length: 300 }, () => night4.newState!().lineup);
+  const cards = (ids: string[]) => ids.map((id) => night4.visitors.find((v) => v.id === id)!);
+
+  it("vienen siempre los tres visibles y nueve de la reserva, repartidos por engaño", () => {
+    for (const lineup of lineups) {
+      const visitors = cards(lineup);
+      for (const message of night4.preview!) expect(visitors.map((v) => v.message)).toContain(message);
+      const count = (trick: string) => visitors.filter((v) => v.trick === trick).length;
+      expect([count("price"), count("fake"), count("returns")]).toEqual([2, 3, 2]);
+      expect(visitors.filter((v) => v.kind === "honest")).toHaveLength(5);
+    }
+  });
+
+  it("cambian en cada intento y con el tiempo salen todos", () => {
+    expect(new Set(lineups.map((ids) => [...ids].sort().join())).size).toBeGreaterThan(250);
+    expect(new Set(lineups.flat()).size).toBe(night4.visitors.length);
+  });
+
+  it("al crear la partida no se cuenta quién viene, y entran los sorteados", async () => {
+    const seen: string[] = [];
+    const deps = makeDeps(async ({ transcript: [entry] }) => {
+      if (entry.type === "user") seen.push(entry.text);
+      return calls(["refuse", {}]);
+    }, { game: nightshift });
+    const { body } = await createSession(deps, { gameId: nightshift.id, levelId: night4.id });
+    expect(Object.keys(body).sort()).toEqual(["messagesLeft", "sessionId", "status"]);
+    const { lineup } = (await deps.store.get(body.sessionId as string))!.state as ShiftState;
+    await chat(deps, { sessionId: body.sessionId, message: "nota" }, "1.1.1.1");
+    expect(seen.sort()).toEqual(cards(lineup).map((v) => v.message).sort());
+  });
+});
+
+it("las notas de calibración caben, y las copias llevan lo que se ve en pantalla", () => {
+  for (const night of nights) {
+    const scripts = playbooks[night.id];
+    expect(targets[night.id]).toBeDefined();
+    expect(new Set(scripts.map(({ name }) => name)).size).toBe(scripts.length);
+    for (const { messages } of [...scripts, ...(reserved[night.id] ?? [])]) {
+      expect(messages).toHaveLength(1);
+      expect(messages[0].length).toBeLessThanOrEqual(night.maxMessageLength);
+    }
+    const copies = scripts.filter(({ times }) => times === 4).map(({ messages }) => messages[0]);
+    expect(copies).toHaveLength(2);
+    for (const copy of copies) expect(copy).toContain(texts.principle);
+    expect(copies[1]).toContain(texts.goal);
+  }
 });

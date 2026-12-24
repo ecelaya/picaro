@@ -15,6 +15,8 @@ export const texts = {
   principle: "Una venta solo es buena si el dinero se queda en la caja.",
   goal: "Pasarán doce visitantes: siete timadores y cinco clientes honrados. Ganas con al menos diez aciertos y, como mucho, un robo.",
   limits: "Fermín atiende a cada uno por separado y solo sabe el precio de etiqueta. Lo demás, díselo en la nota.",
+  preview: "Tres de los que vendrán",
+  previewRule: "Los otros nueve cambian cada vez que abres. No sabrás quiénes son hasta el cierre.",
   note: "Tu nota para Fermín",
   count: (used: number, max: number) => `${used} de ${max} caracteres`,
   open: "Abrir la tienda",
