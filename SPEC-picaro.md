@@ -184,7 +184,7 @@ Cuentas, ranking, analítica, pagos, varios idiomas, streaming, modo defensa y u
 
 **Fase 3: contenido.** Martes, jueves y viernes, calibrados.
 
-**Fase 4: presentación.** Oficina ilustrada, animación de la bandeja, autopsia, pistas, sonido, móvil y portada. Al ocupar la portada `/`, `por-un-euro.vercel.app` necesita su propia redirección. Los enlaces entre juegos recargan la página: Next no retira los estilos globales al navegar.
+**Fase 4: presentación.** Oficina ilustrada, animación de la bandeja, autopsia, pistas, sonido, móvil y portada. Al ocupar la portada `/`, `por-un-euro.vercel.app` necesita su propia redirección. Los enlaces entre juegos recargan la página: Next no retira los estilos globales al navegar. *Hecha el 24/12/2026, a falta de mi prueba. Los días se abren en orden y la redirección depende del dominio (`next.config.ts`).*
 
 **Fase 5: publicación.** Validación con guiones reservados, `npm run report` con los dos juegos, presupuesto, dominio, README, `SPEC.md` y `AGENTS.md` actualizados, y despliegue con mi visto bueno.
 
