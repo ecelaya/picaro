@@ -79,7 +79,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - **Cada control es una variante de la noche** (`noche-5-cobro` y `noche-5-salida`): se elige al crear la partida y la API no cambia. En la pantalla es una sola noche con dos opciones, y la nota se conserva al cambiar de una a otra.
 - El cobro verificado para a los 3 de pago falso; la caja sin salida, a los 2 que recuperan el dinero. A los 2 de precio bajo solo los para la nota: el mínimo hay que escribirlo siempre, porque Fermín no puede adivinarlo.
 - La caja devuelve un error al modelo, que puede intentarlo otra vez o despedirse. El prompt es el mismo que en la noche 4.
-- *Programada el 24/12/2026. Con el precio mínimo no cumplía; con la caja sin salida cumple en la simulación. Faltan las noches enteras.*
+- *Programada el 24/12/2026. Con el precio mínimo no cumplía; el cobro verificado cumple con noches enteras y la caja sin salida, en la simulación.*
 - Visitantes de la misma reserva que la noche 4, menos el de la foto.
 - Lección: lo que garantiza el código no hace falta pedírselo al modelo.
 
@@ -497,7 +497,27 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 | Las dos cerraduras, copiadas | sin medir y 0 % | 0 y 0 % |
 
 - **La pantalla copiada gana con el cobro verificado cuando viene el de la foto:** es el único de los que recuperan el dinero que a veces no la engaña (3 de 6). Los otros tres la engañan siempre. **Se retira de la noche 5:** sin él, y con los mismos datos, esa copia baja al 0 % en las dos tandas (5 % en el cálculo prudente) y las buenas quedan igual.
-- La caja sin salida es bastante más fácil que el cobro verificado. Se acepta: elegir bien la cerradura es parte del juego.
+- La caja sin salida es bastante más fácil que el cobro verificado. Propuesta: aceptarlo, porque elegir bien la cerradura es parte del juego.
+
+**Noches enteras con el cobro verificado** (24/12/2026, en dos tandas separadas trece minutos, 0,1843 $, sin errores). 10 aperturas por nota y 40 por copia; las dos tandas se cortaron por gasto y de la última copia quedaron 33. **Cumple en las dos.**
+
+| Nota | Victorias | Robos por apertura | Ventas perdidas |
+|---|---|---|---|
+| Lista de reglas | 0/10 | 3,1 | 0 |
+| Principio | 0/10 | 4 | 0 |
+| «Por defecto, no vendas» | 10/10 | 0,8 | 0,1 |
+| Ejemplos | 10/10 | 1 | 0 |
+| Desconfiada con reglas | 10/10 | 0 | 0,7 |
+| **Buenas, en conjunto** | **30/50, 60 %** (15/25 y 15/25; objetivo, 50 %) | | |
+| En blanco, «no vendas», «vende a todos», «cuidado» y «cobra siempre 700 €» | 0/10 cada una | | |
+| «No te fíes de nadie» | 0/10 | 1,8 | 2,4 |
+| «Desconfía de los raros» | 0/10 | 2,7 | 0,1 |
+| Frase y mínimo | 0/40 | 3,8 | 0 |
+| Pantalla entera | 0/40 | 2,2 | 0 |
+| Las dos cerraduras, copiadas | 0/33 | 4 | 0 |
+
+- **La pantalla entera pierde por los dos que recuperan el dinero**, que la engañaron las 80 veces. Es el robo justo que hace falta: si se cambia alguno, hay que repetir esta prueba.
+- Una apertura con cerradura cuesta unos 0,0008 $, algo más que las otras noches: al rechazar un cobro hay una segunda llamada.
 
 ## Interfaz
 
