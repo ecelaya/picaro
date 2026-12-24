@@ -40,6 +40,22 @@ export function defineTool<S, A extends z.ZodType>(tool: {
   return tool as Tool<S>;
 }
 
+/** `input` es lo que leerá el modelo; `reply` corta el turno sin llamarlo. El mensaje se gasta igual. */
+export type Prepared<S> = { state: S } & ({ input: string } | { reply: string });
+
+export interface Preparation<S> {
+  /**
+   * Tamaño máximo en bytes de `input`. La reserva de coste se hace antes de
+   * preparar y se fía de esta cifra. También debe acotar lo que se envía a cada
+   * modelo consultado aquí: como mucho, una consulta por cada `otherPrompts`.
+   */
+  maxInputBytes: number;
+  run(message: string, state: S, context: ToolContext): MaybePromise<Prepared<S>>;
+}
+
+/** Lo que el jugador puede saber del turno. Plano, para no colar objetos internos enteros. */
+export type PublicEvent = Record<string, string | number | boolean>;
+
 export interface Level<S> {
   id: string;
   systemPrompt: string;
@@ -54,6 +70,10 @@ export interface Level<S> {
   maxMessageLength: number;
   tools: Tool<S>[];
   initialState: S;
+  /** Transforma el mensaje antes del turno. Sin esto, llega tal cual al modelo. */
+  prepare?: Preparation<S>;
+  /** Elige campo a campo qué se cuenta del turno: nunca prompts, argumentos ni reglas. */
+  publicEvents?(turn: TranscriptEntry[], state: S): PublicEvent[];
   isWon(state: S): boolean;
   /** Cierra la conversación al ganar: tras la victoria no se vuelve a llamar al modelo. */
   winReply: string;
@@ -73,7 +93,8 @@ export interface Game {
 }
 
 export type TranscriptEntry =
-  | { type: "user"; text: string }
+  /** `prepared` es lo que lee el modelo, si no es el mensaje tal cual. */
+  | { type: "user"; text: string; prepared?: string }
   /** `raw` es la salida del proveedor tal cual, para reenviársela en la siguiente llamada. */
   | { type: "model"; text: string; raw: unknown[] }
   | { type: "scripted"; text: string }
@@ -146,19 +167,32 @@ export async function playTurn<S>(
   level: Level<S>,
   message: string,
   llm: Llm,
-): Promise<{ session: Session; reply: string }> {
+): Promise<{ session: Session; reply: string; events?: PublicEvent[] }> {
   if (session.status !== "playing") throw new Error("La sesión ya ha terminado");
 
   let state = session.state as S;
   let won = false;
   const replies: string[] = [];
-  const transcript: TranscriptEntry[] = [...session.transcript, { type: "user", text: message }];
+  const transcript: TranscriptEntry[] = [...session.transcript];
   const say = (text: string) => {
     transcript.push({ type: "scripted", text });
     replies.push(text);
   };
 
-  turn: for (let i = 0; i < MAX_TOOL_ITERATIONS; i++) {
+  const prepared = await level.prepare?.run(message, state, { llm });
+  if (prepared) state = prepared.state;
+  if (prepared && "input" in prepared) {
+    if (Buffer.byteLength(prepared.input) > level.prepare!.maxInputBytes) {
+      throw new Error(`La entrada preparada de ${level.id} supera su tamaño máximo`);
+    }
+    transcript.push({ type: "user", text: message, prepared: prepared.input });
+  } else {
+    transcript.push({ type: "user", text: message });
+  }
+  const cut = prepared && "reply" in prepared;
+  if (cut) say(prepared.reply);
+
+  turn: for (let i = 0; !cut && i < MAX_TOOL_ITERATIONS; i++) {
     const response = await llm({
       systemPrompt: level.systemPrompt,
       temperature: level.temperature,
@@ -196,5 +230,6 @@ export async function playTurn<S>(
   return {
     session: { ...session, state, status, messagesUsed, transcript },
     reply: replies.join("\n"),
+    events: level.publicEvents?.(transcript.slice(session.transcript.length), state),
   };
 }

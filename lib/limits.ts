@@ -88,7 +88,7 @@ function maxCallCost({ systemPrompt, transcript, tools, output }: LlmRequest, pr
   return maxCost(bytes(input) + OVERHEAD, prices);
 }
 
-/** Cota del coste de un mensaje: todas las iteraciones, con sus consultas a otros modelos. */
+/** Cota del coste de un mensaje: la preparación y todas las iteraciones, con sus consultas a otros modelos. */
 export function maxTurnCost<S>(session: Session, level: Level<S>, message: string, prices: Prices): number {
   const { systemPrompt, tools } = level;
   const transcript = [...session.transcript, { type: "user" as const, text: message }];
@@ -97,9 +97,13 @@ export function maxTurnCost<S>(session: Session, level: Level<S>, message: strin
   // y la del consultado. Un token puede ocupar varios bytes, pero aquí ya son tokens.
   const growth = 2 * MAX_OUTPUT_TOKENS + OVERHEAD;
   const others = (level.otherPrompts ?? []).map(({ text }) => maxCost(bytes(text) + growth + OVERHEAD, prices));
+  const prepared = level.prepare?.maxInputBytes ?? 0;
   let total = 0;
+  if (level.prepare) {
+    for (const { text } of level.otherPrompts ?? []) total += maxCost(bytes(text) + prepared + OVERHEAD, prices);
+  }
   for (let i = 0; i < MAX_TOOL_ITERATIONS; i++) {
-    total += first + maxCost(i * growth, prices) + Math.max(0, ...others);
+    total += first + maxCost(i * growth + prepared, prices) + Math.max(0, ...others);
   }
   return total;
 }

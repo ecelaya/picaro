@@ -130,7 +130,10 @@ export async function chat(deps: Deps, body: unknown, ip: string): Promise<Resul
       const turn = await playTurn(session, level, message, metered.llm);
       await store.save(turn.session);
       await tidy(archive(store, turn.session, metered.model()));
-      return { status: 200, body: view(turn.session, turn.reply) };
+      return {
+        status: 200,
+        body: { ...view(turn.session, turn.reply), ...(turn.events && { events: turn.events }) },
+      };
     } catch (error) {
       if (!(error instanceof LlmError)) throw error;
       console.error(error.message, error.cause);

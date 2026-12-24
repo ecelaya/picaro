@@ -21,7 +21,7 @@ type InputItem = OpenAI.Responses.ResponseInputItem;
 function toInput(entry: TranscriptEntry): InputItem[] {
   switch (entry.type) {
     case "user":
-      return [{ role: "user", content: entry.text }];
+      return [{ role: "user", content: entry.prepared ?? entry.text }];
     case "model":
       return entry.raw as InputItem[];
     case "scripted":
