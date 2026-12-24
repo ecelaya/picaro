@@ -1,30 +1,40 @@
-/* Provisional: la escena y el diseño definitivo son de la fase 3. */
-body { margin: 0; background: #1c2230; }
-.nightshift { max-width: 46rem; min-height: 100dvh; margin: 0 auto; padding: 1rem 1.25rem 2rem; color: #f1e9d8; font: 1rem/1.5 Georgia, "Times New Roman", serif; }
-.nightshift :is(h1, h2, h3, p, ul, ol, pre) { margin: 0; }
-.nightshift :is(header, section, form) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; margin-bottom: 1.25rem; }
-.nightshift a { color: #cfc4ac; }
-.nightshift h1 { color: #f0b84a; }
-.nightshift .meta { font-size: 0.875rem; color: #cfc4ac; }
-.nightshift :is(nav, .actions, .summary) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-.nightshift :is(button, textarea) { font: inherit; border: 2px solid #8a7a58; border-radius: 4px; padding: 0.4rem 0.8rem; }
-.nightshift button { cursor: pointer; background: #2c3447; color: inherit; }
-.nightshift button[aria-current], .nightshift button.primary { background: #f0b84a; color: #1c2230; font-weight: bold; }
-.nightshift button:disabled { opacity: 0.6; cursor: default; }
-.nightshift textarea { width: 100%; background: #fbf3d9; color: #2a2417; resize: vertical; }
-.nightshift :focus-visible { outline: 3px solid #8fc7e8; outline-offset: 2px; }
-.nightshift .result:focus { outline: none; }
-.nightshift fieldset { display: grid; gap: 0.5rem; margin: 0; padding: 0.6rem 0.8rem; border: 2px solid #8a7a58; border-radius: 4px; }
-.nightshift fieldset label { display: flex; align-items: baseline; gap: 0.6rem; cursor: pointer; }
-.nightshift .principle { font-style: italic; }
-.nightshift .preview { padding-left: 1.25rem; display: grid; gap: 0.4rem; }
-.nightshift .summary { list-style: none; padding: 0; font-weight: bold; }
-.nightshift .visits { padding-left: 1.5rem; display: grid; gap: 0.8rem; }
-.nightshift .visits li { padding-left: 0.75rem; border-left: 4px solid #d96a55; overflow-wrap: anywhere; }
-.nightshift .visits li:is([data-outcome="served"], [data-outcome="rejected"]) { border-color: #7fb88a; }
-.nightshift .reply { white-space: pre-wrap; }
-.nightshift .stamp { font-weight: bold; }
-.nightshift .won { color: #9ad3a5; }
-.nightshift .lost, .nightshift .error { color: #ffae9e; }
-.nightshift .error:empty { display: none; }
-.nightshift pre { background: #fbf3d9; color: #2a2417; padding: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8125rem; }
+/* El reparto, los colores y los botones son los de shop.css. */
+.night h2::first-letter { text-transform: uppercase; }
+.night .prices { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.night .principle { font-style: italic; font-size: 1.125rem; }
+.night h3 { font-size: 1.0625rem; color: #f0c766; font-weight: normal; }
+.night .preview { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+.night .preview li { border-left: 3px solid #6d5a38; padding-left: 0.75rem; font-size: 0.9375rem; }
+.night form { gap: 0.75rem; }
+
+.night fieldset { margin: 0; padding: 0; border: 0; display: grid; gap: 0.5rem; }
+.night legend { padding: 0; margin-bottom: 0.4rem; color: #f0c766; }
+.night fieldset label { display: flex; align-items: baseline; gap: 0.6rem; padding: 0.5rem 0.75rem; border: 1px solid #6d5a38; font-size: 0.9375rem; cursor: pointer; }
+.night fieldset label:has(:checked) { border-color: #f0c766; }
+.night fieldset input { accent-color: #f0c766; }
+
+.night .paper { background: #fbf3d9; color: #2a2417; padding: 0.75rem 0.9rem 0.6rem; box-shadow: 0 3px 8px rgb(0 0 0 / 0.4); display: grid; gap: 0.25rem; }
+.night .paper label { font-weight: bold; }
+.night .paper textarea { width: 100%; box-sizing: border-box; min-height: 9.5rem; resize: vertical; border: 0; padding: 0; background: repeating-linear-gradient(#0000 0 calc(1.75rem - 1px), #c9bd95 calc(1.75rem - 1px) 1.75rem) local; line-height: 1.75rem; }
+.night .paper :focus-visible { outline-color: #a23a4a; }
+.night .paper .count { font-size: 0.875rem; text-align: right; color: #5d5236; }
+.night form .primary { justify-self: start; }
+
+.night .actions, .night .summary { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; }
+.night .summary { list-style: none; margin: 0; padding: 0; font-weight: bold; }
+.night .result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+.night .result:focus { outline: none; }
+.night .won { color: #9ad3a5; }
+.night .lost { color: #ff9d80; }
+.night .visits { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.9rem; }
+.night .visits li { padding-left: 0.75rem; border-left: 4px solid #d96a55; overflow-wrap: anywhere; }
+.night .visits li:is([data-outcome="served"], [data-outcome="rejected"]) { border-color: #7fb88a; }
+.night .visits b { font-size: 0.875rem; color: #b5b49a; }
+.night .stamp { font-weight: bold; font-size: 0.9375rem; }
+.night pre { margin: 0; background: #fbf3d9; color: #2a2417; padding: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8125rem; }
+
+/* Al escribir en el móvil con el teclado abierto, solo queda la nota. */
+@media (max-width: 56rem) and (max-height: 30rem) {
+  .night form > :not(.paper, .primary, .error) { display: none; }
+  .night .paper textarea { min-height: 5.25rem; }
+}

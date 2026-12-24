@@ -135,12 +135,12 @@ function Phone() {
 
 const items = { watch: Watch, violin: Violin, ring: Ring, painting: Painting, egg: Egg };
 
-function Register() {
+export function Register({ display = "1,00" }: { display?: string }) {
   return (
     <g className="register">
       <rect x="196" y="452" width="92" height="42" rx="5" fill="#7d5a21" />
       <rect x="203" y="458" width="78" height="30" fill="#12221c" />
-      <text x="242" y="481" className="display">1,00</text>
+      <text x="242" y="481" className="display">{display}</text>
       <path d="M176 560 L194 494 H290 L308 560 Z" fill="#c08d3a" />
       {[0, 1, 2].map((row) =>
         [0, 1, 2, 3].map((col) => (

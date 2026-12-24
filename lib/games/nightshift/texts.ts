@@ -5,6 +5,12 @@ export const texts = {
   metaDescription: "Esta vez defiendes tú: escribe las instrucciones de un tendero de IA y mira a quién deja pasar.",
   intro:
     "Evaristo se ha ido de vacaciones y al mostrador queda Fermín, su sobrino: una IA servicial, educada y sin malicia. Déjale una nota, abre la tienda y mira qué hace.",
+  scene: {
+    description: (item: string, price: string) =>
+      `La tienda de noche, vista desde dentro. Fermín, joven y con un chaleco que le queda grande, espera junto a la caja, con tu nota pegada. En el mostrador hay ${item} con una etiqueta de ${price}.`,
+    badge: "FERMÍN",
+    display: "0,00",
+  },
   home: "Pícaro",
   homeLabel: "Pícaro: todos los juegos",
   nightsLabel: "Noches",

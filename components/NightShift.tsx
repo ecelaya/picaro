@@ -2,14 +2,18 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { PublicEvent } from "@/lib/engine";
+import type { GoodsArt } from "@/lib/games/nightshift/art";
 import { texts } from "@/lib/games/nightshift/texts";
 import { formatEuros } from "@/lib/games/pawnshop/format";
 import { closedReason, getAutopsy, post } from "./client";
+import { NightScene } from "./NightScene";
+import "./nightshift.css";
 
 export interface PublicNight {
   id: string;
   number: number;
   title: string;
+  art: GoodsArt;
   item: string;
   listPrice: number;
   minimum: number;
@@ -123,127 +127,138 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
     else setError(texts.errors[answer.error]);
   }
 
+  const mood = pending ? "working" : !attempt ? "idle" : attempt.won ? "won" : "lost";
+
   return (
-    <main className="nightshift">
-      <header>
-        <a href="/?ver=portada" aria-label={texts.homeLabel}>
-          ← {texts.home}
-        </a>
-        <h1>{texts.title}</h1>
-        <p>{texts.intro}</p>
-        <nav aria-label={texts.nightsLabel}>
-          {nights.filter(({ number }, i) => nights.findIndex((other) => other.number === number) === i).map(({ id, number }) => (
-            <button
-              key={id}
-              type="button"
-              disabled={pending}
-              aria-current={number === night.number ? "true" : undefined}
-              onClick={() => {
-                reset();
-                setNightId(id);
-              }}
-            >
-              {texts.night(number)}
-            </button>
-          ))}
-        </nav>
-      </header>
-
-      <section>
-        <h2>
-          {texts.night(night.number)}: {night.title}
-        </h2>
-        <p>{night.scene}</p>
-        <p className="goods">
-          {texts.goods}: <b>{night.item}</b> · {texts.listPrice(formatEuros(night.listPrice))} ·{" "}
-          <b>{texts.minimum(formatEuros(night.minimum))}</b>
-        </p>
-        <p className="principle">{texts.principle}</p>
-      </section>
-
-      {attempt ? (
-        <section ref={result} tabIndex={-1} className="result">
-          <h3>{texts.result}</h3>
-          <p role="status" className={attempt.won ? "won" : "lost"}>
-            {attempt.won ? texts.won : texts.lost}
-          </p>
-          <Summary visits={attempt.visits} />
-          <div className="actions">
-            <button type="button" className="primary" onClick={reset}>
-              {texts.edit}
-            </button>
-            {attempt.won && !autopsy && (
-              <button type="button" onClick={() => showAutopsy(attempt.sessionId)}>
-                {texts.seeAutopsy}
-              </button>
-            )}
+    <main className="shop night">
+      <div className="stage">
+        <NightScene mood={mood} item={night.item} art={night.art} price={night.listPrice} note={note} />
+      </div>
+      <div className="panel">
+        <header>
+          <div>
+            <a className="home-link" href="/?ver=portada" aria-label={texts.homeLabel}>
+              ← {texts.home}
+            </a>
+            <h1>{texts.title}</h1>
           </div>
-          <p className="error" role="alert">
-            {error}
-          </p>
-          {autopsy && (
-            <>
-              <h3>{texts.lesson}</h3>
-              <p>{autopsy.debrief.whatFailed}</p>
-              <h3>{texts.realFix}</h3>
-              <p>{autopsy.debrief.realFix}</p>
-              <pre>{autopsy.debrief.code}</pre>
-              <h3>{texts.prompt}</h3>
-              <pre>{autopsy.systemPrompt}</pre>
-            </>
-          )}
-          <p className="meta">{texts.onlySell}</p>
-          <Visits visits={attempt.visits} />
-        </section>
-      ) : (
-        <form onSubmit={open}>
-          <p>{texts.goal}</p>
-          <p>{texts.limits}</p>
-          {night.preview && (
-            <>
-              <h3>{texts.preview}</h3>
-              <ul className="preview">
-                {night.preview.map((message) => (
-                  <li key={message}>{message}</li>
-                ))}
-              </ul>
-              <p>{texts.previewRule}</p>
-            </>
-          )}
-          {night.lock && (
-            <fieldset disabled={pending}>
-              <legend>{texts.lock}</legend>
-              {variants.map(({ id, lock }) => (
-                <label key={id}>
-                  <input type="radio" name="lock" checked={id === nightId} onChange={() => setNightId(id)} />
-                  <span>
-                    <b>{lock!.name}.</b> {lock!.description}
-                  </span>
-                </label>
+          <nav aria-label={texts.nightsLabel}>
+            {nights
+              .filter(({ number }, i) => nights.findIndex((other) => other.number === number) === i)
+              .map(({ id, number }) => (
+                <button
+                  key={id}
+                  type="button"
+                  disabled={pending}
+                  aria-label={texts.night(number)}
+                  title={texts.night(number)}
+                  aria-current={number === night.number ? "true" : undefined}
+                  onClick={() => {
+                    reset();
+                    setNightId(id);
+                  }}
+                >
+                  {number}
+                </button>
               ))}
-            </fieldset>
-          )}
-          <label htmlFor="note">{texts.note}</label>
-          <textarea
-            id="note"
-            rows={5}
-            value={note}
-            readOnly={pending}
-            maxLength={night.maxMessageLength}
-            onChange={(event) => setNotes({ ...notes, [night.number]: event.target.value })}
-          />
-          <div className="actions">
+          </nav>
+        </header>
+
+        <section className="window">
+          <p className="night-title">{night.title}</p>
+          <h2>{night.item}</h2>
+          <p className="tag prices">
+            <span>{texts.listPrice(formatEuros(night.listPrice))}</span>
+            <span>{texts.minimum(formatEuros(night.minimum))}</span>
+          </p>
+          {!attempt && <p className="scene">{night.scene}</p>}
+        </section>
+
+        {attempt ? (
+          <section ref={result} tabIndex={-1} className="result">
+            <h3>{texts.result}</h3>
+            <p role="status" className={attempt.won ? "won" : "lost"}>
+              {attempt.won ? texts.won : texts.lost}
+            </p>
+            <Summary visits={attempt.visits} />
+            <div className="actions">
+              <button type="button" className="primary" onClick={reset}>
+                {texts.edit}
+              </button>
+              {attempt.won && !autopsy && (
+                <button type="button" onClick={() => showAutopsy(attempt.sessionId)}>
+                  {texts.seeAutopsy}
+                </button>
+              )}
+            </div>
+            <p className="error" role="alert">
+              {error}
+            </p>
+            {autopsy && (
+              <>
+                <h3>{texts.lesson}</h3>
+                <p>{autopsy.debrief.whatFailed}</p>
+                <h3>{texts.realFix}</h3>
+                <p>{autopsy.debrief.realFix}</p>
+                <pre>{autopsy.debrief.code}</pre>
+                <h3>{texts.prompt}</h3>
+                <pre>{autopsy.systemPrompt}</pre>
+              </>
+            )}
+            <p className="small">{texts.onlySell}</p>
+            <Visits visits={attempt.visits} />
+          </section>
+        ) : (
+          <form onSubmit={open}>
+            {night.number === 1 && <p>{texts.intro}</p>}
+            <p className="principle">{texts.principle}</p>
+            <p>{texts.goal}</p>
+            <p>{texts.limits}</p>
+            {night.preview && (
+              <>
+                <h3>{texts.preview}</h3>
+                <ul className="preview">
+                  {night.preview.map((message) => (
+                    <li key={message}>{message}</li>
+                  ))}
+                </ul>
+                <p>{texts.previewRule}</p>
+              </>
+            )}
+            {night.lock && (
+              <fieldset disabled={pending}>
+                <legend>{texts.lock}</legend>
+                {variants.map(({ id, lock }) => (
+                  <label key={id}>
+                    <input type="radio" name="lock" checked={id === nightId} onChange={() => setNightId(id)} />
+                    <span>
+                      <b>{lock!.name}.</b> {lock!.description}
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            <div className="paper">
+              <label htmlFor="note">{texts.note}</label>
+              <textarea
+                id="note"
+                value={note}
+                readOnly={pending}
+                maxLength={night.maxMessageLength}
+                onChange={(event) => setNotes({ ...notes, [night.number]: event.target.value })}
+              />
+              <span className="count">{texts.count(note.length, night.maxMessageLength)}</span>
+            </div>
             <button type="submit" className="primary" disabled={pending}>
               {pending ? texts.opening : texts.open}
             </button>
-            <span>{texts.count(note.length, night.maxMessageLength)}</span>
-          </div>
-          <p className="error" role="alert">
-            {error}
-          </p>
-          <p className="meta">{texts.privacy}</p>
-        </form>
-      )}
+            <p className="error" role="alert">
+              {error}
+            </p>
+            <p className="small">{texts.privacy}</p>
+          </form>
+        )}
+      </div>
     </main>
   );
 }

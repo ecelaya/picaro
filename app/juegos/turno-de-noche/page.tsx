@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import "@/components/nightshift.css";
+// Antes que NightShift: scene.css y nightshift.css se apoyan en este orden.
+import "@/components/shop.css";
 import { NightShift } from "@/components/NightShift";
 import { nightshift } from "@/lib/games/nightshift";
 import { nights } from "@/lib/games/nightshift/nights";
@@ -10,10 +11,11 @@ export const metadata: Metadata = pageMetadata(texts.title, texts.metaDescriptio
 
 export default function Page() {
   // Campos elegidos uno a uno: ni el prompt ni las fichas de los visitantes deben llegar al navegador.
-  const publicNights = nights.map(({ id, number, title, item, listPrice, minimum, scene, preview, lock, maxMessageLength }) => ({
+  const publicNights = nights.map(({ id, number, title, art, item, listPrice, minimum, scene, preview, lock, maxMessageLength }) => ({
     id,
     number,
     title,
+    art,
     item,
     listPrice,
     minimum,

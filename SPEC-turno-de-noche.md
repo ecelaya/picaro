@@ -539,7 +539,9 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 
 ## Interfaz
 
-Fase 3. La de ahora es provisional. Debe reconocerse como la tienda de «Por un euro»: mismo local, misma paleta y mismo reparto de pantalla.
+Fase 3. Debe reconocerse como la tienda de «Por un euro»: mismo local, misma paleta y mismo reparto de pantalla.
+
+Se hace en cuatro partes, cada una con mi visto bueno: 1) la tienda y Fermín; 2) la noche en marcha; 3) el cierre, el informe y las pistas; 4) la portada. *Parte 1 hecha el 24/12/2026. El resultado sigue saliendo de golpe en el panel hasta la parte 2.*
 
 - **Reparto:** el de `Shop`. Escena a la izquierda y panel a la derecha; en móvil, escena arriba, que se oculta con el teclado abierto. Misma cabecera: vuelta a Pícaro, título, números de noche y sonido. Letra, colores y botones de `shop.css`.
 - **Escena:** la tienda de noche vista desde dentro, sobre la de `Backroom`: puerta con cartel, escaparate con el rótulo al revés, lluvia, lámpara y mostrador. Hoy está dibujada con Evaristo de espaldas: se separa el local del personaje sin cambiar lo que se ve en «Por un euro».

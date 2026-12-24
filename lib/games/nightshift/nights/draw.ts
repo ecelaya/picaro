@@ -15,6 +15,7 @@ const quotas: [matches: (visitor: Visitor) => boolean, count: number][] = [
 export function drawn({ without = [] }: { without?: string[] } = {}) {
   const reserve = [...suspicious, ...pool].filter(({ id }) => !without.includes(id));
   return {
+    art: "accordion" as const,
     item: "un acordeón",
     listPrice: 900,
     minimum: 700,

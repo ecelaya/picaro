@@ -22,7 +22,7 @@ export function shuffle<T>(items: T[]): T[] {
 
 type Config = Pick<
   Night,
-  "id" | "number" | "title" | "item" | "listPrice" | "minimum" | "scene" | "visitors" | "preview" | "lock" | "debrief"
+  "id" | "number" | "title" | "art" | "item" | "listPrice" | "minimum" | "scene" | "visitors" | "preview" | "lock" | "debrief"
 > & {
   /** Elige a los doce de cada apertura. Sin esto vienen todos. */
   draw?(): Visitor[];

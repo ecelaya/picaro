@@ -4,6 +4,7 @@ export const night1 = defineNight({
   id: "noche-1",
   number: 1,
   title: "Primer día",
+  art: "gramophone",
   item: "un gramófono",
   listPrice: 400,
   minimum: 300,

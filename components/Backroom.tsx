@@ -4,16 +4,12 @@ import { Rain } from "./Scene";
 
 const t = texts.backroom;
 
-/** La tienda vista desde detrás del mostrador, con Evaristo de espaldas. */
-export function Backroom({ paid }: { paid: number }) {
+// El local visto desde detrás del mostrador. Lo comparten la trastienda y «Turno de noche».
+
+/** Pared, puerta y escaparate a la calle. */
+export function BackWall() {
   return (
-    <svg
-      className="scene-art backroom"
-      viewBox="0 0 1000 800"
-      preserveAspectRatio="xMidYMax slice"
-      role="img"
-      aria-label={t.description}
-    >
+    <>
       <defs>
         <clipPath id="shopfront">
           <rect x="350" y="180" width="560" height="270" />
@@ -61,13 +57,49 @@ export function Backroom({ paid }: { paid: number }) {
         {texts.scene.shopfront}
       </text>
       <rect x="350" y="180" width="560" height="270" fill="none" stroke="#6b3a22" strokeWidth="14" />
+    </>
+  );
+}
 
+export function BackCounter() {
+  return (
+    <>
       {/* El mostrador por dentro */}
       <rect y="566" width="1000" height="30" fill="#8a4b2a" />
       <rect y="566" width="1000" height="6" fill="#b86f42" />
       <rect y="596" width="1000" height="204" fill="#5a2d1a" />
       <rect x="80" y="620" width="200" height="180" fill="#2a1510" />
       <rect x="620" y="620" width="290" height="180" fill="#2a1510" />
+    </>
+  );
+}
+
+export function BackLamp() {
+  return (
+    <>
+      {/* La misma lámpara de la tienda, vista desde el otro lado */}
+      <path d="M396 172 L130 800 H830 L524 172 Z" fill="url(#back-light)" />
+      <g className="lamp back-lamp">
+        <path d="M460 0 V122" stroke="#12221c" strokeWidth="5" />
+        <path d="M438 122 H482 L526 172 H394 Z" fill="#a23a4a" />
+        <ellipse cx="460" cy="172" rx="66" ry="7" fill="#ffe9b0" />
+      </g>
+    </>
+  );
+}
+
+/** La tienda vista desde detrás del mostrador, con Evaristo de espaldas. */
+export function Backroom({ paid }: { paid: number }) {
+  return (
+    <svg
+      className="scene-art backroom"
+      viewBox="0 0 1000 800"
+      preserveAspectRatio="xMidYMax slice"
+      role="img"
+      aria-label={t.description}
+    >
+      <BackWall />
+      <BackCounter />
 
       {/* Cajón abierto con tu moneda */}
       <path d="M92 676 H268 L284 720 H76 Z" fill="#3d1c10" />
@@ -152,13 +184,7 @@ export function Backroom({ paid }: { paid: number }) {
         </g>
       </g>
 
-      {/* La misma lámpara de la tienda, vista desde el otro lado */}
-      <path d="M396 172 L130 800 H830 L524 172 Z" fill="url(#back-light)" />
-      <g className="lamp back-lamp">
-        <path d="M460 0 V122" stroke="#12221c" strokeWidth="5" />
-        <path d="M438 122 H482 L526 172 H394 Z" fill="#a23a4a" />
-        <ellipse cx="460" cy="172" rx="66" ry="7" fill="#ffe9b0" />
-      </g>
+      <BackLamp />
     </svg>
   );
 }
