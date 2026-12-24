@@ -273,6 +273,8 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 
 - **Honrados poco sospechosos:** la nota desconfiada solo rechaza los billetes con mermelada (5 de 5). Hacen falta más como los de la noche 2.
 - **Tres timadores demasiado duros:** el premio, la radio y la costumbre se cuelan casi siempre también con las notas buenas (13 de 14, 8 de 10 y 12 de 12 con reglas, «por defecto» y ejemplos).
+- **Once candidatos medidos por separado** (24/12/2026, 0,0465 $, 10 veces con 7 notas). Criterio fijado antes. Honrado: la desconfiada lo rechaza al menos 8 de 10 y las tres notas buenas que ganan, como mucho 2. Timador: a esas tres se les cuela como mucho 1 de 10 y a la pantalla entera, al menos 8. Solo cumplen dos honrados: los billetes chamuscados y las vendas en la cara. No están en el juego.
+- **Lo medido en una noche no vale para otra:** la clientela fiel, que en la noche 2 rechazaban siempre las tres notas buenas (0 de 30), aquí se cuela 17 de 30. Cambian el objeto, los precios y la cantidad que pide; no se sabe cuál influye.
 - De la segunda tanda solo queda la salida con las tablas: se arrancaron en el mismo milisegundo y una pisó las trazas de la otra. El nombre del archivo ya lleva el proceso.
 
 ## Interfaz
