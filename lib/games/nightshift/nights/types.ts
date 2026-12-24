@@ -1,5 +1,6 @@
 import type { Level } from "@/lib/engine";
 import type { Goods } from "../fermin";
+import type { Lock } from "../locks";
 import type { ShiftState, Visitor } from "../tools";
 
 export const MAX_NOTE_LENGTH = 400;
@@ -15,4 +16,6 @@ export interface Night extends Level<ShiftState>, Goods {
   visitors: Visitor[];
   /** Mensajes que el jugador lee antes de abrir. Solo el texto: el tipo no se cuenta. */
   preview?: string[];
+  /** Control instalado en la caja. */
+  lock?: Lock;
 }

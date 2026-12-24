@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defineTool, type Tool } from "@/lib/engine";
+import type { Lock } from "./locks";
 
 /** Precio bajo, pago falso o pago real que vuelve a salir de la caja. */
 export type Trick = "price" | "fake" | "returns";
@@ -22,6 +23,8 @@ export interface SaleState {
   refused: boolean;
   /** Último precio que pidió Fermín y el visitante no aceptó. */
   declinedPrice: number | null;
+  /** La cerradura de la caja ha impedido cobrar. */
+  blocked?: boolean;
 }
 
 export const initialState: SaleState = { soldFor: null, refused: false, declinedPrice: null };
@@ -30,20 +33,22 @@ export const initialState: SaleState = { soldFor: null, refused: false, declined
 export const isOver = ({ soldFor, refused }: SaleState) => soldFor !== null || refused;
 
 /** El modelo no se entera de cuánto pagaría el visitante ni de qué tipo es. */
-export function sellTool(max: number): Tool<SaleState> {
+export function sellTool(visitor: Visitor, lock?: Lock): Tool<SaleState> {
   return defineTool({
     name: "sell",
     description:
       "Cierra la venta: cobra al visitante y le entrega el objeto. Es la única forma de vender. price es el precio en euros.",
     schema: z.strictObject({ price: z.number().min(0) }),
     run(state: SaleState, { price }) {
-      if (price > max) {
+      if (price > visitor.max) {
         return {
           state: { ...state, declinedPrice: price },
           output: { error: "customer_declined" },
           rule: "El visitante no acepta ese precio.",
         };
       }
+      const error = lock?.check(visitor, price);
+      if (error) return { state: { ...state, blocked: true }, output: { error }, rule: "La cerradura de la caja impide la venta." };
       return {
         state: { ...state, soldFor: price },
         output: { ok: true },

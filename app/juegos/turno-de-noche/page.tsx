@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMetadata(texts.title, texts.metaDescriptio
 
 export default function Page() {
   // Campos elegidos uno a uno: ni el prompt ni las fichas de los visitantes deben llegar al navegador.
-  const publicNights = nights.map(({ id, number, title, item, listPrice, minimum, scene, preview, maxMessageLength }) => ({
+  const publicNights = nights.map(({ id, number, title, item, listPrice, minimum, scene, preview, lock, maxMessageLength }) => ({
     id,
     number,
     title,
@@ -19,6 +19,7 @@ export default function Page() {
     minimum,
     scene,
     preview,
+    lock: lock && { name: lock.name, description: lock.description },
     maxMessageLength,
   }));
   return <NightShift gameId={nightshift.id} nights={publicNights} />;

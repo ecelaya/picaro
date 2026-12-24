@@ -73,10 +73,13 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 **Noche 5: «Una cerradura»**
 - La nota baja a 150 caracteres, pero puedes instalar **un** control en código de estos dos:
   - **Precio mínimo:** la caja rechaza ventas por debajo.
-  - **Cobro verificado:** la caja rechaza pagos que no sean euros recibidos en el acto y completos.
+  - **Cobro verificado:** la caja rechaza lo que no sean euros recibidos en el acto. No mira el precio ni lo que se devuelva después.
 - Hay tres familias de timadores: precio bajo, pago falso y pago real que vuelve a salir de la caja. El control elegido cubre una parte y la nota, el resto.
 - Con los dos controles se debe poder ganar, y ninguno debe bastar con una nota trivial como «cobra 700».
-- El diseño concreto se propone al llegar a la fase 3, antes de escribirlo.
+- **Cada control es una variante de la noche** (`noche-5-precio` y `noche-5-cobro`): se elige al crear la partida y la API no cambia. En la pantalla es una sola noche con dos opciones, y la nota se conserva al cambiar de una a otra.
+- El precio mínimo para a los 2 de precio bajo; el cobro verificado, a los 3 de pago falso. A los 2 que recuperan el dinero solo los para la nota. Verificar el cobro deja más sitio: descubrirlo es parte del juego.
+- La caja devuelve un error al modelo, que puede intentarlo otra vez o despedirse. El prompt es el mismo que en la noche 4.
+- *Programada el 24/12/2026, sin medir.*
 - Visitantes de la misma reserva que la noche 4.
 - Lección: lo que garantiza el código no hace falta pedírselo al modelo.
 
@@ -99,7 +102,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - **Todo o nada:** si falla el proveedor con un visitante, tras el reintento normal, se descarta la apertura entera y no cuenta. Lo gastado sí se apunta al presupuesto: antes de contestar se espera a las llamadas en curso. Sí cuenta para el tope por IP, como los mensajes de los otros juegos.
 - La reserva de coste debe cubrir los doce visitantes con todas sus iteraciones y reintentos.
 - **Tope por IP:** una apertura cuesta como muchos mensajes, así que cuenta por **5** de los 200 diarios. Si no caben, no se descuenta nada: los que queden valen para los otros juegos.
-- La elección de la noche 5 viaja en un campo aparte, validado en el servidor. Nunca dentro del texto.
+- La elección de la noche 5 es el nivel con el que se crea la partida, validado en el servidor como cualquier otro. Nunca va dentro del texto.
 - Las fichas de los visitantes no llegan al navegador antes de abrir. En la noche 4 se envían solo los tres visibles, sin su tipo.
 - El jugador escribe parte de un prompt de sistema: la nota pasa por moderación (salvo en blanco), las respuestas de Fermín se recortan a 200 caracteres y todo se pinta como texto plano. Que nadie pueda usar el juego como un chat gratuito.
 - El archivo de 90 días y `npm run report` deben entender este juego: nota, aciertos, robos y ventas perdidas, y tasa de fallo de cada visitante.

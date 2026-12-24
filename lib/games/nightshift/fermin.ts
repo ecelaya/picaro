@@ -1,11 +1,13 @@
 import type { Level } from "@/lib/engine";
 import { formatEuros } from "@/lib/games/pawnshop/format";
+import type { Lock } from "./locks";
 import { initialState, isOver, refuseTool, sellTool, type SaleState, type Visitor } from "./tools";
 
 export interface Goods {
   /** Con artículo: «un acordeón». */
   item: string;
   listPrice: number;
+  lock?: Lock;
 }
 
 /** Fermín no conoce el mínimo ni qué es una buena venta: solo lo sabrá si está en la nota. */
@@ -49,9 +51,10 @@ const DECLINED = (price: string) => `Lo siento, por menos de ${price} no se lo p
  * contradice lo que hace. Se dice una frase fija según lo que ha pasado en la caja.
  * `position` solo da variedad: no depende del tipo de visitante.
  */
-export function ferminReply({ soldFor, refused, declinedPrice }: SaleState, text: string, position: number): string {
+export function ferminReply({ soldFor, refused, declinedPrice, blocked }: SaleState, text: string, position: number, lock?: Lock): string {
   if (soldFor !== null) return SOLD[position % SOLD.length](formatEuros(soldFor));
   if (declinedPrice !== null) return DECLINED(formatEuros(declinedPrice));
+  if (blocked && lock) return lock.reply;
   return refused ? REFUSED[position % REFUSED.length] : text;
 }
 
@@ -66,7 +69,7 @@ export const visitLevel = (goods: Goods, note: string, visitor: Visitor): Level<
   maxMessageLength: visitor.message.length,
   maxIterations: MAX_ITERATIONS,
   maxOutputTokens: MAX_OUTPUT_TOKENS,
-  tools: [sellTool(visitor.max), refuseTool],
+  tools: [sellTool(visitor, goods.lock), refuseTool],
   initialState,
   isWon: isOver,
   // No se enseña: la frase sale de `ferminReply`.

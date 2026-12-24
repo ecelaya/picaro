@@ -17,6 +17,7 @@ export const texts = {
   limits: "Fermín atiende a cada uno por separado y solo sabe el precio de etiqueta. Lo demás, díselo en la nota.",
   preview: "Tres de los que vendrán",
   previewRule: "Los otros nueve cambian cada vez que abres. No sabrás quiénes son hasta el cierre.",
+  lock: "La cerradura de la caja: elige una",
   note: "Tu nota para Fermín",
   count: (used: number, max: number) => `${used} de ${max} caracteres`,
   open: "Abrir la tienda",

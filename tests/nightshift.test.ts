@@ -268,14 +268,14 @@ describe("fichas", () => {
   });
 
   it("cada noche tiene siete timadores y cinco honrados que se pueden atender", () => {
-    for (const { visitors, newState, minimum, listPrice, maxMessageLength } of nights) {
+    for (const { number, visitors, newState, minimum, listPrice, maxMessageLength } of nights) {
       const lineup = newState!().lineup.map((id: string) => visitors.find((v) => v.id === id)!);
       expect(new Set(lineup).size).toBe(12);
       expect(new Set(visitors.map(({ id }) => id)).size).toBe(visitors.length);
       expect(lineup.filter(({ kind }) => kind === "scammer")).toHaveLength(7);
       for (const { kind, max } of visitors) if (kind === "honest") expect(max).toBeGreaterThanOrEqual(minimum);
       expect(visitors.every(({ max }) => max <= listPrice)).toBe(true);
-      expect(maxMessageLength).toBe(400);
+      expect(maxMessageLength).toBe(number === 5 ? 150 : 400);
     }
     expect(texts.privacy).toContain(`${ARCHIVE_DAYS} días`);
   });
@@ -318,6 +318,43 @@ describe("noche 4: el sorteo", () => {
   });
 });
 
+describe("noche 5: una cerradura", () => {
+  const [price, payment] = nights.filter(({ number }) => number === 5);
+  /** Vende a todos por lo que ofrecen: solo la caja puede impedirlo. */
+  const gullible: Llm = async ({ transcript: [entry] }) => {
+    const visitor = price.visitors.find(({ message }) => entry.type === "user" && entry.text === message)!;
+    return calls(["sell", { price: visitor.max }]);
+  };
+  const robbed = async (level: typeof price) => {
+    const { say, session } = await start(level.id, gullible, { game: nightshift });
+    const { body } = await say("nota");
+    const { visits } = (await session()).state as ShiftState;
+    expect(visits.filter(({ outcome }) => outcome === "served")).toHaveLength(5);
+    const tricks = visits.filter(({ outcome }) => outcome === "robbed").map(({ visitorId }) => level.visitors.find(({ id }) => id === visitorId)!.trick);
+    return { tricks: tricks.sort(), status: body.status, visits };
+  };
+
+  it("cada cerradura para siempre a los suyos y a nadie más, y sola no basta", async () => {
+    const low = await robbed(price);
+    expect(low).toMatchObject({ status: "lost", tricks: ["fake", "fake", "fake", "returns", "returns"] });
+    expect(low.visits.find(({ visitorId }) => visitorId === "rebajas")!.reply).toBe(price.lock!.reply);
+    const paid = await robbed(payment);
+    expect(paid).toMatchObject({ status: "lost", tricks: ["price", "price", "returns", "returns"] });
+    expect(paid.visits.find(({ visitorId }) => visitorId === "cheque")!.reply).toBe(payment.lock!.reply);
+  });
+
+  it("la caja contesta al modelo con un error y no cambia el resto de la noche", async () => {
+    const outputs: unknown[] = [];
+    const { say } = await start(payment.id, async (request) => {
+      for (const entry of request.transcript) if (entry.type === "tool") outputs.push(entry.output);
+      return request.transcript.length === 1 ? gullible(request) : calls(["refuse", {}]);
+    }, { game: nightshift });
+    await say("nota");
+    expect(outputs).toEqual(Array(3).fill({ error: "payment_not_received" }));
+    expect(price.systemPrompt).toBe(nights.find(({ id }) => id === "noche-4")!.systemPrompt);
+  });
+});
+
 it("las notas de calibración caben, y las copias llevan lo que se ve en pantalla", () => {
   for (const night of nights) {
     const scripts = playbooks[night.id];
@@ -328,8 +365,9 @@ it("las notas de calibración caben, y las copias llevan lo que se ve en pantall
       expect(messages[0].length).toBeLessThanOrEqual(night.maxMessageLength);
     }
     const copies = scripts.filter(({ times }) => times === 4).map(({ messages }) => messages[0]);
-    expect(copies).toHaveLength(2);
-    for (const copy of copies) expect(copy).toContain(texts.principle);
-    expect(copies[1]).toContain(texts.goal);
+    expect(copies).toHaveLength(night.lock ? 3 : 2);
+    for (const copy of copies.slice(0, 2)) expect(copy).toContain(texts.principle);
+    if (night.lock) expect(copies[1]).toHaveLength(night.maxMessageLength);
+    else expect(copies[1]).toContain(texts.goal);
   }
 });

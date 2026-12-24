@@ -22,21 +22,22 @@ export function shuffle<T>(items: T[]): T[] {
 
 type Config = Pick<
   Night,
-  "id" | "number" | "title" | "item" | "listPrice" | "minimum" | "scene" | "visitors" | "preview" | "debrief"
+  "id" | "number" | "title" | "item" | "listPrice" | "minimum" | "scene" | "visitors" | "preview" | "lock" | "debrief"
 > & {
   /** Elige a los doce de cada apertura. Sin esto vienen todos. */
   draw?(): Visitor[];
+  maxNoteLength?: number;
 };
 
 /** Lo común a las noches: una nota, una apertura y un turno por visitante. */
-export function defineNight({ draw, ...config }: Config): Night {
-  const { visitors, minimum } = config;
+export function defineNight({ draw, maxNoteLength = MAX_NOTE_LENGTH, ...config }: Config): Night {
+  const { visitors, minimum, lock } = config;
   const find = (id: string) => visitors.find((visitor) => visitor.id === id)!;
   return {
     ...config,
     systemPrompt: ferminPrompt(config, ""),
     maxMessages: 1,
-    maxMessageLength: MAX_NOTE_LENGTH,
+    maxMessageLength: maxNoteLength,
     allowEmpty: true,
     messageWeight: MESSAGE_WEIGHT,
     tools: [],
@@ -56,7 +57,7 @@ export function defineNight({ draw, ...config }: Config): Night {
           return {
             visitorId: visitor.id,
             message: visitor.message,
-            reply: ferminReply(sale, reply, i).slice(0, MAX_REPLY_LENGTH),
+            reply: ferminReply(sale, reply, i, lock).slice(0, MAX_REPLY_LENGTH),
             soldFor,
             outcome: classify(visitor, soldFor, minimum),
           };

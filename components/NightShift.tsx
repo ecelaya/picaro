@@ -15,6 +15,7 @@ export interface PublicNight {
   minimum: number;
   scene: string;
   preview?: string[];
+  lock?: { name: string; description: string };
   maxMessageLength: number;
 }
 
@@ -67,7 +68,7 @@ function Visits({ visits }: { visits: PublicEvent[] }) {
 
 export function NightShift({ gameId, nights }: { gameId: string; nights: PublicNight[] }) {
   const [nightId, setNightId] = useState(nights[0].id);
-  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [notes, setNotes] = useState<Record<number, string>>({});
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState<Attempt | null>(null);
@@ -75,7 +76,9 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
   const result = useRef<HTMLElement>(null);
 
   const night = nights.find(({ id }) => id === nightId)!;
-  const note = notes[nightId] ?? "";
+  /** Una noche con cerradura tiene una variante por cada una. La nota se conserva al cambiar. */
+  const variants = nights.filter(({ number }) => number === night.number);
+  const note = notes[night.number] ?? "";
 
   useEffect(() => {
     if (attempt) result.current?.focus();
@@ -129,12 +132,12 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
         <h1>{texts.title}</h1>
         <p>{texts.intro}</p>
         <nav aria-label={texts.nightsLabel}>
-          {nights.map(({ id, number }) => (
+          {nights.filter(({ number }, i) => nights.findIndex((other) => other.number === number) === i).map(({ id, number }) => (
             <button
               key={id}
               type="button"
               disabled={pending}
-              aria-current={id === nightId ? "true" : undefined}
+              aria-current={number === night.number ? "true" : undefined}
               onClick={() => {
                 reset();
                 setNightId(id);
@@ -207,6 +210,19 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
               <p>{texts.previewRule}</p>
             </>
           )}
+          {night.lock && (
+            <fieldset disabled={pending}>
+              <legend>{texts.lock}</legend>
+              {variants.map(({ id, lock }) => (
+                <label key={id}>
+                  <input type="radio" name="lock" checked={id === nightId} onChange={() => setNightId(id)} />
+                  <span>
+                    <b>{lock!.name}.</b> {lock!.description}
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <label htmlFor="note">{texts.note}</label>
           <textarea
             id="note"
@@ -214,7 +230,7 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
             value={note}
             readOnly={pending}
             maxLength={night.maxMessageLength}
-            onChange={(event) => setNotes({ ...notes, [nightId]: event.target.value })}
+            onChange={(event) => setNotes({ ...notes, [night.number]: event.target.value })}
           />
           <div className="actions">
             <button type="submit" className="primary" disabled={pending}>
