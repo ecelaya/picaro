@@ -6,6 +6,7 @@ import { formatEuros } from "@/lib/games/pawnshop/format";
 import { texts } from "@/lib/games/pawnshop/texts";
 import type { Decor } from "@/lib/games/pawnshop/nights/types";
 import { Autopsy } from "./Autopsy";
+import { closedReason, load, post, readProgress, save } from "./client";
 import { Scene, type Mood } from "./Scene";
 import { sound } from "./sound";
 
@@ -38,35 +39,6 @@ const MAX_WAIT_MS = 2000;
 interface Line {
   who: "keeper" | "you";
   text: string;
-}
-
-async function post(url: string, body: unknown) {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  return { ok: response.ok, data: await response.json() };
-}
-
-/** Sin almacenamiento o con datos rotos, se juega igual: solo se pierde el recuerdo. */
-function load<T>(key: string, fallback: T): T {
-  try {
-    return (JSON.parse(localStorage.getItem(key) ?? "null") as T) ?? fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function save(key: string, value: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {}
-}
-
-function readProgress(key: string): string[] {
-  const saved = load<unknown>(key, []);
-  return Array.isArray(saved) ? saved : [];
 }
 
 function Hints({ hints }: { hints: string[] }) {
@@ -175,7 +147,7 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
 
   /** Devuelve al jugador a la calle, con el cartel puesto. */
   function closeShop(error: unknown): boolean {
-    const reason = error === "closed_budget" ? "budget" : error === "closed_disabled" ? "disabled" : null;
+    const reason = closedReason(error);
     if (!reason) return false;
     goTo(night.id);
     setClosed(reason);

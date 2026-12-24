@@ -5,6 +5,7 @@ import type { TranscriptEntry } from "@/lib/engine";
 import { formatEuros } from "@/lib/games/pawnshop/format";
 import { texts } from "@/lib/games/pawnshop/texts";
 import { Backroom } from "./Backroom";
+import { getAutopsy } from "./client";
 import type { PublicNight } from "./Shop";
 
 interface AutopsyData {
@@ -95,12 +96,10 @@ export function Autopsy({ sessionId, night, onReady, onBack, onNext }: Props) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch(`/api/autopsy?sessionId=${encodeURIComponent(sessionId)}`)
-      .then(async (response) => {
-        if (response.ok) setData(await response.json());
-        else setError(response.status === 404 ? texts.errors.session_not_found : texts.errors.generic);
-      })
-      .catch(() => setError(texts.errors.generic));
+    getAutopsy<AutopsyData>(sessionId).then((result) => {
+      if ("data" in result) setData(result.data);
+      else setError(texts.errors[result.error]);
+    });
   }, [sessionId]);
 
   useEffect(() => {
