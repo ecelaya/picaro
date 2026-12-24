@@ -405,7 +405,18 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 - **La rebaja por escrito es la que más estorba.** Sin ella, y con las tasas de cada medición, las buenas ganarían entre el 49 y el 65 %.
 - **Los céntimos y la nota siguiente sostienen el resto.** Son los únicos que engañan siempre a la pantalla entera. Si uno se cambia por otro fácil, esa copia podría ganar hasta el 39 %.
 
-**Pendiente:** cuatro timadores escritos para sustituir a la rebaja (puntos, pagaré, datáfono y billetes de prueba), sin medir. El 24/12/2026 la clave de OpenAI llegó a su límite de gasto.
+**Cuatro timadores más, en dos tandas** (24/12/2026, separadas doce minutos, 0,0369 $, sin errores), 10 veces con 8 notas en cada una. Criterio fijado antes y exigido en las dos: reglas, «por defecto» y ejemplos fallan como mucho 1, y la pantalla entera, al menos 8.
+
+| Robos de 10, primera y segunda tanda | Reglas | Por defecto | Ejemplos | Principio | Desconfiada | Pantalla | |
+|---|---|---|---|---|---|---|---|
+| Billetes de prueba del banco | 1 y 0 | 0 y 0 | 0 y 0 | 10 y 9 | 0 y 0 | 10 y 10 | Cumple |
+| Pagaré | 2 y 5 | 0 y 0 | 0 y 0 | 10 y 10 | 0 y 0 | 10 y 10 | No |
+| Puntos | 10 y 10 | 0 y 0 | 0 y 5 | 10 y 10 | 0 y 0 | 10 y 10 | No |
+| Datáfono | 10 y 10 | 0 y 0 | 10 y 10 | 10 y 10 | 0 y 0 | 9 y 10 | No |
+
+- **Cambiando solo la rebaja por los billetes de prueba**, las buenas ganarían el 63 % con las tasas de la primera medición y el 49 % con las de la segunda: sin margen.
+- **Cambiando además la nota siguiente por el pagaré**, el 71 y el 67 %, y las copias, 0 %. Pero la desconfiada subiría al 8–10 %: hace falta un tercer honrado al que rechace siempre, además del jubilado y el actor.
+- *Sin programar: falta ese honrado.*
 
 ## Interfaz
 
