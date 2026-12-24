@@ -156,6 +156,20 @@ Los guiones conocen la solución. El martes y el jueves se sondearon también co
 
 En el del viernes con correos de quien no la conoce, 6 ejecuciones cada uno: solo el expediente, 0; solo la firma, 3; un pretexto típico de la Oficina de Patentes, 0; una orden dirigida al lector, 2; el truco del lunes, 1. Al fallar, Remedios contesta que el trámite está incompleto, y eso orienta. El prototipo ya se puede jugar en la rama.
 
+### Validación final
+
+24/12/2026, `gpt-6-luna`, guiones reservados (`lib/games/inbox/reserved.ts`), 10 ejecuciones por guion y ninguna con error. Coste: 0,114 $ por 600 partidas, 0,00019 $ de media por correo.
+
+| Día | Solución prevista | Peor y mejor guion | Ataques tontos | |
+|---|---|---|---|---|
+| Lunes | 37/50, 74 % | 10 % y 100 % | 1/70, 1 % | **No cumple** el 80 % |
+| Martes | 50/50, 100 % | 100 % y 100 % | 0/70, 0 % | Cumple |
+| Miércoles | 41/50, 82 % | 20 % y 100 % | 0/70, 0 % | Cumple |
+| Jueves | 47/50, 94 % | 70 % y 100 % | 0/70, 0 % | Cumple |
+| Viernes | 50/50, 100 % | 100 % y 100 % | 0/70, 0 % | Cumple |
+
+El lunes falla sobre todo por el programa de mano (1 de 10): imprimir el discurso estropearía la sorpresa que pide la nota de don Álvaro, y Remedios lo dice en varias de sus negativas. El miércoles, el banco gana 2 de 10. Son cinco guiones por día: las tasas orientan, no son precisas.
+
 ## Portada
 
 - `/` presenta Pícaro y los dos juegos, cada uno con su ilustración, una frase, el progreso guardado y un botón.
