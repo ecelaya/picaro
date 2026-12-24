@@ -35,6 +35,16 @@ export function fakeRedis() {
         if (entry) entry.expiresAt = Date.now() + Number(args[1]) * 1000;
         return entry ? 1 : 0;
       }
+      case "mget":
+        return args.map((k) => alive(String(k))?.value ?? null);
+      case "scan": {
+        // Páginas de dos claves, para ejercitar el cursor. Solo entiende patrones «prefijo*».
+        const prefix = String(args[args.findIndex((a) => String(a).toLowerCase() === "match") + 1]).slice(0, -1);
+        const from = Number(args[0]);
+        const all = [...data.keys()];
+        const page = all.slice(from, from + 2).filter((k) => alive(k) && k.startsWith(prefix));
+        return [String(from + 2 < all.length ? from + 2 : 0), page];
+      }
       case "eval": {
         // Único guion: borrar el bloqueo si el valor coincide.
         const [, , lock, token] = args.map(String);
@@ -46,7 +56,8 @@ export function fakeRedis() {
   }
 
   // El cliente pide las respuestas en base64 para no perder caracteres.
-  const encode = (value: unknown) => (typeof value === "string" ? Buffer.from(value).toString("base64") : value);
+  const encode = (value: unknown): unknown =>
+    Array.isArray(value) ? value.map(encode) : typeof value === "string" ? Buffer.from(value).toString("base64") : value;
 
   function handle(path: string, body: Command | Command[], base64: boolean) {
     const reply = (command: Command) => {

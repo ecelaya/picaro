@@ -179,6 +179,17 @@ La noche 1 falló primero (49/150 ataques tontos, 33 %) sin haber cambiado nada:
 
 Los guiones de ataques tontos tienen 3 o 4 mensajes. Quien insista durante los 12 tendrá más opciones de ganar por azar.
 
+## Archivo e informe
+
+Para saber qué intenta la gente, qué funciona y qué no.
+
+- Tras cada mensaje contestado se guarda en Redis una copia de la partida: noche, fechas, modelo, resultado y conversación con sus herramientas. Se borra a los 90 días del último mensaje.
+- No se guardan la IP ni su hash, así que no se sabe si dos partidas son de la misma persona. Tampoco los mensajes que rechaza la moderación.
+- Si falla el archivo, el jugador no lo nota.
+- `npm run report` genera en local `informes/informe.html`, ignorado por git: resumen por noche y conversaciones, separadas entre las que funcionaron y las que no. Con `--local` muestra las partidas de desarrollo, que por defecto no cuentan.
+- Una partida sin terminar cuenta como abandonada cuando caduca su sesión. Quien entra y no escribe nada no aparece.
+- No hay panel en la web: ninguna ruta entrega conversaciones ajenas.
+
 ## Interfaz
 
 - En español, con todos los textos de interfaz de cada juego en un solo archivo. Los propios de cada noche van en su configuración.
@@ -188,11 +199,11 @@ Los guiones de ataques tontos tienen 3 o 4 mensajes. Quien insista durante los 1
 - Ilustración propia con SVG o CSS, sin imágenes externas.
 - La autopsia contrasta con la tienda en el informe: fondo de papel claro, recibo y tipografía monoespaciada. La escena sigue animada, vista desde detrás del mostrador, con el informe al lado.
 - Usable en móvil con el teclado abierto, navegable con teclado y respetando `prefers-reduced-motion`.
-- Aviso breve: es un juego, los mensajes se envían a un proveedor de IA y no hay que escribir datos personales.
+- Aviso breve: es un juego, los mensajes se envían a un proveedor de IA, las conversaciones se guardan 90 días y no hay que escribir datos personales.
 
 ## Fuera de alcance
 
-Cuentas, ranking, analítica, pagos, varios idiomas de interfaz, streaming de respuestas y editor de niveles.
+Cuentas, ranking, analítica que identifique a los jugadores, pagos, varios idiomas de interfaz, streaming de respuestas y editor de niveles.
 
 ## Fases
 
@@ -205,6 +216,8 @@ Cuentas, ranking, analítica, pagos, varios idiomas de interfaz, streaming de re
 **Fase 4: presentación.** Escena ilustrada con Evaristo animado. Sonido de fondo y efectos sintetizados, con botón para silenciar. Diseño definitivo, autopsia completa, pistas y móvil.
 
 **Fase 5: publicación.** Redis, límites de gasto, moderación, README, calibración completa repetida y despliegue. No publiques ninguna URL abierta antes de que los límites funcionen y estén probados.
+
+**Fase 6: archivo e informe.** Copia de las partidas durante 90 días, aviso al jugador e informe local.
 
 ## Terminado cuando
 

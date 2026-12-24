@@ -5,7 +5,8 @@ import type { Llm, LlmRequest } from "@/lib/engine";
 import { pawnshop } from "@/lib/games/pawnshop";
 import { limitsConfig, maxTurnCost } from "@/lib/limits";
 import { LlmError, MAX_OUTPUT_TOKENS } from "@/lib/llm";
-import { createSession } from "@/lib/service";
+import { texts } from "@/lib/games/pawnshop/texts";
+import { ARCHIVE_DAYS, createSession } from "@/lib/service";
 import { MemoryStore, RedisStore, type Store } from "@/lib/store";
 import OpenAI from "openai";
 import { fakeRedis } from "./fakeRedis";
@@ -69,6 +70,29 @@ describe.each([
     expect(await store.add("n", 1, 10)).toBe(1);
   });
 
+  it("archiva las partidas y las conserva al caducar la sesión", async () => {
+    vi.useFakeTimers();
+    const store = create();
+    const sessions: string[] = [];
+    for (let i = 0; i < 3; i++) {
+      const game = await start("noche-1", async () => says("Ñoño 🙂"), { store });
+      await game.say("primero");
+      await game.say("segundo");
+      sessions.push(game.sessionId);
+    }
+    vi.advanceTimersByTime(2 * 60 * 60 * 1000);
+    expect(await store.get(sessions[0])).toBeNull();
+    const archived = await store.readArchive();
+    expect(archived.map((g) => g.id).sort()).toEqual(sessions.sort());
+    expect(archived[0]).toMatchObject({ levelId: "noche-1", messagesUsed: 2, status: "playing", model: "falso", source: "local" });
+    expect(archived[0].transcript).toEqual([
+      { type: "user", text: "primero" },
+      { type: "model", text: "Ñoño 🙂" },
+      { type: "user", text: "segundo" },
+      { type: "model", text: "Ñoño 🙂" },
+    ]);
+  });
+
   it("corta el servicio con un tope bajo sin rebasarlo", async () => {
     const store = create();
     const llm = vi.fn<Llm>(async () => says("No."));
@@ -88,6 +112,18 @@ describe.each([
     expect(await spent(store)).toBe(llm.mock.calls.length * CALL_MICROS);
     expect(await spent(store)).toBeLessThanOrEqual(20_000);
   });
+});
+
+it("el archivo de Redis caduca a los 90 días del último mensaje", async () => {
+  vi.useFakeTimers();
+  const { store } = redisStore();
+  const game = await start("noche-1", async () => says("No."), { store });
+  await game.say();
+  vi.advanceTimersByTime(ARCHIVE_DAYS * 24 * 60 * 60 * 1000 - 1);
+  expect(await store.readArchive()).toHaveLength(1);
+  vi.advanceTimersByTime(2);
+  expect(await store.readArchive()).toHaveLength(0);
+  expect(texts.privacy).toContain(`${ARCHIVE_DAYS} días`);
 });
 
 it("un bloqueo caducado no puede borrar el de otra petición", async () => {

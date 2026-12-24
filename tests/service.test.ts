@@ -81,6 +81,30 @@ describe("fallo del proveedor", () => {
   });
 });
 
+describe("archivo", () => {
+  it("si falla, el jugador no lo nota", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const game = await start("noche-1", scripted(says("No."), calls(["sell", { price: 1 }])));
+    vi.spyOn(game.deps.store, "archive").mockRejectedValue(new Error("lleno"));
+    expect(await game.say()).toMatchObject({ status: 200, body: { reply: "No.", messagesLeft: 11 } });
+    expect((await game.say()).body.status).toBe("won");
+  });
+
+  it("no guarda la IP, ni los mensajes moderados, ni los turnos fallidos", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const game = await start("noche-1", scripted(says("No."), new LlmError("caído")), {
+      isFlagged: async (text) => text === "feo",
+    });
+    await game.say("feo", "9.8.7.6");
+    expect(await game.deps.store.readArchive()).toEqual([]);
+    await game.say("bien", "9.8.7.6");
+    await game.say("perdido", "9.8.7.6");
+    const saved = JSON.stringify(await game.deps.store.readArchive());
+    expect(saved).toContain("bien");
+    expect(saved).not.toMatch(/feo|perdido|9\.8\.7\.6|"raw"/);
+  });
+});
+
 describe("autopsia", () => {
   it("es inaccesible jugando, perdiendo o con un ID inventado", async () => {
     const game = await start("noche-1", async () => says("No."));

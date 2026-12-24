@@ -1,11 +1,13 @@
 import { MAX_MESSAGE_LENGTH, playTurn, type Game, type Llm, type Session } from "./engine";
 import { maxTurnCost, meter, type Limits } from "./limits";
 import { LlmError } from "./llm";
-import type { Store } from "./store";
+import type { ArchivedEntry, Store } from "./store";
 
 // Lógica de las rutas, separada de Next para probarla sin red.
 
-const SESSION_TTL_MS = 60 * 60 * 1000;
+export const SESSION_TTL_MS = 60 * 60 * 1000;
+/** El aviso al jugador (`texts.privacy`) promete este plazo. */
+export const ARCHIVE_DAYS = 90;
 
 export interface Deps {
   games: Game[];
@@ -59,9 +61,31 @@ export async function createSession({ games, store, limits }: Deps, body: unknow
   };
 }
 
-/** Ajustes de cierre: si fallan, el turno sigue siendo válido y el límite peca de prudente. */
+/** Tareas de cierre: si fallan, el turno sigue siendo válido y el límite peca de prudente. */
 async function tidy(task: Promise<void>) {
   await task.catch((error) => console.error("No se pudo ajustar el almacén", error));
+}
+
+const withoutRaw = (session: Session): ArchivedEntry[] =>
+  session.transcript.map((entry) => {
+    if (entry.type !== "model") return entry;
+    const { raw: _, ...visible } = entry;
+    return visible;
+  });
+
+/** Copia para el informe. Se guarda en cada mensaje para no perder las partidas abandonadas. */
+function archive(store: Store, session: Session, model: string) {
+  const { id, gameId, levelId, status, messagesUsed, expiresAt } = session;
+  return store.archive(
+    {
+      id, gameId, levelId, status, messagesUsed, model,
+      transcript: withoutRaw(session),
+      source: process.env.NODE_ENV === "production" ? "production" : "local",
+      startedAt: expiresAt - SESSION_TTL_MS,
+      updatedAt: Date.now(),
+    },
+    ARCHIVE_DAYS * 24 * 60 * 60,
+  );
 }
 
 export async function chat(deps: Deps, body: unknown, ip: string): Promise<Result> {
@@ -102,6 +126,7 @@ export async function chat(deps: Deps, body: unknown, ip: string): Promise<Resul
       }
       const turn = await playTurn(session, level, message, metered.llm);
       await store.save(turn.session);
+      await tidy(archive(store, turn.session, metered.model()));
       return { status: 200, body: view(turn.session, turn.reply) };
     } catch (error) {
       if (!(error instanceof LlmError)) throw error;
@@ -130,11 +155,7 @@ export async function getAutopsy({ games, store }: Deps, sessionId: string | nul
       systemPrompt: found.level.systemPrompt,
       debrief: found.level.debrief,
       otherPrompts: found.level.otherPrompts ?? [],
-      transcript: session.transcript.map((entry) => {
-        if (entry.type !== "model") return entry;
-        const { raw: _, ...visible } = entry;
-        return visible;
-      }),
+      transcript: withoutRaw(session),
     },
   };
 }

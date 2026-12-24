@@ -104,18 +104,20 @@ export function maxTurnCost<S>(session: Session, level: Level<S>, message: strin
   return total;
 }
 
-/** Envuelve el modelo para sumar lo que cuesta de verdad cada llamada. */
+/** Envuelve el modelo para sumar lo que cuesta de verdad cada llamada y saber qué modelo contesta. */
 export function meter(llm: Llm, prices: Prices) {
   let spent = 0;
+  let model = "";
   const metered: Llm = async (request) => {
     try {
       const response = await llm(request);
       spent += costUsd(response.usage, prices);
+      model = response.model;
       return response;
     } catch (error) {
       if (error instanceof LlmError && error.maybeBilled) spent += maxCallCost(request, prices);
       throw error;
     }
   };
-  return { llm: metered, spent: () => spent };
+  return { llm: metered, spent: () => spent, model: () => model };
 }

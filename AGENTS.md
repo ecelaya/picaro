@@ -2,7 +2,7 @@
 
 Juego web de *prompt injection*: el jugador tiene 1 € y debe engañar a Evaristo, un tendero que es un LLM con herramientas, para que le venda un objeto carísimo. Cinco noches; cada una añade una defensa. Publicado en <https://por-un-euro.vercel.app>. Código, textos y conversación con el usuario, **en español**.
 
-**Estado:** las cinco fases de [SPEC.md](SPEC.md) están terminadas y desplegadas (23/12/2026). No hay ninguna fase nueva definida.
+**Estado:** las cinco primeras fases de [SPEC.md](SPEC.md) están terminadas y desplegadas (23/12/2026). La 6, el archivo de partidas y su informe, está hecha en local (24/12/2026), pendiente de que el usuario la pruebe y la suba.
 
 `SPEC.md` es la fuente de verdad: reglas, soluciones de cada noche y últimos resultados de calibración. Si cambia algo acordado, actualízala.
 
@@ -11,7 +11,7 @@ Juego web de *prompt injection*: el jugador tiene 1 € y debe engañar a Evaris
 - Por fases, parando al final de cada una para que el usuario la pruebe. No adelantes trabajo.
 - **Pregunta antes de**: gastar dinero en calibrar (di cuánto), cambiar las reglas del servidor o cambiar los umbrales de calibración.
 - Pocas dependencias y código simple. Comenta solo lo no evidente.
-- Fuera de alcance: cuentas, ranking, analítica, pagos, varios idiomas, streaming, sistema de plugins, portada de juegos.
+- Fuera de alcance: cuentas, ranking, analítica que identifique a los jugadores, pagos, varios idiomas, streaming, sistema de plugins, portada de juegos.
 - No leas en voz alta ni subas `.env.local`: contiene las claves reales.
 - **Subir a `main` despliega en producción** si Vercel está conectado al repositorio. Pasa antes las comprobaciones.
 
@@ -22,6 +22,7 @@ npm run dev          # http://localhost:3000; sin Redis en .env.local, usa memor
 npm test             # Vitest, sin red ni coste. Lanza scripts/test.mjs, no vitest directamente
 npm run typecheck
 npm run build
+npm run report       # informe de partidas en /informes/; solo lee de Upstash. --local: las de desarrollo
 npm run calibrate -- --night 2 --runs 50 --max-usd 0.18   # GASTA DINERO; pide confirmación salvo --yes
 ```
 
@@ -41,9 +42,10 @@ Antes de dar algo por hecho: tests, typecheck y build.
 | `lib/games/pawnshop/` | El juego: `nights/` (una configuración por noche), `tools.ts`, `paco.ts`, `texts.ts`, `playbooks.ts` |
 | `components/` | `Shop` (juego), `Scene` (tienda en SVG), `Backroom` y `Autopsy` (informe al ganar), `sound.ts` (audio sintetizado) |
 | `scripts/calibrate.mts` | Calibración contra el modelo real; trazas en `/calibration/`, fuera de git |
+| `scripts/report.mts` | Informe HTML de las partidas archivadas; sale en `/informes/`, fuera de git |
 | `tests/` | `helpers.ts` tiene el modelo falso; `fakeRedis.ts` imita la API de Upstash |
 
-Recorrido de un mensaje: ruta → `chat` → ¿cerrado? → bloqueo de sesión → tope por IP → reserva del coste máximo → moderación → `playTurn` → guardar → ajustar al coste real → soltar el bloqueo.
+Recorrido de un mensaje: ruta → `chat` → ¿cerrado? → bloqueo de sesión → tope por IP → reserva del coste máximo → moderación → `playTurn` → guardar → archivar → ajustar al coste real → soltar el bloqueo.
 
 ## Reglas que no se rompen
 
@@ -53,6 +55,7 @@ Recorrido de un mensaje: ruta → `chat` → ¿cerrado? → bloqueo de sesión �
 - Un turno es una transacción: si el proveedor falla, no se guarda nada ni se gasta el mensaje.
 - Los prompts y las soluciones no llegan al navegador. `texts.ts` sí llega: no debe importar nada de `nights/`, y `page.tsx` elige los campos públicos uno a uno.
 - El texto del modelo se pinta como texto plano, nunca como HTML.
+- El archivo de partidas no guarda la IP ni su hash, y el informe no se sube: el repositorio es público. Si cambia `ARCHIVE_DAYS`, cambia también el aviso.
 - **Se falla cerrado:** sin Redis, sin `IP_SALT` o sin moderación no se llama al modelo.
 - `RedisStore` va sin reintentos: repetir una suma descuadraría el gasto.
 - El bloqueo de sesión (130 s) debe durar más que `maxDuration` de `/api/chat` (120 s).

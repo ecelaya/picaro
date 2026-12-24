@@ -1,5 +1,21 @@
 import { Redis } from "@upstash/redis";
-import type { Session } from "./engine";
+import type { Session, TranscriptEntry } from "./engine";
+
+/** Copia de una partida para el informe. No lleva nada que identifique al jugador. */
+export interface ArchivedGame extends Pick<Session, "id" | "gameId" | "levelId" | "status" | "messagesUsed"> {
+  transcript: ArchivedEntry[];
+  /** Modelo que contestó el último mensaje. */
+  model: string;
+  /** Las partidas de desarrollo comparten base de datos con las reales. */
+  source: "production" | "local";
+  startedAt: number;
+  updatedAt: number;
+}
+
+/** El historial sin la salida en bruto del proveedor. */
+export type ArchivedEntry =
+  | Exclude<TranscriptEntry, { type: "model" }>
+  | Omit<Extract<TranscriptEntry, { type: "model" }>, "raw">;
 
 export interface Store {
   get(id: string): Promise<Session | null>;
@@ -8,12 +24,16 @@ export interface Store {
   lock(id: string): Promise<(() => Promise<void>) | null>;
   /** Suma de forma atómica y devuelve el total. El contador caduca a los `ttlSeconds`. */
   add(counter: string, amount: number, ttlSeconds: number): Promise<number>;
+  /** Guarda o sustituye la copia de una partida. */
+  archive(game: ArchivedGame, ttlSeconds: number): Promise<void>;
+  readArchive(): Promise<ArchivedGame[]>;
 }
 
 export class MemoryStore implements Store {
   private sessions = new Map<string, Session>();
   private locks = new Set<string>();
   private counters = new Map<string, { total: number; expiresAt: number }>();
+  private archived = new Map<string, ArchivedGame>();
 
   async get(id: string) {
     const session = this.sessions.get(id);
@@ -47,6 +67,15 @@ export class MemoryStore implements Store {
     this.counters.set(counter, { total, expiresAt: Date.now() + ttlSeconds * 1000 });
     return total;
   }
+
+  // Sin caducidad: la memoria no sobrevive al proceso.
+  async archive(game: ArchivedGame) {
+    this.archived.set(game.id, structuredClone(game));
+  }
+
+  async readArchive() {
+    return structuredClone([...this.archived.values()]);
+  }
 }
 
 /** Mayor que `maxDuration` de la ruta: el bloqueo no caduca con el turno en marcha. */
@@ -78,6 +107,30 @@ export class RedisStore implements Store {
   async add(counter: string, amount: number, ttlSeconds: number) {
     const [total] = await this.redis.multi().incrby(counter, amount).expire(counter, ttlSeconds).exec<[number, number]>();
     return total;
+  }
+
+  async archive(game: ArchivedGame, ttlSeconds: number) {
+    await this.redis.set(`archive:${game.id}`, game, { ex: ttlSeconds });
+  }
+
+  async readArchive() {
+    // SCAN puede repetir claves.
+    const keys = new Set<string>();
+    let cursor = "0";
+    do {
+      const [next, found] = await this.redis.scan(cursor, { match: "archive:*", count: 500 });
+      found.forEach((key) => keys.add(key));
+      cursor = String(next);
+    } while (cursor !== "0");
+
+    const games: ArchivedGame[] = [];
+    const pending = [...keys];
+    while (pending.length > 0) {
+      const batch = await this.redis.mget<(ArchivedGame | null)[]>(...pending.splice(0, 50));
+      // Una partida puede caducar entre las dos lecturas.
+      for (const game of batch) if (game) games.push(game);
+    }
+    return games;
   }
 }
 

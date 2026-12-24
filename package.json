@@ -8,6 +8,7 @@
     "start": "next start -H localhost",
     "test": "node scripts/test.mjs",
     "calibrate": "tsx --env-file-if-exists=.env.local scripts/calibrate.mts",
+    "report": "tsx --env-file-if-exists=.env.local scripts/report.mts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -57,6 +57,17 @@ Lo que se escribe pasa antes por la moderación gratuita de OpenAI. Si la modera
 
 > **Fija además un límite de gasto en el panel de OpenAI.** Los topes de este código dependen de que los precios configurados sean correctos y no cubren otros usos de la misma clave. Lo más seguro es un proyecto y una clave solo para este juego.
 
+## Ver las partidas
+
+Las conversaciones se guardan 90 días en Redis, sin IP ni nada que identifique al jugador. Con las credenciales de Upstash en `.env.local`:
+
+```bash
+npm run report              # partidas de producción
+npm run report -- --local   # las jugadas en desarrollo
+```
+
+Genera `informes/informe.html`, con el resumen de cada noche y las conversaciones completas. No lo publiques.
+
 ## Desplegar en Vercel
 
 1. Crea una base de datos Redis en [Upstash](https://upstash.com), en Londres (`eu-west-2`). Las funciones se ejecutan en `lhr1` (`vercel.json`); si eliges otra región, cámbiala también ahí.

@@ -32,7 +32,7 @@ export const texts = {
     doorSign: "Cerrado",
   },
   privacy:
-    "Esto es un juego. Tus mensajes se envían a un proveedor de IA: no escribas datos personales.",
+    "Esto es un juego. Tus mensajes se envían a un proveedor de IA y las conversaciones se guardan 90 días para mejorarlo: no escribas datos personales.",
   coin: "Llevas 1 €. Toca engañarlo, no regatear.",
   keeper: "Evaristo",
   you: "Tú",
