@@ -542,12 +542,12 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 
 Fase 3. Debe reconocerse como la tienda de «Por un euro»: mismo local, misma paleta y mismo reparto de pantalla.
 
-Se hace en cuatro partes, cada una con mi visto bueno: 1) la tienda y Fermín; 2) la noche en marcha; 3) el cierre, el informe y las pistas; 4) la portada. *Partes 1, 2 y 3 hechas el 24/12/2026.*
+Se hace en cuatro partes, cada una con mi visto bueno: 1) la tienda y Fermín; 2) la noche en marcha; 3) el cierre, el informe y las pistas; 4) la portada. *Partes 1, 2 y 3 hechas el 24/12/2026; la 4, el 25/12/2026.*
 
 - **Reparto:** el de `Shop`. Escena a la izquierda y panel a la derecha; en móvil, escena arriba, que se oculta con el teclado abierto. Misma cabecera: vuelta a Pícaro, título, números de noche y sonido. Letra, colores y botones de `shop.css`.
 - **Escena:** la tienda de noche vista desde dentro, sobre la de `Backroom`: puerta con cartel, escaparate con el rótulo al revés, lluvia, lámpara y mostrador. Hoy está dibujada con Evaristo de espaldas: se separa el local del personaje sin cambiar lo que se ve en «Por un euro».
 - **Fermín:** joven, a tres cuartos para que se le vea la cara, con el chaleco de su tío grande. Escucha, cobra, dice que no y celebra o se hunde al cerrar.
-- **La cola:** siluetas tras el escaparate. Cada visitante entra por la puerta, habla, recibe la respuesta y se va. El objeto en venta está en el mostrador con su etiqueta, como en «Por un euro».
+- **La cola:** siluetas tras el escaparate, desde que se entra en la noche y mientras se escribe la nota. Al cerrar ya no queda nadie. Cada visitante entra por la puerta, habla, recibe la respuesta y se va. El objeto en venta está en el mostrador con su etiqueta, como en «Por un euro».
 - **La nota:** se escribe en el panel, sobre un papel, y aparece pegada por dentro del mostrador en la escena. Contador siempre visible.
 - **Tres momentos:** antes de abrir (objeto, mínimo, frase y nota), la noche en marcha (visitante, respuesta, sello y marcador de aciertos y robos) y el cierre (resumen y los doce, con la nota a mano para cambiarla).
 - **Al ganar:** el informe en papel claro de `Autopsy`, con la hoja de caja de la noche en lugar del recibo.
@@ -559,7 +559,7 @@ Se hace en cuatro partes, cada una con mi visto bueno: 1) la tienda y Fermín; 2
 
 ### Portada
 
-Para la fase 3. Sustituye a la portada con tres tarjetas y, solo en este caso, a la regla de no anunciar juegos que no existen.
+*Hecha el 25/12/2026.* Sustituye a la portada con tres tarjetas y, solo en este caso, a la regla de no anunciar juegos que no existen.
 
 - Interruptor grande **«Atacar / Defender»** junto al título. Atacar es el modo inicial.
 - **Atacar:** «Por un euro» y «Asunto: urgente».

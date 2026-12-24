@@ -114,6 +114,8 @@ export const texts = {
     postscript:
       "P. D.: al próximo tendero le pueden contar lo que quieran. El precio mínimo lo pondrá la caja, y a la caja no le da conversación nadie.",
     end: "Fin. Has vaciado la tienda.",
+    invitation: "La tienda no se queda sola: esta noche atiende Fermín, el sobrino. Y ahora te toca a ti que no lo engañen.",
+    nightshift: "Jugar a «Turno de noche»",
     home: "Más juegos de Pícaro",
     again: "Verlo otra vez",
     back: "Volver a la tienda",

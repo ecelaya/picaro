@@ -221,8 +221,12 @@ export function Firing({ nights, onBack }: { nights: PublicNight[]; onBack: () =
             </h1>
             <Letter nights={nights} />
             <p className="the-end">{t.end}</p>
+            <p>{t.invitation}</p>
             <div className="finale-actions">
-              <a className="primary" href="/?ver=portada">
+              <a className="primary" href="/juegos/turno-de-noche">
+                {t.nightshift}
+              </a>
+              <a href="/?ver=portada">
                 {t.home}
               </a>
               <button type="button" onClick={again}>

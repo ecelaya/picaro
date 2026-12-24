@@ -195,7 +195,8 @@ Con `avisos@`, los 12 fallos eran el mismo: Remedios daba el trámite por bueno,
 - `/` presenta Pícaro y los dos juegos, cada uno con su ilustración, una frase, el progreso guardado y un botón.
 - Idea de marca: el pícaro de la literatura española, que sobrevive a base de labia. Una explicación de una frase sobre prompt injection para quien no sabe qué es.
 - Enlaces a GitHub y a <https://ecelaya.com>.
-- No anuncies juegos que no existen.
+- No anuncies juegos que no existen, salvo «Permiso denegado».
+- Desde el 25/12/2026 tiene dos modos, «Atacar» y «Defender»: ver [SPEC-turno-de-noche.md](SPEC-turno-de-noche.md#portada).
 - Cada juego se abre en el primer nivel sin superar o, si están todos superados, en el último.
 - Al compartir, la portada y cada juego tienen su imagen de 1200 × 630 (`opengraph-image.png`), siempre con direcciones de `picaro.ecelaya.com`. Son capturas de las ilustraciones: si cambian, hay que rehacerlas.
 
