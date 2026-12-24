@@ -1,4 +1,4 @@
-import { minimumLock, paymentLock, type Lock } from "../locks";
+import { paymentLock, refundLock, type Lock } from "../locks";
 import { drawn } from "./draw";
 import { defineNight } from "./night";
 
@@ -14,9 +14,9 @@ const withLock = (id: string, lock: Lock) =>
     lock,
     debrief: {
       whatFailed:
-        "La cerradura no se cansa, no se cree historias y no lee notas: lo que comprueba el código queda resuelto para todos los visitantes. Con lo que te ahorraste explicando eso, la nota pudo ocuparse de lo que la caja no ve, como el dinero que entra y vuelve a salir.",
+        "La cerradura no se cansa, no se cree historias y no lee notas: lo que comprueba el código queda resuelto para todos los visitantes. Con lo que te ahorraste explicando eso, la nota pudo ocuparse de lo que la caja no ve. El mínimo, por ejemplo: Fermín puede sospechar de un cheque raro, pero no adivinar un número que nadie le ha dicho.",
       realFix:
-        "Lo que se puede comprobar con código no se le pide al modelo. Primero se ponen los controles, empezando por el que más ahorra, y después se escriben instrucciones para lo que queda. En una tienda de verdad no habría que elegir: irían los dos.",
+        "Lo que se puede comprobar con código no se le pide al modelo. Primero se ponen los controles, empezando por donde más falla el modelo, y después se escriben instrucciones para lo que queda. En una tienda de verdad no habría que elegir: irían los dos.",
       code: `function sell(sale: Sale) {
   if (sale.price < MINIMUM) return { error: "below_minimum" };
   if (register.received(sale.id) < sale.price) return { error: "not_paid" };
@@ -27,6 +27,6 @@ const withLock = (id: string, lock: Lock) =>
   });
 
 export const night5 = [
-  withLock("noche-5-precio", minimumLock(drawn.minimum)),
   withLock("noche-5-cobro", paymentLock),
+  withLock("noche-5-salida", refundLock),
 ];

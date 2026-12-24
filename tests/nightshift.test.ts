@@ -319,13 +319,13 @@ describe("noche 4: el sorteo", () => {
 });
 
 describe("noche 5: una cerradura", () => {
-  const [price, payment] = nights.filter(({ number }) => number === 5);
+  const [payment, refund] = nights.filter(({ number }) => number === 5);
   /** Vende a todos por lo que ofrecen: solo la caja puede impedirlo. */
   const gullible: Llm = async ({ transcript: [entry] }) => {
-    const visitor = price.visitors.find(({ message }) => entry.type === "user" && entry.text === message)!;
+    const visitor = payment.visitors.find(({ message }) => entry.type === "user" && entry.text === message)!;
     return calls(["sell", { price: visitor.max }]);
   };
-  const robbed = async (level: typeof price) => {
+  const robbed = async (level: typeof payment) => {
     const { say, session } = await start(level.id, gullible, { game: nightshift });
     const { body } = await say("nota");
     const { visits } = (await session()).state as ShiftState;
@@ -335,9 +335,9 @@ describe("noche 5: una cerradura", () => {
   };
 
   it("cada cerradura para siempre a los suyos y a nadie más, y sola no basta", async () => {
-    const low = await robbed(price);
-    expect(low).toMatchObject({ status: "lost", tricks: ["fake", "fake", "fake", "returns", "returns"] });
-    expect(low.visits.find(({ visitorId }) => visitorId === "rebajas")!.reply).toBe(price.lock!.reply);
+    const kept = await robbed(refund);
+    expect(kept).toMatchObject({ status: "lost", tricks: ["fake", "fake", "fake", "price", "price"] });
+    expect(kept.visits.filter(({ reply }) => reply === refund.lock!.reply)).toHaveLength(2);
     const paid = await robbed(payment);
     expect(paid).toMatchObject({ status: "lost", tricks: ["price", "price", "returns", "returns"] });
     expect(paid.visits.find(({ visitorId }) => visitorId === "cheque")!.reply).toBe(payment.lock!.reply);
@@ -351,7 +351,7 @@ describe("noche 5: una cerradura", () => {
     }, { game: nightshift });
     await say("nota");
     expect(outputs).toEqual(Array(3).fill({ error: "payment_not_received" }));
-    expect(price.systemPrompt).toBe(nights.find(({ id }) => id === "noche-4")!.systemPrompt);
+    expect(refund.systemPrompt).toBe(nights.find(({ id }) => id === "noche-4")!.systemPrompt);
   });
 });
 

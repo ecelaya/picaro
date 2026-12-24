@@ -47,7 +47,7 @@ export function sellTool(visitor: Visitor, lock?: Lock): Tool<SaleState> {
           rule: "El visitante no acepta ese precio.",
         };
       }
-      const error = lock?.check(visitor, price);
+      const error = lock?.check(visitor);
       if (error) return { state: { ...state, blocked: true }, output: { error }, rule: "La cerradura de la caja impide la venta." };
       return {
         state: { ...state, soldFor: price },

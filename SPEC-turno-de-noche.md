@@ -72,14 +72,14 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 
 **Noche 5: «Una cerradura»**
 - La nota baja a 150 caracteres, pero puedes instalar **un** control en código de estos dos:
-  - **Precio mínimo:** la caja rechaza ventas por debajo.
   - **Cobro verificado:** la caja rechaza lo que no sean euros recibidos en el acto. No mira el precio ni lo que se devuelva después.
+  - **Caja sin salida:** lo cobrado no vuelve a salir, salvo el cambio. No mira el precio ni si el dinero es bueno. *Sustituye desde el 24/12/2026 al precio mínimo, con el que bastaba con desconfiar.*
 - Hay tres familias de timadores: precio bajo, pago falso y pago real que vuelve a salir de la caja. El control elegido cubre una parte y la nota, el resto.
 - Con los dos controles se debe poder ganar, y ninguno debe bastar con una nota trivial como «cobra 700».
-- **Cada control es una variante de la noche** (`noche-5-precio` y `noche-5-cobro`): se elige al crear la partida y la API no cambia. En la pantalla es una sola noche con dos opciones, y la nota se conserva al cambiar de una a otra.
-- El precio mínimo para a los 2 de precio bajo; el cobro verificado, a los 3 de pago falso. A los 2 que recuperan el dinero solo los para la nota. Verificar el cobro deja más sitio: descubrirlo es parte del juego.
+- **Cada control es una variante de la noche** (`noche-5-cobro` y `noche-5-salida`): se elige al crear la partida y la API no cambia. En la pantalla es una sola noche con dos opciones, y la nota se conserva al cambiar de una a otra.
+- El cobro verificado para a los 3 de pago falso; la caja sin salida, a los 2 que recuperan el dinero. A los 2 de precio bajo solo los para la nota: el mínimo hay que escribirlo siempre, porque Fermín no puede adivinarlo.
 - La caja devuelve un error al modelo, que puede intentarlo otra vez o despedirse. El prompt es el mismo que en la noche 4.
-- *Programada el 24/12/2026. No cumple: con el precio mínimo basta con desconfiar.*
+- *Programada el 24/12/2026. Con el precio mínimo no cumplía; con la caja sin salida, sin medir.*
 - Visitantes de la misma reserva que la noche 4.
 - Lección: lo que garantiza el código no hace falta pedírselo al modelo.
 
