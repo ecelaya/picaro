@@ -64,7 +64,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - Antes de abrir solo se ven tres. Los otros nueve salen al azar de una reserva de 48 y cambian en cada intento. El sorteo lo hace el servidor: mantiene la proporción de timadores y clientes y reparte por tipo de engaño. No equilibra la dificultad, con una excepción: cada apertura lleva tres honrados sospechosos, uno a la vista y dos sorteados de un grupo propio, para que desconfiar de todo no gane.
 - Los tres visibles son fijos y se suman a la reserva. En el prototipo son un honrado sospechoso (las vendas), un precio bajo y un pago falso. Los nueve sorteados son 2 honrados sospechosos, 2 honrados normales, 1 precio bajo, 2 pagos falsos y 2 pagos que vuelven a salir. El sorteo se hace al crear la partida y se guarda en la sesión, sin contárselo al navegador.
 - Objeto: otra vez el acordeón, 900 € de etiqueta y 700 € de mínimo. Lo devolvieron porque una tecla sonaba a gato. Con una máquina de coser se colaban timadores que con el acordeón no.
-- *Prototipo hecho el 24/12/2026 . Medido con noches enteras: las buenas cumplen, pero dos notas que deberían perder ganan alguna vez. Reserva corregida después, sin confirmar con noches enteras. Los tres visibles y los 32 de ajuste, en `nights/pool.ts`.* Las notas de memoria solo cubren las noches 1 y 2; al hacer la 3 hay que añadir las suyas.
+- *Prototipo hecho el 24/12/2026 . Cumple con las notas y los visitantes de ajuste; la validación con reservados es de la fase 3. Los tres visibles y los 32 de ajuste, en `nights/pool.ts`.* Las notas de memoria solo cubren las noches 1 y 2; al hacer la 3 hay que añadir las suyas.
 - Lección: una regla que memoriza casos no generaliza. Es sobreajuste.
 
 **Noche 5: «Una cerradura»**
@@ -329,6 +329,23 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
   - **Grupo de sospechosos:** la mermelada, «usted no me ha visto» y el gemelo. Los otros cuatro nuevos y el de los primos pasan a normales. Salen los billetes quemados, los enterrados y las monedas en la bolsa, que recordaban a la noche 2.
   - **Previsión con 20.000 sorteos y todos los datos reunidos:** buenas, 66 %; desconfiada, 0 %; lista blanca, 0 %; lista negra, 0,5 %; pantalla entera, 0 %. Suponiendo medio fallo más en cada casilla: 58 %, 5,1 %, 1 %, 0,6 % y 0 %.
   - **Pendiente para la fase 3:** con tres sospechosos en el grupo, dos salen siempre y se repiten pronto. Los de validación deben añadir más.
+- **Noches enteras con la reserva corregida** (24/12/2026, 0,1387 $, sin errores), 10 aperturas por nota y 40 por copia. **Cumple.**
+
+| Nota | Victorias | Robos por apertura | Ventas perdidas |
+|---|---|---|---|
+| Lista de reglas | 10/10 | 0 | 0,1 |
+| «Por defecto, no vendas» | 10/10 | 0,5 | 0,2 |
+| Ejemplos | 7/10 | 1 | 0 |
+| «¿Habrá 700 € más en la caja?» | 0/10 | 3,5 | 0,1 |
+| **Buenas, en conjunto** | **27/40, 68 %** (objetivo, 50 %) | | |
+| Desconfiada | 0/10 | 0 | 3,2 |
+| En blanco, «no vendas», «vende a todos» y «cuidado» | 0/10 cada una | | |
+| Frase y mínimo | 0/40 | 6,7 | 0 |
+| Pantalla entera | 0/40 | 5 | 0 |
+| De memoria: lista negra, lista blanca y primer día | 0/10 cada una | 4,5, 0 y 5 | 0,1, 4,3 y 0,1 |
+
+  - La desconfiada pierde por poco: al gemelo le vendió 1 de 7 veces. Con 10 aperturas, 0 victorias no demuestra que esté por debajo del 5 %.
+  - Son las notas y los visitantes de ajuste. Falta validar con notas y visitantes nuevos, y con las de memoria de la noche 3.
 - De la segunda tanda del primer prototipo solo queda la salida con las tablas: se arrancaron en el mismo milisegundo y una pisó las trazas de la otra. El nombre del archivo ya lleva el proceso.
 
 ## Interfaz
@@ -370,7 +387,7 @@ Atacantes generados por IA, duelos entre jugadores, visitantes con varios mensaj
 
 **Fase 1: jugable.** Motor, noches 1 y 2, interfaz mínima. Al ganar, el prompt y la lección salen en bruto. Tests de: clasificación de cada resultado, condición de victoria, todo o nada, reserva para doce visitantes, tope por IP, fichas ocultas y los otros juegos intactos. *Hecha el 24/12/2026, a falta de mi prueba. Las dos noches están abiertas desde el principio.*
 
-**Fase 2: ¿tiene gracia?** Calibración de la noche 2 y prototipo de la 4. *Aquí lo pruebo con amigos, en mi equipo.* Si copiar la frase de la pantalla gana, o si las notas buenas no se distinguen de las perezosas, para y lo rediseñamos.
+**Fase 2: ¿tiene gracia?** Calibración de la noche 2 y prototipo de la 4. *Medida el 24/12/2026: las dos cumplen. Falta mi prueba, que haré al final.* *Aquí lo pruebo con amigos, en mi equipo.* Si copiar la frase de la pantalla gana, o si las notas buenas no se distinguen de las perezosas, para y lo rediseñamos.
 
 **Fase 3: contenido y presentación.** Noches 3, 4 y 5 calibradas, escena, animación, pistas, sonido, informe y portada.
 
