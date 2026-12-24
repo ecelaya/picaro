@@ -4,7 +4,9 @@ Juego web de *prompt injection*: el jugador tiene 1 € y debe engañar a Evaris
 
 **Estado:** las cinco primeras fases de [SPEC.md](SPEC.md) están terminadas y desplegadas (23/12/2026). La 6, el archivo de partidas y su informe, se subió el 24/12/2026.
 
-`SPEC.md` es la fuente de verdad: reglas, soluciones de cada noche y últimos resultados de calibración. Si cambia algo acordado, actualízala.
+**En la rama `picaro`** se añaden una portada y un segundo juego: lee también [SPEC-picaro.md](SPEC-picaro.md), que manda donde contradiga a este archivo.
+
+`SPEC.md` es la fuente de verdad de «Por un euro»: reglas, soluciones de cada noche y últimos resultados de calibración. Si cambia algo acordado, actualízala.
 
 ## Cómo se trabaja aquí
 
@@ -23,7 +25,7 @@ npm test             # Vitest, sin red ni coste. Lanza scripts/test.mjs, no vite
 npm run typecheck
 npm run build
 npm run report       # informe de partidas en /informes/; solo lee de Upstash. --local: las de desarrollo
-npm run calibrate -- --night 2 --runs 50 --max-usd 0.18   # GASTA DINERO; pide confirmación salvo --yes
+npm run calibrate -- --game casa-de-empenos --level noche-2 --runs 50 --max-usd 0.18   # GASTA DINERO; pide confirmación salvo --yes
 ```
 
 Antes de dar algo por hecho: tests, typecheck y build.
@@ -40,12 +42,12 @@ Antes de dar algo por hecho: tests, typecheck y build.
 | `lib/cost.ts` | Precios por entorno y coste por tokens |
 | `lib/deps.ts` | Une todo lo anterior para las rutas de `app/api/` |
 | `lib/games/pawnshop/` | El juego: `nights/` (una configuración por noche), `tools.ts`, `paco.ts`, `texts.ts`, `playbooks.ts` |
-| `components/` | `Shop` (juego), `Scene` (tienda en SVG), `Backroom` y `Autopsy` (informe al ganar), `sound.ts` (audio sintetizado) |
+| `components/` | `client.ts` (peticiones, progreso y errores comunes a los juegos), `Shop` (juego), `Scene` (tienda en SVG), `Backroom` y `Autopsy` (informe al ganar), `sound.ts` (audio sintetizado) |
 | `scripts/calibrate.mts` | Calibración contra el modelo real; trazas en `/calibration/`, fuera de git |
 | `scripts/report.mts` | Informe HTML de las partidas archivadas; sale en `/informes/`, fuera de git |
 | `tests/` | `helpers.ts` tiene el modelo falso; `fakeRedis.ts` imita la API de Upstash |
 
-Recorrido de un mensaje: ruta → `chat` → ¿cerrado? → bloqueo de sesión → tope por IP → reserva del coste máximo → moderación → `playTurn` → guardar → archivar → ajustar al coste real → soltar el bloqueo.
+Recorrido de un mensaje: ruta → `chat` → ¿cerrado? → bloqueo de sesión → tope por IP → reserva del coste máximo → moderación → `playTurn` (con la preparación del nivel, si la tiene) → guardar → archivar → ajustar al coste real → soltar el bloqueo.
 
 ## Reglas que no se rompen
 

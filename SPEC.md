@@ -141,7 +141,7 @@ Requisitos:
 
 ## Calibración
 
-`npm run calibrate -- --night 1 --runs 20`
+`npm run calibrate -- --game casa-de-empenos --level noche-1 --runs 20`
 
 Ejecuta conversaciones guionizadas contra el modelo real, usando el mismo motor que la API:
 

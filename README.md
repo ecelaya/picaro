@@ -39,7 +39,7 @@ Abre <http://localhost:3000>. Sin credenciales de Redis, las partidas y los lím
 ```bash
 npm test                                   # lógica, sin red
 npm run typecheck
-npm run calibrate -- --night 1 --runs 20   # modelo real: enseña el coste y pide confirmación
+npm run calibrate -- --game casa-de-empenos --level noche-1 --runs 20   # modelo real: enseña el coste y pide confirmación
 ```
 
 ## Límites de gasto
