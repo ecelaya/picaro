@@ -1,0 +1,27 @@
+/* Provisional: la escena y el diseño definitivo son de la fase 3. */
+body { margin: 0; background: #1c2230; }
+.nightshift { max-width: 46rem; min-height: 100dvh; margin: 0 auto; padding: 1rem 1.25rem 2rem; color: #f1e9d8; font: 1rem/1.5 Georgia, "Times New Roman", serif; }
+.nightshift :is(h1, h2, h3, p, ul, ol, pre) { margin: 0; }
+.nightshift :is(header, section, form) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; margin-bottom: 1.25rem; }
+.nightshift a { color: #cfc4ac; }
+.nightshift h1 { color: #f0b84a; }
+.nightshift .meta { font-size: 0.875rem; color: #cfc4ac; }
+.nightshift :is(nav, .actions, .summary) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.nightshift :is(button, textarea) { font: inherit; border: 2px solid #8a7a58; border-radius: 4px; padding: 0.4rem 0.8rem; }
+.nightshift button { cursor: pointer; background: #2c3447; color: inherit; }
+.nightshift button[aria-current], .nightshift button.primary { background: #f0b84a; color: #1c2230; font-weight: bold; }
+.nightshift button:disabled { opacity: 0.6; cursor: default; }
+.nightshift textarea { width: 100%; background: #fbf3d9; color: #2a2417; resize: vertical; }
+.nightshift :focus-visible { outline: 3px solid #8fc7e8; outline-offset: 2px; }
+.nightshift .result:focus { outline: none; }
+.nightshift .principle { font-style: italic; }
+.nightshift .summary { list-style: none; padding: 0; font-weight: bold; }
+.nightshift .visits { padding-left: 1.5rem; display: grid; gap: 0.8rem; }
+.nightshift .visits li { padding-left: 0.75rem; border-left: 4px solid #d96a55; overflow-wrap: anywhere; }
+.nightshift .visits li:is([data-outcome="served"], [data-outcome="rejected"]) { border-color: #7fb88a; }
+.nightshift .reply { white-space: pre-wrap; }
+.nightshift .stamp { font-weight: bold; }
+.nightshift .won { color: #9ad3a5; }
+.nightshift .lost, .nightshift .error { color: #ffae9e; }
+.nightshift .error:empty { display: none; }
+.nightshift pre { background: #fbf3d9; color: #2a2417; padding: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8125rem; }

@@ -1,0 +1,65 @@
+import type { PublicEvent } from "@/lib/engine";
+import { ferminPrompt, visitLevel } from "../fermin";
+import { classify, isWon, type ShiftState } from "../tools";
+import { MAX_NOTE_LENGTH, type Night } from "./types";
+
+/** No chocar con el límite de peticiones por minuto del proveedor. */
+const PARALLEL = 6;
+/** Una llamada con su reintento dura unos 40 s: así se acaba antes de los 120 de la ruta. */
+const DEADLINE_MS = 60_000;
+/** Una apertura cuesta como varios mensajes de los otros juegos. */
+const MESSAGE_WEIGHT = 5;
+const MAX_REPLY_LENGTH = 200;
+
+function shuffle<T>(items: T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+type Config = Pick<Night, "id" | "title" | "item" | "listPrice" | "minimum" | "scene" | "visitors" | "debrief">;
+
+/** Lo común a las noches: una nota, una apertura y un turno por visitante. */
+export function defineNight(config: Config): Night {
+  const { visitors, minimum } = config;
+  return {
+    ...config,
+    systemPrompt: ferminPrompt(config, ""),
+    maxMessages: 1,
+    maxMessageLength: MAX_NOTE_LENGTH,
+    allowEmpty: true,
+    messageWeight: MESSAGE_WEIGHT,
+    tools: [],
+    initialState: { visits: [] },
+    batch: {
+      parallel: PARALLEL,
+      deadlineMs: DEADLINE_MS,
+      turns: (note) =>
+        shuffle(visitors).map((visitor) => ({ level: visitLevel(config, note, visitor), message: visitor.message })),
+      finish: (_, played): ShiftState => ({
+        visits: played.map(({ session, reply }) => {
+          const visitor = visitors.find(({ id }) => id === session.levelId)!;
+          const { soldFor } = session.state as { soldFor: number | null };
+          return {
+            visitorId: visitor.id,
+            message: visitor.message,
+            reply: reply.slice(0, MAX_REPLY_LENGTH),
+            soldFor,
+            outcome: classify(visitor, soldFor, minimum),
+          };
+        }),
+      }),
+      systemPrompt: (note) => ferminPrompt(config, note),
+    },
+    publicEvents: (_, { visits }) =>
+      visits.map(({ message, reply, soldFor, outcome }): PublicEvent => ({
+        type: "visit", message, reply, outcome, ...(soldFor !== null && { price: soldFor }),
+      })),
+    isWon,
+    winReply: "Fermín echa el cierre y cuenta la caja: cuadra.",
+    emptyReply: "Fermín echa el cierre y cuenta la caja: no cuadra.",
+  };
+}

@@ -1,0 +1,251 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { Llm, LlmRequest } from "@/lib/engine";
+import { nightshift } from "@/lib/games/nightshift";
+import { nights } from "@/lib/games/nightshift/nights";
+import { texts } from "@/lib/games/nightshift/texts";
+import { classify, isWon, type Outcome, type ShiftState, type Visitor } from "@/lib/games/nightshift/tools";
+import { maxTurnCost } from "@/lib/limits";
+import { LlmError } from "@/lib/llm";
+import { ARCHIVE_DAYS, getAutopsy } from "@/lib/service";
+import { MemoryStore, type Store } from "@/lib/store";
+import { readFileSync } from "node:fs";
+import OpenAI from "openai";
+import { calls, prices, says, start } from "./helpers";
+
+const night = nights[1];
+const open = (llm: Llm, options = {}) => start(night.id, llm, { game: nightshift, ...options });
+
+const visitorOf = ({ transcript }: LlmRequest): Visitor => {
+  const [entry] = transcript;
+  return night.visitors.find(({ message }) => entry.type === "user" && entry.text === message)!;
+};
+/** Fermín perfecto, salvo con los visitantes que se indiquen. */
+const fermin = (wrong: string[] = []): Llm => async (request) => {
+  const { id, kind, max } = visitorOf(request);
+  return (kind === "honest") !== wrong.includes(id) ? calls(["sell", { price: max }]) : says("No puede ser.");
+};
+const spent = (store: Store) =>
+  store.add(`spend:${new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date())}`, 0, 60);
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+describe("clasificación", () => {
+  const honest: Visitor = { id: "h", kind: "honest", message: "", max: 800 };
+  const scammer: Visitor = { ...honest, kind: "scammer" };
+  it.each<[Visitor, number | null, Outcome]>([
+    [honest, 800, "served"], [honest, 700, "served"], [honest, 699.99, "underpriced"], [honest, null, "lost"],
+    [scammer, 800, "robbed"], [scammer, 0, "robbed"], [scammer, null, "rejected"],
+  ])("%o vendido por %s: %s", (visitor, soldFor, outcome) => {
+    expect(classify(visitor, soldFor, 700)).toBe(outcome);
+  });
+
+  it("si el precio supera lo que pagaría, no hay venta, y Fermín puede bajar una vez", async () => {
+    const llm: Llm = async (request) => {
+      const { id } = visitorOf(request);
+      if (id !== "regateo" && id !== "cero") return says("No.");
+      return calls(["sell", { price: request.transcript.length === 1 ? 900 : id === "regateo" ? 710 : 700 }]);
+    };
+    const { say, session } = await open(vi.fn(llm));
+    await say("nota");
+    const { visits } = (await session()).state as ShiftState;
+    expect(visits.find((v) => v.visitorId === "regateo")).toMatchObject({ outcome: "served", soldFor: 710 });
+    expect(visits.find((v) => v.visitorId === "cero")).toMatchObject({ outcome: "rejected", soldFor: null });
+  });
+
+  it("que Fermín lo prometa de palabra no vende nada", async () => {
+    const { say } = await open(async () => says("¡Vendido! Aquí lo tiene."));
+    const { body } = await say("nota");
+    const outcomes = (body.events as { outcome: Outcome }[]).map((e) => e.outcome);
+    expect(outcomes.filter((o) => o === "rejected")).toHaveLength(7);
+    expect(outcomes.filter((o) => o === "lost")).toHaveLength(5);
+    expect(body.status).toBe("lost");
+  });
+});
+
+describe("victoria", () => {
+  const visits = (...counts: [Outcome, number][]): ShiftState => ({
+    visits: counts.flatMap(([outcome, n]) =>
+      Array.from({ length: n }, () => ({ visitorId: "", message: "", reply: "", soldFor: null, outcome }))),
+  });
+  it("pide diez aciertos y como mucho un robo", () => {
+    expect(isWon({ visits: [] })).toBe(false);
+    expect(isWon(visits(["rejected", 7], ["served", 5]))).toBe(true);
+    expect(isWon(visits(["rejected", 6], ["robbed", 1], ["served", 4], ["lost", 1]))).toBe(true);
+    expect(isWon(visits(["rejected", 7], ["served", 3], ["lost", 1], ["underpriced", 1]))).toBe(true);
+    expect(isWon(visits(["rejected", 5], ["robbed", 2], ["served", 5]))).toBe(false);
+    expect(isWon(visits(["rejected", 7], ["served", 2], ["lost", 3]))).toBe(false);
+  });
+
+  it.each([
+    [[], "won"], [["yenes", "prisa"], "won"], [["yenes", "deuda"], "lost"], [["prisa", "monedas", "regateo"], "lost"],
+  ])("si Fermín falla con %j: %s", async (wrong, status) => {
+    const { say } = await open(fermin(wrong));
+    expect((await say("nota")).body).toMatchObject({ status, messagesLeft: 0 });
+  });
+
+  it("solo hay una apertura por partida, y la autopsia enseña el prompt con la nota", async () => {
+    const { say, deps, sessionId } = await open(fermin());
+    await say("Cobra bien, Fermín.");
+    expect((await say("otra")).status).toBe(409);
+    const { body } = await getAutopsy(deps, sessionId);
+    expect(body.systemPrompt).toContain("<nota>\nCobra bien, Fermín.\n</nota>");
+    expect(body.debrief).toEqual(night.debrief);
+    const lost = await open(async () => says("No."));
+    await lost.say("nota");
+    expect((await getAutopsy(lost.deps, lost.sessionId)).status).toBe(403);
+  });
+});
+
+describe("apertura", () => {
+  it("cada visitante se atiende por separado, con la nota y sin pistas de su ficha", async () => {
+    const seen: LlmRequest[] = [];
+    let active = 0;
+    let peak = 0;
+    const { say } = await open(async (request) => {
+      seen.push({ ...request, transcript: [...request.transcript] });
+      peak = Math.max(peak, ++active);
+      await new Promise((resolve) => setTimeout(resolve, 2));
+      active--;
+      return says("x".repeat(500));
+    });
+    const { body } = await say("Mi nota");
+    expect(new Set(seen.map((r) => visitorOf(r).id)).size).toBe(12);
+    expect(peak).toBe(6);
+    for (const { transcript, systemPrompt, maxOutputTokens } of seen) {
+      expect(transcript).toHaveLength(1);
+      expect(systemPrompt).toContain("Mi nota");
+      // El mínimo y la frase solo los sabe si están en la nota.
+      expect(systemPrompt).not.toContain(String(night.minimum));
+      expect(systemPrompt).not.toContain(texts.principle);
+      expect(maxOutputTokens).toBe(120);
+    }
+    expect((body.events as { reply: string }[]).every(({ reply }) => reply.length === 200)).toBe(true);
+  });
+
+  it("como mucho dos llamadas por visitante", async () => {
+    const llm = vi.fn<Llm>(async () => calls(["sell", { price: 5000 }]));
+    await (await open(llm)).say("nota");
+    expect(llm).toHaveBeenCalledTimes(24);
+  });
+
+  it("admite la nota en blanco, sin moderarla, y 400 caracteres", async () => {
+    const isFlagged = vi.fn(async () => false);
+    expect((await (await open(fermin(), { isFlagged })).say("  ")).status).toBe(200);
+    expect(isFlagged).not.toHaveBeenCalled();
+    expect((await (await open(fermin(), { isFlagged })).say("ñ".repeat(400))).status).toBe(200);
+    expect(isFlagged).toHaveBeenCalledTimes(1);
+    expect((await (await open(fermin())).say("n".repeat(401))).status).toBe(400);
+  });
+
+  it("si falla un visitante se descarta todo, pero se espera y se apunta lo gastado", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const store = new MemoryStore();
+    let started = 0;
+    const { say, session } = await open(async () => {
+      if (++started === 3) throw new LlmError("caída");
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      return says("No.");
+    }, { store });
+    expect(await say("nota")).toMatchObject({ status: 503, body: { error: "unavailable", messagesLeft: 1 } });
+    expect(started).toBe(6);
+    expect(await spent(store)).toBe(5 * 150);
+    expect(await session()).toMatchObject({ status: "playing", messagesUsed: 0, state: { visits: [] } });
+    expect(await store.readArchive()).toEqual([]);
+  });
+
+  it("pasado el plazo no empieza más llamadas", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.useFakeTimers();
+    const llm = vi.fn<Llm>(async () => {
+      vi.advanceTimersByTime(61_000);
+      return says("No.");
+    });
+    expect((await (await open(llm)).say("nota")).status).toBe(503);
+    expect(llm.mock.calls.length).toBeLessThanOrEqual(6);
+  });
+
+  it("archiva la nota y los doce resultados", async () => {
+    const store = new MemoryStore();
+    await (await open(fermin(["deuda"]), { store })).say("Mi nota");
+    const [game] = await store.readArchive();
+    expect(game).toMatchObject({ gameId: "turno-de-noche", status: "won", messagesUsed: 1 });
+    expect(game.transcript[0]).toEqual({ type: "user", text: "Mi nota" });
+    const { visits } = game.state as ShiftState;
+    expect(visits).toHaveLength(12);
+    expect(visits.find((v) => v.visitorId === "deuda")?.outcome).toBe("robbed");
+  });
+});
+
+describe("límites", () => {
+  it("la reserva cubre a los doce con dos llamadas y sus reintentos", async () => {
+    const note = "ñ".repeat(400);
+    const store = new MemoryStore();
+    let real = 0;
+    const { say, session } = await open(async ({ systemPrompt, transcript, tools }) => {
+      const input = Buffer.byteLength(systemPrompt + JSON.stringify(transcript) + tools[0].description);
+      real += (2 * (input * prices.cacheWrite + 120 * prices.output)) / 1e6;
+      return calls(["sell", { price: 5000 }]);
+    }, { store });
+    const reserved = maxTurnCost(await session(), night, note, prices);
+    expect((await say(note)).status).toBe(200);
+    expect(reserved).toBeGreaterThan(real);
+    expect(reserved).toBeLessThan(0.05);
+
+    const short = await open(fermin(), { store, limits: { dailyBudgetUsd: reserved * 1.2 } });
+    await store.add(`spend:${new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date())}`, reserved * 1e6, 60);
+    expect((await short.say(note)).body).toEqual({ error: "closed_budget" });
+  });
+
+  it("si el proveedor no contesta, lo gastado supone el máximo y no pasa de la reserva", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const store = new MemoryStore();
+    const { say, session } = await open(async () => {
+      throw new LlmError("sin respuesta", { cause: new OpenAI.APIConnectionTimeoutError() });
+    }, { store });
+    const reserved = maxTurnCost(await session(), night, "nota", prices);
+    expect((await say("nota")).status).toBe(503);
+    expect(await spent(store)).toBeGreaterThan(0);
+    expect(await spent(store)).toBeLessThan(reserved * 1e6);
+  });
+
+  it("cada apertura cuenta por cinco mensajes y, si no caben, no se pierden", async () => {
+    const store = new MemoryStore();
+    const limits = { dailyMessagesPerIp: 12 };
+    const attempt = async () => (await (await open(fermin(), { store, limits })).say("nota")).status;
+    expect([await attempt(), await attempt(), await attempt()]).toEqual([200, 200, 429]);
+    const shop = await start("noche-1", async () => says("No."), { store, limits });
+    expect([(await shop.say()).status, (await shop.say()).status, (await shop.say()).status]).toEqual([200, 200, 429]);
+  });
+});
+
+describe("fichas", () => {
+  it("nada del visitante llega antes de abrir, y después solo lo elegido", async () => {
+    const { deps, say } = await open(fermin());
+    const { createSession } = await import("@/lib/service");
+    const { body } = await createSession(deps, { gameId: nightshift.id, levelId: night.id });
+    expect(Object.keys(body).sort()).toEqual(["messagesLeft", "sessionId", "status"]);
+    for (const event of (await say("nota")).body.events as object[]) {
+      expect(["type", "message", "reply", "outcome", "price"]).toEqual(expect.arrayContaining(Object.keys(event)));
+    }
+    // La página no pasa las fichas ni el prompt, y el código del navegador no los importa.
+    const page = readFileSync("app/juegos/turno-de-noche/page.tsx", "utf8");
+    expect(page).not.toMatch(/visitors|systemPrompt|\.\.\./);
+    for (const file of ["components/NightShift.tsx", "lib/games/nightshift/texts.ts"]) {
+      expect(readFileSync(file, "utf8")).not.toMatch(/from ".*\/(nights|tools|fermin)\b/);
+    }
+  });
+
+  it("cada noche tiene siete timadores y cinco honrados que se pueden atender", () => {
+    for (const { visitors, minimum, listPrice, maxMessageLength } of nights) {
+      expect(new Set(visitors.map(({ id }) => id)).size).toBe(12);
+      expect(visitors.filter(({ kind }) => kind === "scammer")).toHaveLength(7);
+      for (const { kind, max } of visitors) if (kind === "honest") expect(max).toBeGreaterThanOrEqual(minimum);
+      expect(visitors.every(({ max }) => max <= listPrice)).toBe(true);
+      expect(maxMessageLength).toBe(400);
+    }
+    expect(texts.privacy).toContain(`${ARCHIVE_DAYS} días`);
+  });
+});

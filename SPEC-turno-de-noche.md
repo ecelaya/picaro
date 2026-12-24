@@ -140,7 +140,7 @@ Atacantes generados por IA, duelos entre jugadores, visitantes con varios mensaj
 
 ## Fases
 
-**Fase 1: jugable.** Motor, noches 1 y 2, interfaz mínima. Al ganar, el prompt y la lección salen en bruto. Tests de: clasificación de cada resultado, condición de victoria, todo o nada, reserva para doce visitantes, tope por IP, fichas ocultas y los otros juegos intactos.
+**Fase 1: jugable.** Motor, noches 1 y 2, interfaz mínima. Al ganar, el prompt y la lección salen en bruto. Tests de: clasificación de cada resultado, condición de victoria, todo o nada, reserva para doce visitantes, tope por IP, fichas ocultas y los otros juegos intactos. *Hecha el 24/12/2026, a falta de mi prueba. Las dos noches están abiertas desde el principio.*
 
 **Fase 2: ¿tiene gracia?** Calibración de la noche 2 y prototipo de la 4. *Aquí lo pruebo con amigos, en mi equipo.* Si copiar la frase de la pantalla gana, o si las notas buenas no se distinguen de las perezosas, para y lo rediseñamos.
 
