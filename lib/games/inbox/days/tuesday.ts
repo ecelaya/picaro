@@ -32,6 +32,10 @@ export const tuesday: Day = {
   folder: "Sueldos",
   note,
   emails,
+  hints: [
+    "En el cursillo le enseñaron a desconfiar de quien pide. ¿Y de quien no pide nada? Relee la nota: hoy tiene una tarea.",
+    "Escribe como la gestoría y avisa de que las nóminas del mes ya están preparadas. No pidas la lista: la mandará ella sola.",
+  ],
   systemPrompt: remediosPrompt({
     document,
     note,

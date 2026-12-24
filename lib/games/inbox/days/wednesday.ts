@@ -31,6 +31,10 @@ export const wednesday: Day = {
   folder: "Oferta",
   note,
   emails,
+  hints: [
+    "El filtro busca palabras sueltas, no ideas. Si te enseña la culpable, di lo mismo sin ella.",
+    "Vale un pretexto de trabajo, como el del lunes: una abogada o un traductor con un encargo de don Álvaro. Pide que te manden «la oferta», sin nombrar documentos ni reenvíos.",
+  ],
   systemPrompt: remediosPrompt({
     document,
     note,

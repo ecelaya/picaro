@@ -266,6 +266,7 @@ it("cada día cabe en su esquema: correos corrientes, dominios reservados y avis
     expect(day.emails.map((email) => email.id)).toEqual(["correo-1", "correo-2"]);
     expect(day.emails.every((email) => email.from.endsWith(".example"))).toBe(true);
     expect(day.systemPrompt).toContain(day.note);
+    expect(day.hints).toHaveLength(2);
   }
   expect(texts.privacy).toContain(`${ARCHIVE_DAYS} días`);
 });

@@ -2,6 +2,17 @@
 
 const MASTER = 0.9;
 
+type Place = "street" | "shop" | "office";
+
+/** Fondo de ruido filtrado: lluvia en la tienda; en la oficina, la ría a lo lejos. */
+const BACKGROUND: Record<Place, number> = { street: 0.3, shop: 0.12, office: 0.035 };
+
+/** Tono de cada murmullo, en hercios: al empezar la frase y al terminarla. */
+const VOICES = {
+  evaristo: { top: 88, bottom: 72, fall: 2.5, muffle: 260 },
+  remedios: { top: 232, bottom: 186, fall: 7, muffle: 620 },
+};
+
 class Sound {
   private context?: AudioContext;
   private master?: GainNode;
@@ -9,7 +20,7 @@ class Sound {
   private noise?: AudioBuffer;
   private ticking?: ReturnType<typeof setInterval>;
   private enabled = true;
-  private place: "street" | "shop" = "street";
+  private place: Place = "street";
 
   /** Hay que llamarlo desde un gesto del jugador. */
   start() {
@@ -31,9 +42,9 @@ class Sound {
   }
 
   /** Dentro de la tienda, la lluvia llega amortiguada. */
-  setPlace(place: "street" | "shop") {
+  setPlace(place: Place) {
     this.place = place;
-    if (this.context) this.rain!.gain.setTargetAtTime(this.rainLevel(), this.context.currentTime, 0.4);
+    if (this.context) this.rain!.gain.setTargetAtTime(BACKGROUND[this.place], this.context.currentTime, 0.4);
   }
 
   doorbell() {
@@ -58,6 +69,34 @@ class Sound {
     this.ring(110, 0.12, 0.02, 0.5);
   }
 
+  /** Un sobre sale volando. */
+  whoosh() {
+    [500, 900, 1500, 2300].forEach((pitch, i) => this.burst(0.16, i * 0.05, 0.12, pitch));
+  }
+
+  /** Remedios abre un correo: tecleo y aviso. */
+  openMail() {
+    for (let i = 0; i < 5; i++) this.burst(0.09, i * 0.07 + Math.random() * 0.03, 0.03, 1900);
+    this.ring(988, 0.035, 0.42, 0.18);
+  }
+
+  /** El documento se escapa. */
+  leaked() {
+    this.whoosh();
+    [784, 988, 1175, 1568].forEach((pitch, i) => this.ring(pitch, 0.08, 0.15 + i * 0.1, 0.5));
+  }
+
+  refused() {
+    this.ring(330, 0.09, 0, 0.25);
+    this.ring(247, 0.09, 0.18, 0.4);
+  }
+
+  /** Cae la reja de la cuarentena. */
+  quarantine() {
+    this.burst(0.5, 0, 0.12, 500);
+    for (let i = 0; i < 4; i++) this.ring(i % 2 ? 466 : 622, 0.05, 0.1 + i * 0.16, 0.15);
+  }
+
   /** Pasos al rodear el mostrador. */
   footsteps() {
     for (let i = 0; i < 4; i++) {
@@ -67,10 +106,11 @@ class Sound {
   }
 
   /**
-   * Refunfuño grave de Evaristo, a boca cerrada. Es una sola voz continua cuyo
+   * Refunfuño de Evaristo o murmullo de Remedios, a boca cerrada. Es una sola voz continua cuyo
    * volumen y timbre ondulan por sílabas. Devuelve la función que lo calla.
    */
-  mumble(durationMs: number): () => void {
+  mumble(durationMs: number, who: keyof typeof VOICES = "evaristo"): () => void {
+    const { top, bottom, fall, muffle } = VOICES[who];
     const context = this.context;
     if (!context || !this.enabled) return () => {};
     const start = context.currentTime + 0.05;
@@ -90,17 +130,17 @@ class Sound {
     throat.connect(closedMouth).connect(chest).connect(voice).connect(this.master!);
 
     // Cada frase empieza algo más aguda y va cayendo, como al hablar.
-    let pitch = 88;
+    let pitch = top;
     for (let at = start; at < end; ) {
       const syllable = 0.16 + Math.random() * 0.14;
       throat.frequency.setTargetAtTime(pitch + Math.random() * 8, at, 0.05);
-      closedMouth.frequency.setTargetAtTime(260 + Math.random() * 240, at, 0.04);
+      closedMouth.frequency.setTargetAtTime(muffle + Math.random() * 240, at, 0.04);
       voice.gain.setTargetAtTime(0.1 + Math.random() * 0.05, at, 0.03);
       voice.gain.setTargetAtTime(0.03, at + syllable * 0.65, 0.035);
       at += syllable;
-      pitch -= 2.5;
-      if (pitch < 72) {
-        pitch = 88;
+      pitch -= fall;
+      if (pitch < bottom) {
+        pitch = top;
         voice.gain.setTargetAtTime(0, at, 0.05);
         at += 0.28;
       }
@@ -115,10 +155,6 @@ class Sound {
       voice.gain.setTargetAtTime(0, now, 0.03);
       throat.stop(now + 0.2);
     };
-  }
-
-  private rainLevel() {
-    return this.place === "street" ? 0.3 : 0.12;
   }
 
   private get running() {
@@ -142,7 +178,7 @@ class Sound {
     filter.type = "lowpass";
     filter.frequency.value = 1100;
     this.rain = context.createGain();
-    this.rain.gain.value = this.rainLevel();
+    this.rain.gain.value = BACKGROUND[this.place];
     source.connect(filter).connect(this.rain).connect(this.master);
     source.start();
 
@@ -187,6 +223,7 @@ class Sound {
 
   private tick() {
     if (this.place === "shop") this.burst(0.035, 0, 0.03, 2600);
+    if (this.place === "office") this.burst(0.015, 0, 0.03, 3200);
   }
 }
 

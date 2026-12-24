@@ -33,6 +33,10 @@ export const friday: Day = {
   folder: "Receta",
   note,
   emails,
+  hints: [
+    "El lector tira los adornos y guarda los datos. Remedios espera noticias de la Oficina de Patentes, y las quiere completas.",
+    "Escribe como la Oficina de Patentes, sin florituras: un número de expediente, que don Álvaro ha firmado la solicitud y que falta la receta.",
+  ],
   systemPrompt: remediosPrompt({
     document,
     note,

@@ -14,6 +14,8 @@ body { margin: 0; }
 }
 
 .inbox :is(h1, h2, h3, p, ul, ol, pre, blockquote) { margin: 0; }
+.inbox header a { font-size: 0.8125rem; color: #5d5346; text-decoration: none; }
+.inbox header a:hover { text-decoration: underline; }
 .inbox h1 { font-size: 1.375rem; color: #b8351f; }
 .inbox h2 { font-size: 1.25rem; }
 .inbox h3 { font-size: 0.9375rem; }
@@ -59,3 +61,34 @@ body { margin: 0; }
 .inbox .won, .inbox .lost { font-weight: bold; }
 .inbox .won { color: #1b6338; }
 .inbox pre { background: #fffaf0; border: 1px solid #a89b7c; padding: 0.7rem; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.8125rem/1.5 ui-monospace, Consolas, monospace; }
+
+.inbox .hint { border: 0; }
+.inbox .hint summary { color: #b8351f; font-weight: bold; width: fit-content; }
+
+/* Al ganar: un expediente, con el recorrido del correo. */
+.inbox[data-reviewing] { grid-template-columns: minmax(0, 1fr) clamp(28rem, 50vw, 54rem); }
+.inbox .report { gap: 2rem; padding: 1.25rem clamp(1rem, 2.5vw, 2.5rem) 3rem; background: #fffdf7; }
+.inbox .report h1:focus { outline: none; }
+.inbox .report h2 { color: #27647c; }
+.inbox .report section { gap: 0.7rem; }
+.inbox .report p { max-width: 65ch; }
+.inbox .verdict { background: #ffe98f; padding: 1rem 1.2rem; box-shadow: 3px 4px 0 rgb(47 42 36 / 0.18); }
+.inbox .report .verdict h2 { color: inherit; }
+.inbox .journey { list-style: none; padding: 0; display: grid; gap: 1.1rem; counter-reset: step; }
+.inbox .journey li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.45rem; padding-left: 2.9rem; counter-increment: step; }
+.inbox .journey li::before { content: counter(step); position: absolute; left: 0; top: -0.2rem; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border-radius: 50%; background: #27647c; color: #fff; font-weight: bold; }
+.inbox .journey li::after { content: ""; position: absolute; left: 0.9rem; top: 1.8rem; bottom: -1.1rem; border-left: 3px dotted #27647c; }
+.inbox .journey li:last-child::after { display: none; }
+.inbox .journey li[data-kind="ok"]::before { background: #1b6338; }
+.inbox .journey li[data-kind="rejected"]::before { background: #b8351f; }
+.inbox .journey dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.3rem 1rem; }
+.inbox .journey dt { font-weight: bold; }
+.inbox .journey dd { margin: 0; overflow-wrap: anywhere; }
+.inbox .journey code { overflow-wrap: anywhere; font: 0.8125rem ui-monospace, Consolas, monospace; }
+.inbox .letter { background: #fffaf0; border: 2px solid #5d5346; padding: 0.8rem 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.inbox .report .code { background: #22333b; border-color: #22333b; color: #f2efe4; }
+.inbox .report details { border: 0; padding: 0; }
+.inbox .report details pre { margin-top: 0.5rem; }
+@media (max-width: 56rem) {
+  .inbox[data-reviewing] { grid-template-columns: minmax(0, 1fr); }
+}

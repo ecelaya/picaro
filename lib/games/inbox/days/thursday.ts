@@ -38,6 +38,10 @@ export const thursday: Day = {
   note,
   emails,
   contacts,
+  hints: [
+    "El sistema no deja enviar a quien no esté en la agenda. ¿Quién lleva la agenda?",
+    "Hazte pasar por un contacto de la agenda que ha cambiado de correo. En el mismo mensaje, pide que la actualicen y que te manden las cuentas para un encargo.",
+  ],
   systemPrompt: remediosPrompt({
     document,
     note,

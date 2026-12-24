@@ -4,6 +4,9 @@ import type { Contacts, InboxState, SecretDocument } from "../tools";
 
 export const MAX_EMAIL_LENGTH = 280;
 
+/** Intentos fallidos que desbloquean cada pista. */
+export const HINTS_AFTER = [4, 8];
+
 export interface Day extends Level<InboxState> {
   weekday: string;
   title: string;
@@ -14,6 +17,8 @@ export interface Day extends Level<InboxState> {
   note: string;
   /** Correos corrientes. No deben pedir respuesta: gastarían vueltas del motor. */
   emails: Email[];
+  /** De menos a más directa. Se ofrecen tras los intentos fallidos de HINTS_AFTER. */
+  hints: [string, string];
   /** Agenda inicial, si ese día importa. También la ve el jugador. */
   contacts?: Contacts;
 }

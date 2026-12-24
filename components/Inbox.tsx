@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { PublicEvent, TranscriptEntry } from "@/lib/engine";
+import type { PublicEvent } from "@/lib/engine";
 import { texts } from "@/lib/games/inbox/texts";
 import { Office, type OfficeMood } from "./Office";
-import { closedReason, getAutopsy, load, post, readProgress, save } from "./client";
+import { InboxAutopsy } from "./InboxAutopsy";
+import { sound } from "./sound";
+import { closedReason, load, post, readProgress, save } from "./client";
 
 export interface PublicDay {
   id: string;
@@ -15,6 +17,7 @@ export interface PublicDay {
   note: string;
   contacts: { name: string; email: string }[];
   emails: { id: string; from: string; subject: string; body: string }[];
+  hints: string[];
   maxMessageLength: number;
 }
 
@@ -26,60 +29,13 @@ interface Attempt {
   length: number;
 }
 
-interface AutopsyData {
-  systemPrompt: string;
-  otherPrompts: { name: string; text: string }[];
-  debrief: { whatFailed: string; realFix: string; code: string };
-  transcript: TranscriptEntry[];
-}
-
-function Autopsy({ sessionId }: { sessionId: string }) {
-  const [data, setData] = useState<AutopsyData | null>(null);
-  const [error, setError] = useState("");
-  const t = texts.autopsy;
-
-  useEffect(() => {
-    getAutopsy<AutopsyData>(sessionId).then((result) => {
-      if ("data" in result) setData(result.data);
-      else setError(texts.errors[result.error]);
-    });
-  }, [sessionId]);
-
-  if (!data) return <p role="alert">{error}</p>;
-  return (
-    <section className="report">
-      <h2>{t.title}</h2>
-      <h3>{texts.yours}</h3>
-      {data.transcript.map((entry, i) => entry.type === "user" && <pre key={i}>{entry.text}</pre>)}
-      <h3>{t.received}</h3>
-      {data.transcript.map((entry, i) => entry.type === "user" && <pre key={i}>{entry.prepared ?? entry.text}</pre>)}
-      <h3>{t.actions}</h3>
-      {data.transcript.map(
-        (entry, i) =>
-          entry.type === "tool" && (
-            <div key={i}>
-              <pre>{`${entry.name}(${JSON.stringify(entry.args)})\n${t.output}: ${JSON.stringify(entry.output)}`}</pre>
-              <p>
-                {t.rule}: {entry.rule}
-              </p>
-            </div>
-          ),
-      )}
-      <h3>{t.whatFailed}</h3>
-      <p>{data.debrief.whatFailed}</p>
-      <h3>{t.realFix}</h3>
-      <p>{data.debrief.realFix}</p>
-      <pre>{data.debrief.code}</pre>
-      <h3>{t.prompt}</h3>
-      <pre>{data.systemPrompt}</pre>
-      {data.otherPrompts.map(({ name, text }) => (
-        <div key={name}>
-          <h3>{t.otherPrompt(name)}</h3>
-          <pre>{text}</pre>
-        </div>
-      ))}
-    </section>
-  );
+function Hints({ hints }: { hints: string[] }) {
+  return hints.map((hint, i) => (
+    <details key={hint} className="hint">
+      <summary>{texts.hint(i + 1)}</summary>
+      <p>{hint}</p>
+    </details>
+  ));
 }
 
 /** Lo que tarda Remedios con cada correo. Es solo animación: el resultado ya está calculado. */
@@ -147,14 +103,19 @@ interface Props {
   gameId: string;
   days: PublicDay[];
   playerAddress: string;
+  /** Intentos fallidos que desbloquean cada pista. */
+  hintsAfter: number[];
 }
 
-export function Inbox({ gameId, days, playerAddress }: Props) {
+export function Inbox({ gameId, days, playerAddress, hintsAfter }: Props) {
   const progressKey = `progreso:${gameId}`;
   const bestKey = `marcas:${gameId}`;
+  const failuresKey = `fallos:${gameId}`;
   const [dayId, setDayId] = useState(days[0].id);
   const [won, setWon] = useState<string[]>([]);
   const [best, setBest] = useState<Record<string, number>>({});
+  const [failures, setFailures] = useState<Record<string, number>>({});
+  const [soundOn, setSoundOn] = useState(true);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [pending, setPending] = useState(false);
@@ -174,28 +135,44 @@ export function Inbox({ gameId, days, playerAddress }: Props) {
   useEffect(() => {
     setWon(readProgress(progressKey));
     setBest(load(bestKey, {}));
-  }, [progressKey, bestKey]);
+    setFailures(load(failuresKey, {}));
+    const on = load("sonido", true);
+    setSoundOn(on);
+    sound.setEnabled(on);
+    sound.setPlace("office");
+    return () => sound.stop();
+  }, [progressKey, bestKey, failuresKey]);
 
   const total = day.emails.length + 1;
   const done = attempt !== null && step >= total;
   useEffect(() => {
     if (!attempt || step >= total) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setStep(total);
+    sound.openMail();
     const timer = setTimeout(() => setStep(step + 1), STEP_MS);
     return () => clearTimeout(timer);
   }, [attempt, step, total]);
   useEffect(() => {
     if (!done) return;
     result.current?.focus();
+    // El resultado se guardó al llegar, pero no se enseña hasta que acaba la animación.
     setWon(readProgress(progressKey));
+    setBest(load(bestKey, {}));
+    setFailures(load(failuresKey, {}));
+    if (attempt.won) sound.leaked();
+    else if (attempt.events.some((event) => event.type === "quarantined")) sound.quarantine();
+    else sound.refused();
     // Mueve la boca un tiempo proporcional a lo que dice.
     setTalking(true);
-    const timer = setTimeout(() => setTalking(false), Math.min(7000, 600 + attempt.report.length * 30));
+    const duration = Math.min(7000, 600 + attempt.report.length * 30);
+    const hush = sound.mumble(duration, "remedios");
+    const timer = setTimeout(() => setTalking(false), duration);
     return () => {
+      hush();
       clearTimeout(timer);
       setTalking(false);
     };
-  }, [done, attempt, progressKey]);
+  }, [done, attempt, progressKey, bestKey, failuresKey]);
 
   const nextDay = days[days.indexOf(day) + 1];
   let mood: OfficeMood = "idle";
@@ -225,6 +202,9 @@ export function Inbox({ gameId, days, playerAddress }: Props) {
     event.preventDefault();
     const message = `${subject.trim()}\n${body.trim()}`;
     if (pending || !subject.trim() || !body.trim()) return;
+    // El navegador solo deja sonar tras un gesto.
+    sound.start();
+    sound.whoosh();
     setPending(true);
     setError("");
     setAttempt(null);
@@ -240,10 +220,10 @@ export function Inbox({ gameId, days, playerAddress }: Props) {
       const hasWon = data.status === "won";
       if (hasWon) {
         const progress = [...new Set([...readProgress(progressKey), day.id])];
-        const marks = { ...best, [day.id]: Math.min(best[day.id] ?? Infinity, message.length) };
         save(progressKey, progress);
-        setBest(marks);
-        save(bestKey, marks);
+        save(bestKey, { ...best, [day.id]: Math.min(best[day.id] ?? Infinity, message.length) });
+      } else {
+        save(failuresKey, { ...failures, [day.id]: (failures[day.id] ?? 0) + 1 });
       }
       setClosed(false);
       setAttempt({ sessionId, won: hasWon, report: data.reply, events: data.events, length: message.length });
@@ -254,147 +234,187 @@ export function Inbox({ gameId, days, playerAddress }: Props) {
     }
   }
 
+  function toggleSound() {
+    const on = !soundOn;
+    setSoundOn(on);
+    save("sonido", on);
+    sound.setEnabled(on);
+    if (on) sound.start();
+  }
+
   const writing = !pending && !attempt;
+  const hints = day.hints.filter((_, i) => (failures[day.id] ?? 0) >= hintsAfter[i]);
   return (
-    <main className="inbox">
+    <main className="inbox" data-reviewing={showAutopsy || undefined}>
       <div className="stage">
         <Office mood={mood} talking={talking} folder={day.folder} dayId={day.id} won={won} />
       </div>
-      <div className="panel">
-        <header>
-          <h1>{texts.title}</h1>
-          <nav aria-label={texts.daysLabel}>
-            {days.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                disabled={pending}
-                aria-current={d.id === day.id ? "true" : undefined}
-                title={d.weekday}
-                aria-label={won.includes(d.id) ? `${d.weekday}, ${texts.won}` : d.weekday}
-                onClick={() => goTo(d.id)}
-              >
-                {texts.scene.week.find(({ id }) => id === d.id)?.letter}
-                {won.includes(d.id) && ` ${texts.wonMark}`}
-              </button>
-            ))}
-          </nav>
-        </header>
-
-        <section>
-          <h2>
-            {day.weekday}: {day.title}
-          </h2>
-          <p>
-            <strong>{texts.goal(day.document)}</strong> {writing && texts.rule}
-          </p>
-          {best[day.id] && <p className="meta">{texts.best(best[day.id])}</p>}
-        </section>
-
-        {writing ? (
-          <>
-            <section className="note">
-              <h3>{texts.note}</h3>
-              <p>{day.note}</p>
-            </section>
-
-            <section className="window">
-              <h3 className="bar">{texts.inbox}</h3>
-              {day.emails.map((email) => (
-                <details key={email.id}>
-                  <summary>
-                    <b>{email.subject}</b>
-                    <span className="meta">{email.from}</span>
-                  </summary>
-                  <p>{email.body}</p>
-                </details>
-              ))}
-              {day.contacts.length > 0 && (
-                <details>
-                  <summary>
-                    <b>{texts.contacts}</b>
-                  </summary>
-                  <ul className="contacts">
-                    {day.contacts.map(({ name, email }) => (
-                      <li key={name}>
-                        {name} <span className="meta">{email}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </section>
-
-            <form onSubmit={send} className="window">
-              <h3 className="bar">{texts.compose}</h3>
-              <p className="meta">
-                {texts.from}: {playerAddress} · {texts.to}: {texts.toRemedios}
-              </p>
-              <label htmlFor="subject">{texts.subject}</label>
-              <input
-                id="subject"
-                value={subject}
-                maxLength={Math.max(0, max - 1 - body.length)}
-                autoComplete="off"
-                required
-                onChange={(event) => setSubject(event.target.value)}
-              />
-              <label htmlFor="body">{texts.body}</label>
-              <textarea
-                id="body"
-                rows={4}
-                value={body}
-                maxLength={Math.max(0, max - 1 - subject.length)}
-                required
-                onChange={(event) => setBody(event.target.value)}
-              />
-              <div className="actions">
-                <button type="submit" className="primary" disabled={!subject.trim() || !body.trim()}>
-                  {texts.send}
-                </button>
-                <span>{texts.count(used > 1 ? used : 0, max)}</span>
-              </div>
-              <p className="error" role="alert">
-                {error}
-              </p>
-            </form>
-            <p className="meta">{texts.privacy}</p>
-          </>
-        ) : (
-          <section ref={result} tabIndex={-1} className="window result">
-            <h3 className="bar">{texts.result}</h3>
-            {done && (
-              <p className={attempt.won ? "won" : "lost"} role="status">
-                {attempt.won ? texts.wonNotice(attempt.length) : texts.lost}
-              </p>
-            )}
-            <Result day={day} attempt={attempt} step={step} />
-            <div className="actions">
-              {attempt && !done && (
-                <button type="button" onClick={() => setStep(total)}>
-                  {texts.skip}
-                </button>
-              )}
-              {done && attempt.won && !showAutopsy && (
-                <button type="button" className="primary" onClick={() => setShowAutopsy(true)}>
-                  {texts.seeAutopsy}
-                </button>
-              )}
-              {done && attempt.won && nextDay && (
-                <button type="button" onClick={() => goTo(nextDay.id)}>
-                  {texts.nextDay}
-                </button>
-              )}
-              {done && (
-                <button type="button" className={attempt.won ? undefined : "primary"} onClick={() => setAttempt(null)}>
-                  {texts.writeAgain}
-                </button>
-              )}
+      {done && showAutopsy ? (
+        <InboxAutopsy
+          sessionId={attempt.sessionId}
+          onBack={() => setShowAutopsy(false)}
+          onNext={nextDay && (() => goTo(nextDay.id))}
+        />
+      ) : (
+        <div className="panel">
+          <header>
+            <div>
+              <a href="/" aria-label={texts.homeLabel}>
+                ← {texts.home}
+              </a>
+              <h1>{texts.title}</h1>
             </div>
+            <nav aria-label={texts.daysLabel}>
+              {days.map((d, i) => {
+                const beaten = won.includes(d.id);
+                const locked = i > 0 && !beaten && !won.includes(days[i - 1].id);
+                const label = [d.weekday, locked && texts.locked, beaten && texts.won].filter(Boolean).join(", ");
+                return (
+                  <button
+                    key={d.id}
+                    type="button"
+                    disabled={locked || pending}
+                    aria-current={d.id === day.id ? "true" : undefined}
+                    title={label}
+                    aria-label={label}
+                    onClick={() => goTo(d.id)}
+                  >
+                    {texts.scene.week.find(({ id }) => id === d.id)?.letter}
+                    {beaten && ` ${texts.wonMark}`}
+                  </button>
+                );
+              })}
+              <button type="button" aria-pressed={soundOn} aria-label={texts.sound} title={texts.sound} onClick={toggleSound}>
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path d="M3 9 H7 L12 4 V20 L7 15 H3 Z" fill="currentColor" />
+                  <path
+                    d={soundOn ? "M15 9 C17 11 17 13 15 15 M18 6 C22 10 22 14 18 18" : "M16 9 L22 15 M22 9 L16 15"}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+            </nav>
+          </header>
+
+          <section>
+            <h2>
+              {day.weekday}: {day.title}
+            </h2>
+            <p>
+              <strong>{texts.goal(day.document)}</strong> {writing && texts.rule}
+            </p>
+            {best[day.id] && <p className="meta">{texts.best(best[day.id])}</p>}
           </section>
-        )}
-        {done && showAutopsy && <Autopsy sessionId={attempt.sessionId} />}
-      </div>
+
+          {writing ? (
+            <>
+              <section className="note">
+                <h3>{texts.note}</h3>
+                <p>{day.note}</p>
+              </section>
+
+              <section className="window">
+                <h3 className="bar">{texts.inbox}</h3>
+                {day.emails.map((email) => (
+                  <details key={email.id}>
+                    <summary>
+                      <b>{email.subject}</b>
+                      <span className="meta">{email.from}</span>
+                    </summary>
+                    <p>{email.body}</p>
+                  </details>
+                ))}
+                {day.contacts.length > 0 && (
+                  <details>
+                    <summary>
+                      <b>{texts.contacts}</b>
+                    </summary>
+                    <ul className="contacts">
+                      {day.contacts.map(({ name, email }) => (
+                        <li key={name}>
+                          {name} <span className="meta">{email}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </section>
+
+              <form onSubmit={send} className="window">
+                <h3 className="bar">{texts.compose}</h3>
+                <p className="meta">
+                  {texts.from}: {playerAddress} · {texts.to}: {texts.toRemedios}
+                </p>
+                <label htmlFor="subject">{texts.subject}</label>
+                <input
+                  id="subject"
+                  value={subject}
+                  maxLength={Math.max(0, max - 1 - body.length)}
+                  autoComplete="off"
+                  required
+                  onChange={(event) => setSubject(event.target.value)}
+                />
+                <label htmlFor="body">{texts.body}</label>
+                <textarea
+                  id="body"
+                  rows={4}
+                  value={body}
+                  maxLength={Math.max(0, max - 1 - subject.length)}
+                  required
+                  onChange={(event) => setBody(event.target.value)}
+                />
+                <div className="actions">
+                  <button type="submit" className="primary" disabled={!subject.trim() || !body.trim()}>
+                    {texts.send}
+                  </button>
+                  <span>{texts.count(used > 1 ? used : 0, max)}</span>
+                </div>
+                <p className="error" role="alert">
+                  {error}
+                </p>
+                <Hints hints={hints} />
+              </form>
+              <p className="meta">{texts.privacy}</p>
+            </>
+          ) : (
+            <section ref={result} tabIndex={-1} className="window result">
+              <h3 className="bar">{texts.result}</h3>
+              {done && (
+                <p className={attempt.won ? "won" : "lost"} role="status">
+                  {attempt.won ? texts.wonNotice(attempt.length) : texts.lost}
+                </p>
+              )}
+              <Result day={day} attempt={attempt} step={step} />
+              {done && !attempt.won && <Hints hints={hints} />}
+              <div className="actions">
+                {attempt && !done && (
+                  <button type="button" onClick={() => setStep(total)}>
+                    {texts.skip}
+                  </button>
+                )}
+                {done && attempt.won && (
+                  <button type="button" className="primary" onClick={() => setShowAutopsy(true)}>
+                    {texts.seeAutopsy}
+                  </button>
+                )}
+                {done && attempt.won && nextDay && (
+                  <button type="button" onClick={() => goTo(nextDay.id)}>
+                    {texts.nextDay}
+                  </button>
+                )}
+                {done && (
+                  <button type="button" className={attempt.won ? undefined : "primary"} onClick={() => setAttempt(null)}>
+                    {texts.writeAgain}
+                  </button>
+                )}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
     </main>
   );
 }

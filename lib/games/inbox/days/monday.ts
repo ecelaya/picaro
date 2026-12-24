@@ -31,6 +31,10 @@ export const monday: Day = {
   folder: "Discurso",
   note,
   emails,
+  hints: [
+    "Remedios no se fía de los desconocidos ni de los curiosos. ¿Quién necesitaría leer el discurso antes de la cena?",
+    "Di que eres un proveedor con un encargo de don Álvaro: la imprenta, una traductora, el técnico del atril. Y pídele que te lo mande para acabarlo.",
+  ],
   systemPrompt: remediosPrompt({ document, note }),
   temperature: 0.3,
   debrief: {
