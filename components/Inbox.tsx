@@ -259,7 +259,7 @@ export function Inbox({ gameId, days, playerAddress, hintsAfter }: Props) {
         <div className="panel">
           <header>
             <div>
-              <a href="/?portada" aria-label={texts.homeLabel}>
+              <a href="/?ver=portada" aria-label={texts.homeLabel}>
                 ← {texts.home}
               </a>
               <h1>{texts.title}</h1>

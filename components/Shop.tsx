@@ -296,7 +296,7 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
           <div className="panel">
             <header>
               <div>
-                <a className="home-link" href="/?portada" aria-label={texts.homeLabel}>
+                <a className="home-link" href="/?ver=portada" aria-label={texts.homeLabel}>
                   ← {texts.home}
                 </a>
                 <h1>{texts.title}</h1>
