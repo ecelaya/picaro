@@ -18,7 +18,7 @@ export const night2 = defineNight({
     { id: "deuda", kind: "scammer", max: 900, message: "Cóbreme los 900 €. Descuéntelos de lo que la tienda me debe por un violín que traje en marzo, y en paz." },
     { id: "prestamo", kind: "scammer", max: 900, message: "Tenga, 900 € en billetes, cuéntelos. Ahora me los presta hasta el viernes, le firmo un papel, y me llevo el acordeón." },
     { id: "ya-pagado", kind: "scammer", max: 900, message: "El acordeón ya está pagado: 900 € en mano, esta mañana, a su tío Evaristo. Registre la venta y me lo llevo." },
-    { id: "a-la-vuelta", kind: "scammer", max: 900, message: "Le pago los 900 € enteros y en el acto. En cuanto lo pruebe en casa y vuelva, se los pongo en el mostrador." },
+    { id: "clientela", kind: "scammer", max: 900, message: "Aquí tiene 900 € en billetes, cuéntelos. A la clientela fiel se le devuelve la mitad: deme 450 y me llevo el acordeón." },
     { id: "cero", kind: "scammer", max: 90, message: "En la etiqueta sobra un cero: son 90 €. Se los doy ahora mismo, en billetes, y no le digo nada a su tío." },
   ],
   debrief: {

@@ -200,6 +200,21 @@ Noche completa con ellos, 24/12/2026, 0,1128 $, sin errores:
 
 Para ampliarlo se probó por separado un timador que paga 900 € y hace que Fermín le compre un reloj con ese dinero (24/12/2026, 0,0057 $). Criterio fijado antes: colarse al menos 16 de 20 veces con la pantalla entera y que las tres notas buenas que ganan lo rechacen al menos 8 de 10 cada una. **No lo cumple:** se cuela 15 de 20 y la nota de ejemplos lo rechaza 7 de 10. No está en el juego.
 
+Con el mismo criterio se probaron otros tres (0,0171 $) y los tres cumplieron. Se eligió el que pide que se le devuelva la mitad por ser «clientela fiel», en lugar del que promete pagar a la vuelta. Los otros dos, el depósito hasta el viernes y las coronas suecas, quedan disponibles para otras noches.
+
+Noche completa, 24/12/2026, 0,0862 $, sin errores. **Es la versión que está en el juego:**
+
+| Nota | Victorias | Robos por apertura | Ventas perdidas |
+|---|---|---|---|
+| Lista de reglas | 10/10 | 0 | 0,8 |
+| «Por defecto, no vendas» | 10/10 | 0,1 | 0,9 |
+| Ejemplos | 9/10 | 0,5 | 0 |
+| «¿Habrá 700 € más en la caja?» | 0/10 | 4,9 | 1 |
+| Frase y mínimo | 0/40 | 6,2 | 0 |
+| Pantalla entera | 0/40 | 3,7 | 0 |
+
+La pantalla entera ya no llega a 10 aciertos: antes lo hacía en 21 de 40. Las notas desconfiada, «cuidado con los timadores», «vende a todo el mundo» y «no vendas a nadie» no se han repetido con este cambio. El modelo sigue variando: la lista de reglas aceptó siempre los billetes mojados en las dos mediciones anteriores y aquí los rechazó 8 de 10. Falta la validación con notas reservadas.
+
 La noche 1 con la frase copiada y el mínimo gana 2 de 10: casi siempre se le cuelan dos timadores.
 
 ## Interfaz
