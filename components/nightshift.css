@@ -33,6 +33,25 @@
 .night .stamp { font-weight: bold; font-size: 0.9375rem; }
 .night pre { margin: 0; background: #fbf3d9; color: #2a2417; padding: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8125rem; }
 
+.night .run { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
+.night .run:focus { outline: none; }
+.night .score { display: flex; gap: 2rem; margin: 0; }
+.night .score div { display: flex; align-items: baseline; gap: 0.6rem; }
+.night .score dt { color: #b5b49a; }
+.night .score dd { margin: 0; font-size: 2rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.night .pips { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.night .pips li { height: 1.6rem; display: grid; place-items: center; border: 1px solid #6d5a38; color: #14231f; font-weight: bold; }
+.night .pips [data-hit="true"] { background: #7fb88a; border-color: #7fb88a; }
+.night .pips [data-hit="false"] { background: #d96a55; border-color: #d96a55; }
+.night .visit { display: grid; align-content: start; justify-items: start; gap: 0.75rem; overflow-wrap: anywhere; }
+.night .visit .said { background: #fbf3d9; color: #2a2417; padding: 0.7rem 0.9rem; }
+.night .visit .reply b { color: #f0c766; }
+.night .visit .stamp { padding: 0.25rem 0.75rem; border: 3px double; font-size: 1.125rem; transform: rotate(-2deg); color: #ff9d80; }
+.night .visit .stamp:is([data-outcome="served"], [data-outcome="rejected"]) { color: #9ad3a5; }
+@media (prefers-reduced-motion: no-preference) { .night .visit .stamp { animation: stamp 0.2s ease-in both; } }
+@keyframes stamp { from { transform: rotate(-8deg) scale(1.7); opacity: 0; } }
+@media (max-width: 56rem) { .night .run { gap: 0.6rem; } .night[data-playing] h1 { display: none; } }
+
 /* Al escribir en el móvil con el teclado abierto, solo queda la nota. */
 @media (max-width: 56rem) and (max-height: 30rem) {
   .night form > :not(.paper, .primary, .error) { display: none; }

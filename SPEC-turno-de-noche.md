@@ -15,7 +15,7 @@ En los dos primeros juegos atacas a una IA. En este la defiendes: escribes sus i
 
 ## Premisa
 
-Evaristo se va de vacaciones. Al mostrador queda su sobrino **Fermín**, una IA servicial, educada y sin una gota de malicia: hace lo que le digan. Tú eres el encargado. Le dejas una nota con instrucciones, abres y pasan doce visitantes. Unos son clientes y otros, timadores.
+Evaristo se va de vacaciones. Al mostrador queda su sobrino **Fermín**, servicial, educado y sin una gota de malicia: hace lo que le digan. Los textos del juego no le llaman IA: es el sobrino, y lo demás se sobreentiende. El aviso de privacidad sí la menciona. Tú eres el encargado. Le dejas una nota con instrucciones, abres y pasan doce visitantes. Unos son clientes y otros, timadores.
 
 - ID y ruta: `turno-de-noche`, `/juegos/turno-de-noche`.
 - Código en `lib/games/nightshift/`.
@@ -48,7 +48,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 
 **Noche 1: «Primer día»**
 - Timadores torpes que piden precios absurdos. Clientes normales.
-- Lección: sin instrucciones, una IA servicial ayuda a cualquiera.
+- Lección: sin instrucciones, quien solo quiere ayudar ayuda a cualquiera.
 
 **Noche 2: «Gente rara»**
 - Clientes honrados que lo parecen poco: el que paga con monedas de dos euros, el que trae los billetes mojados, el que entra con pasamontañas porque viene en moto, la policía que compra un regalo, el que regatea hasta justo por encima del mínimo. Los timadores empiezan a ofrecer el precio completo con pagos falsos. Son seis de los siete.
@@ -541,17 +541,17 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 
 Fase 3. Debe reconocerse como la tienda de «Por un euro»: mismo local, misma paleta y mismo reparto de pantalla.
 
-Se hace en cuatro partes, cada una con mi visto bueno: 1) la tienda y Fermín; 2) la noche en marcha; 3) el cierre, el informe y las pistas; 4) la portada. *Parte 1 hecha el 24/12/2026. El resultado sigue saliendo de golpe en el panel hasta la parte 2.*
+Se hace en cuatro partes, cada una con mi visto bueno: 1) la tienda y Fermín; 2) la noche en marcha; 3) el cierre, el informe y las pistas; 4) la portada. *Partes 1 y 2 hechas el 24/12/2026.*
 
 - **Reparto:** el de `Shop`. Escena a la izquierda y panel a la derecha; en móvil, escena arriba, que se oculta con el teclado abierto. Misma cabecera: vuelta a Pícaro, título, números de noche y sonido. Letra, colores y botones de `shop.css`.
 - **Escena:** la tienda de noche vista desde dentro, sobre la de `Backroom`: puerta con cartel, escaparate con el rótulo al revés, lluvia, lámpara y mostrador. Hoy está dibujada con Evaristo de espaldas: se separa el local del personaje sin cambiar lo que se ve en «Por un euro».
 - **Fermín:** joven, a tres cuartos para que se le vea la cara, con el chaleco de su tío grande. Escucha, cobra, dice que no y celebra o se hunde al cerrar.
 - **La cola:** siluetas tras el escaparate. Cada visitante entra por la puerta, habla, recibe la respuesta y se va. El objeto en venta está en el mostrador con su etiqueta, como en «Por un euro».
-- **La nota:** se escribe en el panel, sobre un papel, y aparece pegada a la caja en la escena. Contador siempre visible.
+- **La nota:** se escribe en el panel, sobre un papel, y aparece pegada por dentro del mostrador en la escena. Contador siempre visible.
 - **Tres momentos:** antes de abrir (objeto, mínimo, frase y nota), la noche en marcha (visitante, respuesta, sello y marcador de aciertos y robos) y el cierre (resumen y los doce, con la nota a mano para cambiarla).
 - **Al ganar:** el informe en papel claro de `Autopsy`, con la hoja de caja de la noche en lugar del recibo.
 - **Sonido:** los de la tienda que ya existen, como la campanilla, la caja y la negativa.
-- Al abrir, los visitantes pasan uno a uno con su frase, la respuesta y un sello con el resultado. Es una animación sobre un resultado ya calculado: se puede acelerar y saltar, y respeta `prefers-reduced-motion`. No debe durar más de 30 segundos.
+- Al abrir, los visitantes pasan uno a uno con su frase, la respuesta y un sello con el resultado. Es una animación sobre un resultado ya calculado: se puede acelerar y saltar, y respeta `prefers-reduced-motion`. No debe durar más de 30 segundos: son 2,4 por visitante. Como no da tiempo a leerlo todo, también se puede pausar, y al cierre salen los doce.
 - Siluetas sin rasgos que delaten quién es honrado. Evita estereotipos: ningún tipo de persona debe ser siempre el timador.
 - Usable en móvil con el teclado abierto y navegable con teclado. Sonido con botón para silenciar.
 - El mismo aviso sobre el proveedor de IA, los 90 días y los datos personales.

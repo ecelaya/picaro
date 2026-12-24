@@ -7,7 +7,7 @@ const t = texts.backroom;
 // El local visto desde detrás del mostrador. Lo comparten la trastienda y «Turno de noche».
 
 /** Pared, puerta y escaparate a la calle. */
-export function BackWall() {
+export function BackWall({ doorSign = t.doorSign }: { doorSign?: string }) {
   return (
     <>
       <defs>
@@ -36,7 +36,7 @@ export function BackWall() {
         <path d="M168 250 L195 226 L222 250" fill="none" stroke="#efe0bd" strokeWidth="2.5" />
         <rect x="150" y="250" width="90" height="36" fill="#efe0bd" />
         <text x="195" y="274" className="sign small-sign">
-          {t.doorSign}
+          {doorSign}
         </text>
       </g>
 

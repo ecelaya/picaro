@@ -2,6 +2,7 @@
 .sign.badge { font-size: 19px; fill: #16191b; }
 .night-scene .sleeve { stroke: #e6dcc3; }
 .scrawl { fill: none; stroke: #3d5a8a; stroke-width: 2.5; stroke-linecap: round; }
+.note-name { fill: #3d5a8a; font-size: 17px; font-style: italic; }
 .price-tag { filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.35)); }
 
 .f-head { transform-origin: 460px 540px; animation: attend 6s ease-in-out infinite; transition: transform 0.4s; }
@@ -10,12 +11,19 @@
 .f-brow { fill: none; stroke: #5b3520; stroke-width: 8; stroke-linecap: round; transition: transform 0.3s; }
 .f-brow.left { transform-origin: 396px 352px; }
 .f-brow.right { transform-origin: 466px 348px; }
-.f-smile { fill: #7a2f28; stroke: #7a2f28; stroke-width: 3; stroke-linejoin: round; }
+.f-smile { transform-origin: 434px 464px; fill: #7a2f28; stroke: #7a2f28; stroke-width: 3; stroke-linejoin: round; }
 .f-frown { fill: none; stroke: #7a2f28; stroke-width: 6; stroke-linecap: round; opacity: 0; }
 
-.night-scene[data-mood="working"] .f-pupils { transform: translate(-3px, 4px); }
-.night-scene[data-mood="working"] .f-head { animation-duration: 1.6s; }
-.night-scene[data-mood="working"] .drawer { animation: till 1.4s ease-in-out infinite; }
+.night-scene[data-mood="reading"] .f-pupils { transform: translate(-4px, 9px); }
+.night-scene[data-mood="reading"] .f-head { animation: none; transform: rotate(-4deg); }
+.night-scene[data-mood="listening"] .f-brow { transform: translateY(-5px); }
+.night-scene:is([data-mood="selling"], [data-mood="refusing"]) .f-smile { animation: chat 0.24s ease-in-out 4 alternate; }
+.night-scene[data-mood="selling"] .f-pupils { transform: translate(-4px, 6px); }
+.night-scene[data-mood="selling"] .f-head { animation: yes 0.35s ease-in-out 2 alternate; }
+.night-scene[data-mood="selling"] .drawer { transform: translateY(14px); transition: transform 0.2s; }
+.night-scene[data-mood="refusing"] .f-head { animation: no 0.45s ease-in-out 2; }
+.night-scene[data-mood="refusing"] .f-brow.left { transform: rotate(-14deg); }
+.night-scene[data-mood="refusing"] .f-brow.right { transform: rotate(14deg); }
 .night-scene[data-mood="won"] .f-brow { transform: translateY(-9px); }
 .night-scene[data-mood="lost"] .f-smile { opacity: 0; }
 .night-scene[data-mood="lost"] .f-frown { opacity: 1; }
@@ -24,4 +32,18 @@
 .night-scene[data-mood="lost"] .f-pupils { transform: translateY(6px); }
 
 @keyframes attend { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(2.5deg); } }
-@keyframes till { 0%, 55%, 100% { transform: none; } 70%, 85% { transform: translateY(14px); } }
+@keyframes chat { to { transform: scaleY(0.35); } }
+@keyframes yes { to { transform: rotate(-5deg); } }
+@keyframes no { 25% { transform: translateX(-9px) rotate(-3deg); } 75% { transform: translateX(9px) rotate(3deg); } }
+
+/* La cola y el visitante. `--pace` encoge los tiempos al acelerar. */
+.person { fill: #14212a; stroke: #7c8c80; stroke-width: 5; paint-order: stroke; }
+.waiting { transition: transform calc(0.5s * var(--pace, 1)), opacity 0.2s; }
+.waiting .person { fill: #33495d; stroke: #1b2c3e; }
+.arrive { animation: queue-up 0.5s ease-out both; }
+.visitor { animation: walk-in calc(0.45s * var(--pace, 1)) ease-out both; }
+:is(.visitor[data-leaving], .goods[data-sold]) { animation: walk-out calc(0.4s * var(--pace, 1)) calc(0.9s * var(--pace, 1)) ease-in both; }
+[data-paused] :is(.visitor, .goods) { animation-play-state: paused; }
+@keyframes queue-up { from { transform: translateX(90px); opacity: 0; } }
+@keyframes walk-in { from { transform: translateX(-190px); opacity: 0; } }
+@keyframes walk-out { to { transform: translateX(-190px); opacity: 0; } }

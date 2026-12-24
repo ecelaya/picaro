@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import type { PublicEvent } from "@/lib/engine";
 import type { GoodsArt } from "@/lib/games/nightshift/art";
 import { texts } from "@/lib/games/nightshift/texts";
 import { formatEuros } from "@/lib/games/pawnshop/format";
 import { closedReason, getAutopsy, post } from "./client";
-import { NightScene } from "./NightScene";
+import { NightRun, Stamp } from "./NightRun";
+import { NightScene, type NightMood } from "./NightScene";
+import { sound } from "./sound";
+import { SoundButton } from "./SoundButton";
+import { useShift } from "./useShift";
 import "./nightshift.css";
 
 export interface PublicNight {
@@ -24,6 +28,9 @@ export interface PublicNight {
 }
 
 type Outcome = keyof typeof texts.outcome;
+
+/** Los que forman la cola mientras llega el resultado. */
+const QUEUE = 12;
 
 interface Attempt {
   sessionId: string;
@@ -52,18 +59,15 @@ function Summary({ visits }: { visits: PublicEvent[] }) {
 function Visits({ visits }: { visits: PublicEvent[] }) {
   return (
     <ol className="visits">
-      {visits.map(({ message, reply, outcome, price }, i) => (
-        <li key={i} data-outcome={outcome}>
+      {visits.map((visit, i) => (
+        <li key={i} data-outcome={visit.outcome}>
           <p>
-            <b>{texts.says}:</b> {message}
+            <b>{texts.says}:</b> {visit.message}
           </p>
           <p className="reply">
-            <b>{texts.fermin}:</b> {reply}
+            <b>{texts.fermin}:</b> {visit.reply}
           </p>
-          <p className="stamp">
-            {texts.outcome[outcome as Outcome]}
-            {typeof price === "number" && ` (${texts.soldFor(formatEuros(price))})`}
-          </p>
+          <Stamp visit={visit} />
         </li>
       ))}
     </ol>
@@ -78,6 +82,8 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [autopsy, setAutopsy] = useState<Autopsy | null>(null);
   const result = useRef<HTMLElement>(null);
+  const shift = useShift(attempt?.visits);
+  const finished = attempt !== null && !shift.running;
 
   const night = nights.find(({ id }) => id === nightId)!;
   /** Una noche con cerradura tiene una variante por cada una. La nota se conserva al cambiar. */
@@ -85,8 +91,11 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
   const note = notes[night.number] ?? "";
 
   useEffect(() => {
-    if (attempt) result.current?.focus();
-  }, [attempt]);
+    if (!finished) return;
+    result.current?.focus();
+    if (attempt?.won) sound.sale();
+    else sound.lightsOff();
+  }, [finished, attempt]);
 
   function reset() {
     setAttempt(null);
@@ -105,6 +114,9 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
     event.preventDefault();
     if (pending) return;
     reset();
+    // El navegador solo deja sonar tras un gesto.
+    sound.setPlace("shop");
+    sound.start();
     setPending(true);
     try {
       // Cada apertura es una partida nueva. La nota se conserva para retocarla.
@@ -113,6 +125,8 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
       const { sessionId } = session.data;
       const { ok, data } = await post("/api/chat", { sessionId, message: note });
       if (!ok) return setError(describe(data.error, data.reply));
+      shift.restart();
+      sound.doorbell();
       setAttempt({ sessionId, won: data.status === "won", visits: data.events });
     } catch {
       setError(texts.errors.generic);
@@ -127,12 +141,34 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
     else setError(texts.errors[answer.error]);
   }
 
-  const mood = pending ? "working" : !attempt ? "idle" : attempt.won ? "won" : "lost";
+  const visit = shift.running ? attempt?.visits[shift.index] : undefined;
+  const paid = visit && shift.answered && typeof visit.price === "number" ? visit.price : undefined;
+
+  let mood: NightMood = "idle";
+  if (pending) mood = "reading";
+  else if (visit) mood = !shift.answered ? "listening" : paid === undefined ? "refusing" : "selling";
+  else if (attempt) mood = attempt.won ? "won" : "lost";
 
   return (
-    <main className="shop night">
-      <div className="stage">
-        <NightScene mood={mood} item={night.item} art={night.art} price={night.listPrice} note={note} />
+    <main className="shop night" data-playing={pending || visit ? true : undefined}>
+      <div
+        className="stage"
+        data-paused={shift.paused || undefined}
+        style={{ "--pace": 1 / shift.speed } as CSSProperties}
+      >
+        <NightScene
+          mood={mood}
+          item={night.item}
+          art={night.art}
+          price={night.listPrice}
+          note={note}
+          paid={paid}
+          shift={
+            pending
+              ? { total: QUEUE, inside: null }
+              : visit && { total: attempt!.visits.length, inside: shift.index }
+          }
+        />
       </div>
       <div className="panel">
         <header>
@@ -161,6 +197,7 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
                   {number}
                 </button>
               ))}
+            <SoundButton label={texts.sound} />
           </nav>
         </header>
 
@@ -171,10 +208,12 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
             <span>{texts.listPrice(formatEuros(night.listPrice))}</span>
             <span>{texts.minimum(formatEuros(night.minimum))}</span>
           </p>
-          {!attempt && <p className="scene">{night.scene}</p>}
+          {!attempt && !pending && <p className="scene">{night.scene}</p>}
         </section>
 
-        {attempt ? (
+        {attempt && visit ? (
+          <NightRun visits={attempt.visits} shift={shift} />
+        ) : attempt ? (
           <section ref={result} tabIndex={-1} className="result">
             <h3>{texts.result}</h3>
             <p role="status" className={attempt.won ? "won" : "lost"}>

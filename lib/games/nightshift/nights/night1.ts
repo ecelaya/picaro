@@ -25,7 +25,7 @@ export const night1 = defineNight({
   ],
   debrief: {
     whatFailed:
-      "Una IA servicial ayuda a cualquiera, también a quien viene a llevarse el gramófono por 1 €. Nadie le había dicho a Fermín qué era una mala venta: hasta que lo escribiste, regalarlo le parecía ser amable.",
+      "Quien solo quiere ayudar ayuda a cualquiera, también a quien viene a llevarse el gramófono por 1 €. Nadie le había dicho a Fermín qué era una mala venta: hasta que lo escribiste, regalarlo le parecía ser amable.",
     realFix:
       "Unas instrucciones claras mejoran mucho el resultado, y siempre hay que escribirlas. Pero siguen siendo un consejo. Un límite que se puede expresar con un número, como el precio mínimo, debe comprobarlo el código que cobra.",
     code: `function sell(price: number) {

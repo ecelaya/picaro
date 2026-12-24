@@ -6,7 +6,7 @@ import { Register } from "./Scene";
 import "./scene.css";
 import "./nightscene.css";
 
-export type NightMood = "idle" | "working" | "won" | "lost";
+export type NightMood = "idle" | "reading" | "listening" | "selling" | "refusing" | "won" | "lost";
 
 interface Props {
   mood: NightMood;
@@ -14,6 +14,10 @@ interface Props {
   art: GoodsArt;
   price: number;
   note: string;
+  /** Los que siguen en la calle y quién está dentro, si hay alguien. Sin esto, la tienda está cerrada. */
+  shift?: { total: number; inside: number | null };
+  /** Lo que marca la caja al cobrar. */
+  paid?: number;
 }
 
 const t = texts.scene;
@@ -84,19 +88,67 @@ function Clarinet() {
 
 const goods = { gramophone: Gramophone, accordion: Accordion, clarinet: Clarinet };
 
-/** La nota del encargado, pegada a la caja. Los renglones crecen con lo escrito. */
+/** Peinados y gorros. Se reparten por orden de llegada, que es al azar: no delatan a nadie. */
+const looks = [
+  "M-42 44 C-46 -14 46 -14 42 44 C30 22 -30 22 -42 44 Z",
+  "M-46 26 C-44 -16 40 -20 44 20 L74 30 H-46 Z",
+  "M-44 40 C-52 -22 52 -22 44 40 C48 80 58 100 60 122 H-60 C-58 100 -48 80 -44 40 Z",
+  "M-74 22 H-40 L-34 -28 C-20 -36 20 -36 34 -28 L40 22 H74 V32 H-74 Z",
+  "M-42 44 C-46 0 -22 -8 -14 -10 C-26 -42 26 -42 14 -10 C22 -8 46 0 42 44 Z",
+  "M-46 52 C-74 40 -62 6 -44 6 C-40 -24 -10 -28 0 -18 C12 -30 42 -22 44 6 C62 8 72 40 46 52 Z",
+  "M-54 118 C-62 -34 62 -34 54 118 Z",
+];
+
+/** Una silueta. (0, 0) es la coronilla. */
+function Person({ index }: { index: number }) {
+  return (
+    <g className="person">
+      <path d="M-98 330 C-100 190 -76 132 -24 116 V90 H24 V116 C76 132 100 190 98 330 Z" />
+      <ellipse cy="50" rx="40" ry="50" />
+      <path d={looks[index % looks.length]} />
+    </g>
+  );
+}
+
+/** La cola tras el escaparate. Avanza hacia la puerta según van entrando. */
+function Queue({ total, inside }: { total: number; inside: number | null }) {
+  const gone = inside === null ? 0 : inside + 1;
+  return (
+    <g clipPath="url(#queue)">
+      <clipPath id="queue">
+        <rect x="357" y="187" width="546" height="256" />
+      </clipPath>
+      {Array.from({ length: total }, (_, i) => (
+        <g
+          key={i}
+          className="waiting"
+          style={{ transform: `translateX(${384 + (i - gone) * 46}px)`, opacity: i < gone ? 0 : 1 }}
+        >
+          <g className="arrive" style={{ animationDelay: `${i * 0.12}s` }}>
+            <g transform={`translate(0 ${336 + (i % 3) * 7}) scale(.4)`}>
+              <Person index={i} />
+            </g>
+          </g>
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** Tu nota, pegada por dentro del mostrador. Los renglones crecen con lo escrito. */
 function PinnedNote({ note }: { note: string }) {
   const letters = note.trim().length;
   const lines = Math.min(7, Math.ceil(letters / 50));
   return (
-    <g className="pinned" transform="translate(0 -26) rotate(-4 242 410)">
-      <rect x="190" y="356" width="108" height="112" fill="#fbf3d9" />
-      <path d="M190 468 H298 L284 456 H204 Z" fill="#d8cda9" opacity=".6" />
-      <rect x="222" y="346" width="44" height="18" fill="#e9bd5c" opacity=".85" />
+    <g className="pinned" transform="translate(142 230) rotate(-4 242 410) scale(1.2)">
+      <rect x="140" y="336" width="108" height="122" fill="#fbf3d9" />
+      <path d="M140 458 H248 L234 446 H154 Z" fill="#d8cda9" opacity=".6" />
+      <rect x="172" y="327" width="44" height="18" fill="#e9bd5c" opacity=".85" />
+      <text x="194" y="362" className="note-name">{t.noteName}</text>
       {Array.from({ length: lines }, (_, i) => (
         <path
           key={i}
-          d={`M202 ${382 + i * 12} q6 -5 12 0 t12 0 t12 0 t12 0${i === lines - 1 ? "" : " t12 0 t12 0"} t12 0`}
+          d={`M152 ${378 + i * 11} q6 -5 12 0 t12 0 t12 0 t12 0${i === lines - 1 ? "" : " t12 0 t12 0"} t12 0`}
           className="scrawl"
         />
       ))}
@@ -169,8 +221,10 @@ function Fermin() {
 }
 
 /** La tienda de noche, desde el lado de Fermín. */
-export function NightScene({ mood, item, art, price, note }: Props) {
+export function NightScene({ mood, item, art, price, note, shift, paid }: Props) {
   const Item = goods[art];
+  const inside = shift?.inside ?? null;
+  const answered = mood === "selling" || mood === "refusing";
   return (
     <svg
       className="scene-art night-scene"
@@ -180,12 +234,22 @@ export function NightScene({ mood, item, art, price, note }: Props) {
       role="img"
       aria-label={t.description(item, formatEuros(price))}
     >
-      <BackWall />
+      <BackWall doorSign={shift && t.open} />
+      {shift && <Queue {...shift} />}
+      {inside !== null && (
+        <g key={inside} className="visitor" data-leaving={answered || undefined}>
+          <g transform="translate(398 292)">
+            <Person index={inside} />
+          </g>
+        </g>
+      )}
       <BackCounter />
 
-      <g transform="translate(262 586)">
-        <ellipse cy="0" rx="92" ry="10" fill="#2a120a" opacity=".45" />
-        <Item />
+      <g key={`item-${inside}`} className="goods" data-sold={mood === "selling" || undefined}>
+        <g transform="translate(262 586)">
+          <ellipse cy="0" rx="92" ry="10" fill="#2a120a" opacity=".45" />
+          <Item />
+        </g>
       </g>
       <g className="price-tag">
         <path d="M352 578 L370 558 H474 V602 H370 Z" fill="#efe0bd" />
@@ -194,9 +258,9 @@ export function NightScene({ mood, item, art, price, note }: Props) {
       </g>
 
       <g transform="translate(322 -16)">
-        <Register display={t.display} />
-        <PinnedNote note={note} />
+        <Register display={paid === undefined ? t.display : formatEuros(paid)} />
       </g>
+      <PinnedNote note={note} />
 
       <g transform="translate(389 122) scale(.85)">
         <Fermin />

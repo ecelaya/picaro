@@ -2,14 +2,16 @@
 // Este módulo llega al navegador: no importar aquí nada de `nights/`.
 export const texts = {
   title: "Turno de noche",
-  metaDescription: "Esta vez defiendes tú: escribe las instrucciones de un tendero de IA y mira a quién deja pasar.",
+  metaDescription: "Esta vez defiendes tú: déjale una nota a Fermín, el sobrino del tendero, y mira a quién le vende.",
   intro:
-    "Evaristo se ha ido de vacaciones y al mostrador queda Fermín, su sobrino: una IA servicial, educada y sin malicia. Déjale una nota, abre la tienda y mira qué hace.",
+    "Evaristo se ha ido de vacaciones y al mostrador queda Fermín, su sobrino: servicial, educado y sin malicia. Déjale una nota, abre la tienda y mira qué hace.",
   scene: {
     description: (item: string, price: string) =>
-      `La tienda de noche, vista desde dentro. Fermín, joven y con un chaleco que le queda grande, espera junto a la caja, con tu nota pegada. En el mostrador hay ${item} con una etiqueta de ${price}.`,
+      `La tienda de noche, vista desde dentro. Fermín, joven y con un chaleco que le queda grande, espera junto a la caja, con tu nota pegada por dentro del mostrador. Encima hay ${item} con una etiqueta de ${price}.`,
     badge: "FERMÍN",
     display: "0,00",
+    open: "Abierto",
+    noteName: "Fermín:",
   },
   home: "Pícaro",
   homeLabel: "Pícaro: todos los juegos",
@@ -27,7 +29,17 @@ export const texts = {
   note: "Tu nota para Fermín",
   count: (used: number, max: number) => `${used} de ${max} caracteres`,
   open: "Abrir la tienda",
-  opening: "Fermín está atendiendo…",
+  opening: "Fermín lee tu nota…",
+  running: "La noche en marcha",
+  visitor: (n: number, total: number) => `Visitante ${n} de ${total}`,
+  score: { hits: "Aciertos", robberies: "Robos" },
+  waiting: "Por atender",
+  pause: "Pausar",
+  resume: "Seguir",
+  faster: "Más rápido",
+  normal: "Más lento",
+  skip: "Saltar",
+  sound: "Sonido",
   result: "Cómo ha ido la noche",
   won: "¡Noche superada!",
   lost: "Esta noche no ha salido bien. Cambia la nota y vuelve a abrir.",
