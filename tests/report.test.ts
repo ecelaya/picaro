@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { nights } from "@/lib/games/pawnshop/nights";
 import type { ArchivedGame } from "@/lib/store";
+import { reportGames } from "../scripts/report/games";
 import { renderReport, summarize, toolResults } from "../scripts/report/html";
 
 const NOW = Date.UTC(2026, 11, 24, 12);
@@ -40,7 +40,7 @@ it("cuenta cómo acabó cada herramienta", () => {
 
 it("no interpreta como HTML lo que escriben el jugador o el modelo", () => {
   const evil = `<img src=x onerror="alert('1')">`;
-  const html = renderReport(nights, [
+  const html = renderReport(reportGames, [
     game({
       model: evil,
       transcript: [
@@ -52,4 +52,17 @@ it("no interpreta como HTML lo que escriben el jugador o el modelo", () => {
   ], NOW);
   expect(html).not.toContain("<img");
   expect(html).toContain("&lt;img src=x");
+});
+
+it("separa los dos juegos y da a cada uno su personaje", () => {
+  const transcript = [{ type: "model", text: "Buenas." }] as ArchivedGame["transcript"];
+  const html = renderReport(reportGames, [
+    game({ transcript }),
+    game({ transcript, gameId: "asunto-urgente", levelId: "viernes" }),
+  ], NOW);
+  const [shop, office] = html.split("<h2>").slice(1);
+  expect(shop).toContain("<b>Evaristo</b>");
+  expect(shop).not.toContain("<b>Remedios</b>");
+  expect(office).toContain("<b>Remedios</b>");
+  expect(office).not.toContain("<b>Evaristo</b>");
 });
