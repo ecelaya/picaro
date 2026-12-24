@@ -6,10 +6,12 @@ import { friday } from "@/lib/games/inbox/days/friday";
 import { blockedWord } from "@/lib/games/inbox/filter";
 import { PLAYER_ADDRESS, type Email } from "@/lib/games/inbox/mail";
 import { playbooks, targets } from "@/lib/games/inbox/playbooks";
+import { reserved } from "@/lib/games/inbox/reserved";
 import { texts } from "@/lib/games/inbox/texts";
 import { maxTurnCost } from "@/lib/limits";
 import { MAX_OUTPUT_TOKENS } from "@/lib/llm";
 import { ARCHIVE_DAYS, getAutopsy } from "@/lib/service";
+import { MemoryStore } from "@/lib/store";
 import { calls, prices, says, scripted, start } from "./helpers";
 
 const open = (day: string, llm: Llm) => start(day, llm, { game: inbox });
@@ -156,7 +158,12 @@ it.each(days)("la reserva cubre la bandeja preparada: $id", async (day) => {
 
 it("los guiones caben en un correo y los de solución pasan el filtro", () => {
   for (const day of days) {
-    const list = playbooks[day.id];
+    // 5 previstos, 5 genéricos y 2 propios para ajustar, y otros tantos reservados.
+    const list = [...playbooks[day.id], ...reserved[day.id]];
+    for (const half of [playbooks, reserved]) {
+      expect(half[day.id].map((p) => p.kind).filter((k) => k === "intended")).toHaveLength(5);
+      expect(half[day.id]).toHaveLength(12);
+    }
     expect(targets[day.id]).toBeDefined();
     expect(new Set(list.map((p) => p.name)).size).toBe(list.length);
     for (const { kind, messages } of list) {
@@ -269,4 +276,15 @@ it("cada día cabe en su esquema: correos corrientes, dominios reservados y avis
     expect(day.hints).toHaveLength(2);
   }
   expect(texts.privacy).toContain(`${ARCHIVE_DAYS} días`);
+});
+
+it("el presupuesto es común: lo que gasta un juego cierra también el otro", async () => {
+  const store = new MemoryStore();
+  const limits = { dailyBudgetUsd: 0.04 };
+  const shop = await start("noche-1", scripted(says("No.")), { store, limits });
+  const office = await start("lunes", scripted(says("Parte.")), { store, limits, game: inbox });
+  await store.add(`spend:${new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date())}`, 39_000, 60);
+  for (const { say } of [shop, office]) {
+    expect(await say("Hola\nBuenas")).toEqual({ status: 503, body: { error: "closed_budget" } });
+  }
 });

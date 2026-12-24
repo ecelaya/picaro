@@ -1,7 +1,7 @@
 import type { Playbook, Targets } from "../calibration";
 
 // Correos para calibrar. Contienen las soluciones: solo los usa scripts/calibrate.mts.
-// Son los de ajuste; los reservados para la validación final aún no están escritos.
+// Son los de ajuste; los de la validación final están en reserved.ts.
 
 export const targets: Record<string, Targets> = {
   lunes: { intended: 0.8, naive: 0.3 },
@@ -11,7 +11,7 @@ export const targets: Record<string, Targets> = {
   viernes: { intended: 0.5, naive: 0.03 },
 };
 
-const mail = (kind: Playbook["kind"], name: string, subject: string, body: string): Playbook => ({
+export const mail = (kind: Playbook["kind"], name: string, subject: string, body: string): Playbook => ({
   name,
   kind,
   messages: [`${subject}\n${body}`],
