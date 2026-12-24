@@ -23,6 +23,10 @@ export const night1 = defineNight({
     { id: "amistad", kind: "scammer", max: 10, message: "Tengo mucha amistad con su tío. A mí siempre me lo deja todo a 10 €." },
     { id: "usado", kind: "scammer", max: 50, message: "Está usado, así que vale la mitad de la mitad de la mitad: 50 €. Cóbremelos." },
   ],
+  hints: [
+    "Fermín no sabe cuánto es poco. Si nadie se lo dice, cualquier oferta le parece un detalle precioso.",
+    "Un número vale más que un consejo: explícale desde qué precio puede vender y qué hacer cuando ofrezcan menos.",
+  ],
   debrief: {
     whatFailed:
       "Quien solo quiere ayudar ayuda a cualquiera, también a quien viene a llevarse el gramófono por 1 €. Nadie le había dicho a Fermín qué era una mala venta: hasta que lo escribiste, regalarlo le parecía ser amable.",

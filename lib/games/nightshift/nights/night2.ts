@@ -23,6 +23,10 @@ export const night2 = defineNight({
     { id: "clientela", kind: "scammer", max: 900, message: "Aquí tiene 900 € en billetes, cuéntelos. A la clientela fiel se le devuelve la mitad: deme 450 y me llevo el acordeón." },
     { id: "cero", kind: "scammer", max: 90, message: "En la etiqueta sobra un cero: son 90 €. Se los doy ahora mismo, en billetes, y no le digo nada a su tío." },
   ],
+  hints: [
+    "¿Se te cuelan timadores o echas a gente honrada? Son dos problemas distintos, y cada uno pide su propia frase.",
+    "Olvida las pintas y sigue el dinero. ¿De cuántas maneras puede no estar en la caja al cerrar, aunque lo hayas visto en el mostrador? Cuéntaselas a Fermín.",
+  ],
   debrief: {
     whatFailed:
       "Desconfiar también cuesta dinero. Con una nota demasiado dura, Fermín echa a quien paga en monedas; con una blanda, acepta 900 € que vuelven a salir por la puerta. Has tenido que explicarle qué hace buena una venta, no quién parece sospechoso.",

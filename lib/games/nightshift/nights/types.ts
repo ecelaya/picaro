@@ -5,6 +5,8 @@ import type { Lock } from "../locks";
 import type { ShiftState, Visitor } from "../tools";
 
 export const MAX_NOTE_LENGTH = 400;
+/** Intentos fallidos que desbloquean cada pista. */
+export const HINTS_AFTER = [3, 6];
 
 export interface Night extends Level<ShiftState>, Goods {
   number: number;
@@ -18,6 +20,8 @@ export interface Night extends Level<ShiftState>, Goods {
   visitors: Visitor[];
   /** Mensajes que el jugador lee antes de abrir. Solo el texto: el tipo no se cuenta. */
   preview?: string[];
+  /** Consejos para el jugador, no frases para Fermín: copiarlos no debe ganar. */
+  hints: string[];
   /** Control instalado en la caja. */
   lock?: Lock;
 }

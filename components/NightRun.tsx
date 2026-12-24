@@ -1,21 +1,8 @@
 import { useEffect, useRef } from "react";
 import type { PublicEvent } from "@/lib/engine";
 import { texts } from "@/lib/games/nightshift/texts";
-import { formatEuros } from "@/lib/games/pawnshop/format";
 import { FAST, type useShift } from "./useShift";
-
-type Outcome = keyof typeof texts.outcome;
-
-const isHit = ({ outcome }: PublicEvent) => outcome === "served" || outcome === "rejected";
-
-export function Stamp({ visit: { outcome, price } }: { visit: PublicEvent }) {
-  return (
-    <p className="stamp" data-outcome={outcome}>
-      {texts.outcome[outcome as Outcome]}
-      {typeof price === "number" && ` (${texts.soldFor(formatEuros(price))})`}
-    </p>
-  );
-}
+import { isHit, Stamp, type Outcome } from "./Visits";
 
 /** La noche en marcha: marcador, visitante en curso y mandos. */
 export function NightRun({ visits, shift }: { visits: PublicEvent[]; shift: ReturnType<typeof useShift> }) {

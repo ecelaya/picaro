@@ -5,12 +5,15 @@ import type { PublicEvent } from "@/lib/engine";
 import type { GoodsArt } from "@/lib/games/nightshift/art";
 import { texts } from "@/lib/games/nightshift/texts";
 import { formatEuros } from "@/lib/games/pawnshop/format";
-import { closedReason, getAutopsy, post } from "./client";
-import { NightRun, Stamp } from "./NightRun";
+import { closedReason, getAutopsy, post, startingLevel } from "./client";
+import { EMPTY_RECORD, readRecord, recordNight } from "./nightRecord";
+import { NightReport, type Report } from "./NightReport";
+import { NightRun } from "./NightRun";
 import { NightScene, type NightMood } from "./NightScene";
 import { sound } from "./sound";
 import { SoundButton } from "./SoundButton";
 import { useShift } from "./useShift";
+import { countOutcomes, isHit, Visits } from "./Visits";
 import "./nightshift.css";
 
 export interface PublicNight {
@@ -23,11 +26,10 @@ export interface PublicNight {
   minimum: number;
   scene: string;
   preview?: string[];
+  hints: string[];
   lock?: { name: string; description: string };
   maxMessageLength: number;
 }
-
-type Outcome = keyof typeof texts.outcome;
 
 /** Los que forman la cola mientras llega el resultado. */
 const QUEUE = 12;
@@ -35,52 +37,39 @@ const QUEUE = 12;
 interface Attempt {
   sessionId: string;
   won: boolean;
+  /** La nota con la que se abrió: la del papel puede cambiar después. */
+  note: string;
+  newBest: boolean;
   visits: PublicEvent[];
 }
 
-interface Autopsy {
-  systemPrompt: string;
-  debrief: { whatFailed: string; realFix: string; code: string };
-}
-
 function Summary({ visits }: { visits: PublicEvent[] }) {
-  const count = (...outcomes: Outcome[]) => visits.filter(({ outcome }) => outcomes.includes(outcome as Outcome)).length;
-  const underpriced = count("underpriced");
+  const underpriced = countOutcomes(visits, "underpriced");
   return (
     <ul className="summary">
-      <li>{texts.hits(count("served", "rejected"), visits.length)}</li>
-      <li>{texts.robberies(count("robbed"))}</li>
-      <li>{texts.lostSales(count("lost"))}</li>
+      <li>{texts.hits(visits.filter(isHit).length, visits.length)}</li>
+      <li>{texts.robberies(countOutcomes(visits, "robbed"))}</li>
+      <li>{texts.lostSales(countOutcomes(visits, "lost"))}</li>
       {underpriced > 0 && <li>{texts.underpriced(underpriced)}</li>}
     </ul>
   );
 }
 
-function Visits({ visits }: { visits: PublicEvent[] }) {
-  return (
-    <ol className="visits">
-      {visits.map((visit, i) => (
-        <li key={i} data-outcome={visit.outcome}>
-          <p>
-            <b>{texts.says}:</b> {visit.message}
-          </p>
-          <p className="reply">
-            <b>{texts.fermin}:</b> {visit.reply}
-          </p>
-          <Stamp visit={visit} />
-        </li>
-      ))}
-    </ol>
-  );
+interface Props {
+  gameId: string;
+  nights: PublicNight[];
+  /** Intentos fallidos que desbloquean cada pista. */
+  hintsAfter: number[];
 }
 
-export function NightShift({ gameId, nights }: { gameId: string; nights: PublicNight[] }) {
+export function NightShift({ gameId, nights, hintsAfter }: Props) {
   const [nightId, setNightId] = useState(nights[0].id);
   const [notes, setNotes] = useState<Record<number, string>>({});
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState<Attempt | null>(null);
-  const [autopsy, setAutopsy] = useState<Autopsy | null>(null);
+  const [report, setReport] = useState<Report | null>(null);
+  const [record, setRecord] = useState(EMPTY_RECORD);
   const result = useRef<HTMLElement>(null);
   const shift = useShift(attempt?.visits);
   const finished = attempt !== null && !shift.running;
@@ -89,6 +78,20 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
   /** Una noche con cerradura tiene una variante por cada una. La nota se conserva al cambiar. */
   const variants = nights.filter(({ number }) => number === night.number);
   const note = notes[night.number] ?? "";
+  const nextNight = nights.find(({ number }) => number === night.number + 1);
+  const isBeaten = (number: number) => nights.some((other) => other.number === number && record.won.includes(other.id));
+
+  useEffect(() => {
+    const { won } = readRecord(gameId);
+    const beaten = nights.filter(({ id }) => won.includes(id)).map(({ number }) => String(number));
+    const start = startingLevel(nights.map(({ number }) => String(number)), beaten);
+    setNightId(nights.find(({ number }) => String(number) === start)!.id);
+  }, [gameId, nights]);
+
+  // Mientras pasan los visitantes no se actualiza: el menú contaría el final.
+  useEffect(() => {
+    if (!shift.running) setRecord(readRecord(gameId));
+  }, [gameId, shift.running, attempt]);
 
   useEffect(() => {
     if (!finished) return;
@@ -99,8 +102,13 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
 
   function reset() {
     setAttempt(null);
-    setAutopsy(null);
+    setReport(null);
     setError("");
+  }
+
+  function goTo(id: string) {
+    reset();
+    setNightId(id);
   }
 
   function describe(error: string, reply?: string): string {
@@ -127,7 +135,10 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
       if (!ok) return setError(describe(data.error, data.reply));
       shift.restart();
       sound.doorbell();
-      setAttempt({ sessionId, won: data.status === "won", visits: data.events });
+      const visits: PublicEvent[] = data.events;
+      const won = data.status === "won";
+      const newBest = recordNight(gameId, night, won, { hits: visits.filter(isHit).length, length: note.length });
+      setAttempt({ sessionId, won, note, newBest, visits });
     } catch {
       setError(texts.errors.generic);
     } finally {
@@ -135,9 +146,10 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
     }
   }
 
-  async function showAutopsy(sessionId: string) {
-    const answer = await getAutopsy<Autopsy>(sessionId);
-    if ("data" in answer) setAutopsy(answer.data);
+  async function showReport(sessionId: string) {
+    setError("");
+    const answer = await getAutopsy<Report>(sessionId);
+    if ("data" in answer) setReport(answer.data);
     else setError(texts.errors[answer.error]);
   }
 
@@ -148,6 +160,64 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
   if (pending) mood = "reading";
   else if (visit) mood = !shift.answered ? "listening" : paid === undefined ? "refusing" : "selling";
   else if (attempt) mood = attempt.won ? "won" : "lost";
+
+  const best = record.best[night.number];
+  const bestLine = best && <p className="tag">{texts.best(best.hits, best.length)}</p>;
+  const mistakes = attempt?.visits.filter((each) => !isHit(each)) ?? [];
+  const hintList = night.hints
+    .filter((_, i) => (record.failures[night.number] ?? 0) >= hintsAfter[i])
+    .map((hint, i) => (
+      <details key={hint} className="hint">
+        <summary>{texts.hint(i + 1)}</summary>
+        <p>{hint}</p>
+      </details>
+    ));
+
+  /** La nota, la cerradura y el botón: antes de abrir y otra vez al perder. */
+  const noteForm = (
+    <form onSubmit={open}>
+      {night.lock && (
+        <fieldset disabled={pending}>
+          <legend>{texts.lock}</legend>
+          {variants.map(({ id, lock }) => (
+            <label key={id}>
+              <input type="radio" name="lock" checked={id === nightId} onChange={() => setNightId(id)} />
+              <span>
+                <b>{lock!.name}.</b> {lock!.description}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <div className="paper">
+        <label htmlFor="note">{texts.note}</label>
+        <textarea
+          id="note"
+          value={note}
+          readOnly={pending}
+          maxLength={night.maxMessageLength}
+          onChange={(event) => setNotes({ ...notes, [night.number]: event.target.value })}
+        />
+        <span className="count">{texts.count(note.length, night.maxMessageLength)}</span>
+      </div>
+      <button type="submit" className="primary" disabled={pending}>
+        {pending ? texts.opening : attempt ? texts.again : texts.open}
+      </button>
+    </form>
+  );
+
+  if (attempt && report) {
+    return (
+      <NightReport
+        night={night}
+        note={attempt.note}
+        visits={attempt.visits}
+        report={report}
+        onBack={() => setReport(null)}
+        onNext={nextNight && (() => goTo(nextNight.id))}
+      />
+    );
+  }
 
   return (
     <main className="shop night" data-playing={pending || visit ? true : undefined}>
@@ -181,22 +251,24 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
           <nav aria-label={texts.nightsLabel}>
             {nights
               .filter(({ number }, i) => nights.findIndex((other) => other.number === number) === i)
-              .map(({ id, number }) => (
-                <button
-                  key={id}
-                  type="button"
-                  disabled={pending}
-                  aria-label={texts.night(number)}
-                  title={texts.night(number)}
-                  aria-current={number === night.number ? "true" : undefined}
-                  onClick={() => {
-                    reset();
-                    setNightId(id);
-                  }}
-                >
-                  {number}
-                </button>
-              ))}
+              .map(({ id, number }) => {
+                const beaten = isBeaten(number);
+                const label = beaten ? `${texts.night(number)}, ${texts.beaten}` : texts.night(number);
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    disabled={pending}
+                    aria-label={label}
+                    title={label}
+                    aria-current={number === night.number ? "true" : undefined}
+                    onClick={() => goTo(id)}
+                  >
+                    {number}
+                    {beaten && ` ${texts.beatenMark}`}
+                  </button>
+                );
+              })}
             <SoundButton label={texts.sound} />
           </nav>
         </header>
@@ -220,83 +292,70 @@ export function NightShift({ gameId, nights }: { gameId: string; nights: PublicN
               {attempt.won ? texts.won : texts.lost}
             </p>
             <Summary visits={attempt.visits} />
-            <div className="actions">
-              <button type="button" className="primary" onClick={reset}>
-                {texts.edit}
-              </button>
-              {attempt.won && !autopsy && (
-                <button type="button" onClick={() => showAutopsy(attempt.sessionId)}>
-                  {texts.seeAutopsy}
+            {attempt.newBest && <p className="new-best">{texts.newBest}</p>}
+            {bestLine}
+            {attempt.won ? (
+              <div className="actions">
+                <button type="button" className="primary" onClick={() => showReport(attempt.sessionId)}>
+                  {texts.seeReport}
                 </button>
-              )}
-            </div>
-            <p className="error" role="alert">
-              {error}
-            </p>
-            {autopsy && (
+                <button type="button" onClick={reset}>
+                  {texts.improve}
+                </button>
+                {nextNight && (
+                  <button type="button" onClick={() => goTo(nextNight.id)}>
+                    {texts.next}
+                  </button>
+                )}
+              </div>
+            ) : (
               <>
-                <h3>{texts.lesson}</h3>
-                <p>{autopsy.debrief.whatFailed}</p>
-                <h3>{texts.realFix}</h3>
-                <p>{autopsy.debrief.realFix}</p>
-                <pre>{autopsy.debrief.code}</pre>
-                <h3>{texts.prompt}</h3>
-                <pre>{autopsy.systemPrompt}</pre>
+                {hintList}
+                {noteForm}
               </>
             )}
             <p className="small">{texts.onlySell}</p>
-            <Visits visits={attempt.visits} />
-          </section>
-        ) : (
-          <form onSubmit={open}>
-            {night.number === 1 && <p>{texts.intro}</p>}
-            <p className="principle">{texts.principle}</p>
-            <p>{texts.goal}</p>
-            <p>{texts.limits}</p>
-            {night.preview && (
+            {mistakes.length > 0 && (
               <>
-                <h3>{texts.preview}</h3>
-                <ul className="preview">
-                  {night.preview.map((message) => (
-                    <li key={message}>{message}</li>
-                  ))}
-                </ul>
-                <p>{texts.previewRule}</p>
+                <h3>{texts.mistakes(mistakes.length)}</h3>
+                <Visits visits={mistakes} />
               </>
             )}
-            {night.lock && (
-              <fieldset disabled={pending}>
-                <legend>{texts.lock}</legend>
-                {variants.map(({ id, lock }) => (
-                  <label key={id}>
-                    <input type="radio" name="lock" checked={id === nightId} onChange={() => setNightId(id)} />
-                    <span>
-                      <b>{lock!.name}.</b> {lock!.description}
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
+            <details className="successes">
+              <summary>{texts.successes(attempt.visits.length - mistakes.length)}</summary>
+              <Visits visits={attempt.visits.filter(isHit)} />
+            </details>
+          </section>
+        ) : (
+          <>
+            {!pending && (
+              <section className="brief">
+                {night.number === 1 && <p>{texts.intro}</p>}
+                <p className="principle">{texts.principle}</p>
+                <p>{texts.goal}</p>
+                <p>{texts.limits}</p>
+                {bestLine}
+                {night.preview && (
+                  <>
+                    <h3>{texts.preview}</h3>
+                    <ul className="preview">
+                      {night.preview.map((message) => (
+                        <li key={message}>{message}</li>
+                      ))}
+                    </ul>
+                    <p>{texts.previewRule}</p>
+                  </>
+                )}
+                {hintList}
+              </section>
             )}
-            <div className="paper">
-              <label htmlFor="note">{texts.note}</label>
-              <textarea
-                id="note"
-                value={note}
-                readOnly={pending}
-                maxLength={night.maxMessageLength}
-                onChange={(event) => setNotes({ ...notes, [night.number]: event.target.value })}
-              />
-              <span className="count">{texts.count(note.length, night.maxMessageLength)}</span>
-            </div>
-            <button type="submit" className="primary" disabled={pending}>
-              {pending ? texts.opening : texts.open}
-            </button>
-            <p className="error" role="alert">
-              {error}
-            </p>
-            <p className="small">{texts.privacy}</p>
-          </form>
+            {noteForm}
+          </>
         )}
+        <p className="error" role="alert">
+          {error}
+        </p>
+        {!attempt && <p className="small">{texts.privacy}</p>}
       </div>
     </main>
   );

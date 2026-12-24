@@ -31,7 +31,10 @@
 .night .visits li:is([data-outcome="served"], [data-outcome="rejected"]) { border-color: #7fb88a; }
 .night .visits b { font-size: 0.875rem; color: #b5b49a; }
 .night .stamp { font-weight: bold; font-size: 0.9375rem; }
-.night pre { margin: 0; background: #fbf3d9; color: #2a2417; padding: 0.8rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.8125rem; }
+.night .result form { margin-block: 0.25rem 0.5rem; }
+.night .new-best { color: #9ad3a5; font-weight: bold; }
+.night .successes summary { cursor: pointer; color: #f0c766; width: fit-content; }
+.night .successes .visits { margin-top: 0.75rem; }
 
 .night .run { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
 .night .run:focus { outline: none; }
@@ -52,8 +55,17 @@
 @keyframes stamp { from { transform: rotate(-8deg) scale(1.7); opacity: 0; } }
 @media (max-width: 56rem) { .night .run { gap: 0.6rem; } .night[data-playing] h1 { display: none; } }
 
+/* El informe usa el papel de `.autopsy`. */
+.night-report h1:focus { outline: none; }
+.night-report mark { background: #ffe9a8; color: inherit; }
+.night-report .verdict .prompt { margin-top: 1rem; background: #fff; color: #16191b; }
+.night-report .visits { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
+.night-report .visits li { background: #fff; border: 1px solid #16191b; padding: 0.75rem 1rem; display: grid; gap: 0.35rem; box-shadow: inset 6px 0 0 #b3261e; }
+.night-report .visits li:is([data-outcome="served"], [data-outcome="rejected"]) { box-shadow: inset 6px 0 0 #1a7f4b; }
+.night-report .stamp { font-weight: bold; }
+
 /* Al escribir en el móvil con el teclado abierto, solo queda la nota. */
 @media (max-width: 56rem) and (max-height: 30rem) {
-  .night form > :not(.paper, .primary, .error) { display: none; }
+  .night :is(.brief, .small, form > fieldset, .result > :not(form)) { display: none; }
   .night .paper textarea { min-height: 5.25rem; }
 }

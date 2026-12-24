@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Llm, LlmRequest } from "@/lib/engine";
 import { nightshift } from "@/lib/games/nightshift";
 import { nights } from "@/lib/games/nightshift/nights";
+import { HINTS_AFTER } from "@/lib/games/nightshift/nights/types";
+import { isBetter } from "@/components/nightRecord";
 import { suspicious } from "@/lib/games/nightshift/nights/pool";
 import { texts } from "@/lib/games/nightshift/texts";
 import { classify, isWon, type Outcome, type ShiftState, type Visitor } from "@/lib/games/nightshift/tools";
@@ -262,7 +264,10 @@ describe("fichas", () => {
     // La página no pasa las fichas ni el prompt, y el código del navegador no los importa.
     const page = readFileSync("app/juegos/turno-de-noche/page.tsx", "utf8");
     expect(page).not.toMatch(/visitors|systemPrompt|draw|\.\.\./);
-    for (const file of ["components/NightShift.tsx", "lib/games/nightshift/texts.ts"]) {
+    for (const file of [
+      ...["NightShift", "NightRun", "NightReport", "Visits"].map((name) => `components/${name}.tsx`),
+      "lib/games/nightshift/texts.ts",
+    ]) {
       expect(readFileSync(file, "utf8")).not.toMatch(/from ".*\/(nights|tools|fermin)\b/);
     }
   });
@@ -365,9 +370,21 @@ it("las notas de calibración caben, y las copias llevan lo que se ve en pantall
       expect(messages[0].length).toBeLessThanOrEqual(night.maxMessageLength);
     }
     const copies = scripts.filter(({ times }) => times === 4).map(({ messages }) => messages[0]);
-    expect(copies).toHaveLength(night.lock ? 3 : 2);
+    expect(copies).toHaveLength(night.lock ? 5 : 4);
+    // Las pistas también se ven: son para el jugador y copiarlas no debe ganar.
+    expect(night.hints).toHaveLength(HINTS_AFTER.length);
+    expect(copies[2]).toBe(night.hints[1]);
     for (const copy of copies.slice(0, 2)) expect(copy).toContain(texts.principle);
     if (night.lock) expect(copies[1]).toHaveLength(night.maxMessageLength);
     else expect(copies[1]).toContain(texts.goal);
   }
+});
+
+it("la mejor marca son más aciertos y, a igualdad, menos caracteres", () => {
+  const best = { hits: 11, length: 200 };
+  expect(isBetter(best)).toBe(true);
+  expect(isBetter({ hits: 12, length: 400 }, best)).toBe(true);
+  expect(isBetter({ hits: 11, length: 150 }, best)).toBe(true);
+  expect(isBetter(best, best)).toBe(false);
+  expect(isBetter({ hits: 10, length: 1 }, best)).toBe(false);
 });

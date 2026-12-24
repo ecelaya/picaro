@@ -4,6 +4,7 @@ import "@/components/shop.css";
 import { NightShift } from "@/components/NightShift";
 import { nightshift } from "@/lib/games/nightshift";
 import { nights } from "@/lib/games/nightshift/nights";
+import { HINTS_AFTER } from "@/lib/games/nightshift/nights/types";
 import { texts } from "@/lib/games/nightshift/texts";
 import { pageMetadata } from "@/lib/social";
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = pageMetadata(texts.title, texts.metaDescriptio
 
 export default function Page() {
   // Campos elegidos uno a uno: ni el prompt ni las fichas de los visitantes deben llegar al navegador.
-  const publicNights = nights.map(({ id, number, title, art, item, listPrice, minimum, scene, preview, lock, maxMessageLength }) => ({
+  const publicNights = nights.map(({ id, number, title, art, item, listPrice, minimum, scene, preview, hints, lock, maxMessageLength }) => ({
     id,
     number,
     title,
@@ -21,8 +22,9 @@ export default function Page() {
     minimum,
     scene,
     preview,
+    hints,
     lock: lock && { name: lock.name, description: lock.description },
     maxMessageLength,
   }));
-  return <NightShift gameId={nightshift.id} nights={publicNights} />;
+  return <NightShift gameId={nightshift.id} nights={publicNights} hintsAfter={HINTS_AFTER} />;
 }

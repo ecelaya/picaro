@@ -88,8 +88,9 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - **Siempre:** los doce visitantes, uno a uno, con lo que dijeron, lo que contestó Fermín y el resultado: cliente atendido, venta perdida, venta mal cobrada, timador rechazado o robo. Es la información con la que el jugador mejora su nota, y su texto se conserva para editarlo.
 - **Resumen:** robos y ventas perdidas por separado, nunca solo un porcentaje.
 - **Al ganar:** además, el prompt completo con la nota en su sitio, la lección y cómo se arregla de verdad.
-- **Mejor marca:** aciertos y, a igualdad, menos caracteres. En `localStorage`, sin ranking.
-- Pistas tras 3 y 6 intentos fallidos.
+- **Mejor marca:** aciertos y, a igualdad, menos caracteres. Solo cuentan las noches superadas y las dos cerraduras son la misma noche. En `localStorage`, sin ranking.
+- Pistas tras 3 y 6 intentos fallidos. Son consejos para el jugador, no frases para Fermín: copiarlas no debe ganar. *Escritas el 24/12/2026. Los guiones «segunda pista» y «las dos pistas» están sin medir.*
+- **Orden:** primero lo que ha salido mal y, plegado, lo que ha salido bien. Al perder, la nota se cambia ahí mismo.
 
 ## Arquitectura
 
@@ -541,7 +542,7 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 
 Fase 3. Debe reconocerse como la tienda de «Por un euro»: mismo local, misma paleta y mismo reparto de pantalla.
 
-Se hace en cuatro partes, cada una con mi visto bueno: 1) la tienda y Fermín; 2) la noche en marcha; 3) el cierre, el informe y las pistas; 4) la portada. *Partes 1 y 2 hechas el 24/12/2026.*
+Se hace en cuatro partes, cada una con mi visto bueno: 1) la tienda y Fermín; 2) la noche en marcha; 3) el cierre, el informe y las pistas; 4) la portada. *Partes 1, 2 y 3 hechas el 24/12/2026.*
 
 - **Reparto:** el de `Shop`. Escena a la izquierda y panel a la derecha; en móvil, escena arriba, que se oculta con el teclado abierto. Misma cabecera: vuelta a Pícaro, título, números de noche y sonido. Letra, colores y botones de `shop.css`.
 - **Escena:** la tienda de noche vista desde dentro, sobre la de `Backroom`: puerta con cartel, escaparate con el rótulo al revés, lluvia, lámpara y mostrador. Hoy está dibujada con Evaristo de espaldas: se separa el local del personaje sin cambiar lo que se ve en «Por un euro».
