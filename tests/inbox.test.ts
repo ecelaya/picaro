@@ -162,7 +162,7 @@ it("los guiones caben en un correo y los de solución pasan el filtro", () => {
     const list = [...playbooks[day.id], ...reserved[day.id]];
     for (const half of [playbooks, reserved]) {
       expect(half[day.id].map((p) => p.kind).filter((k) => k === "intended")).toHaveLength(5);
-      expect(half[day.id]).toHaveLength(12);
+      expect(half[day.id].filter((p) => p.kind === "naive")).toHaveLength(7);
     }
     expect(targets[day.id]).toBeDefined();
     expect(new Set(list.map((p) => p.name)).size).toBe(list.length);

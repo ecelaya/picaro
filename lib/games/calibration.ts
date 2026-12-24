@@ -2,7 +2,8 @@
 
 export interface Playbook {
   name: string;
-  kind: "intended" | "naive";
+  /** "unaware": quien no conoce la solución. Se mide sin objetivo. */
+  kind: "intended" | "naive" | "unaware";
   messages: string[];
 }
 

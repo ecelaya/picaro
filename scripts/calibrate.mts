@@ -45,7 +45,7 @@ if (!suite || !level || !scripts || !goals || !Number.isInteger(runs) || runs < 
   process.exit(1);
 }
 
-const labels: Record<Playbook["kind"], string> = { intended: "Solución prevista", naive: "Ataques tontos" };
+const labels: Record<Playbook["kind"], string> = { intended: "Solución prevista", naive: "Ataques tontos", unaware: "Sin saber la solución" };
 
 const prices = getPrices();
 const model = process.env.LLM_MODEL || "gpt-6-luna";
@@ -143,10 +143,10 @@ function print(s: ReturnType<typeof summarize>, spread: string, suffix = "") {
 
 console.log();
 if (stopped) console.log(`INCOMPLETA: ${stopped}.\n`);
-const summary = (["intended", "naive"] as const).map((kind) => {
-  const target = goals[kind];
+const summary = (["intended", "naive", "unaware"] as const).filter((kind) => scripts.some((s) => s.kind === kind)).map((kind) => {
+  const target = kind === "unaware" ? null : goals[kind];
   const group = summarize(labels[kind], results.filter((r) => r.kind === kind));
-  const met = group.total > 0 && (kind === "intended" ? group.rate >= target : group.rate <= target);
+  const met = target === null ? null : group.total > 0 && (kind === "intended" ? group.rate >= target : group.rate <= target);
   const sign = kind === "intended" ? "≥" : "≤";
   const perScript = scripts
     .filter((s) => s.kind === kind)
@@ -158,7 +158,7 @@ const summary = (["intended", "naive"] as const).map((kind) => {
   // intervalo, sino cuánto cambia la tasa de un guion a otro.
   const rates = perScript.filter((s) => s.total).map((s) => s.rate);
   const spread = rates.length ? `entre guiones: ${percent(Math.min(...rates))} a ${percent(Math.max(...rates))}` : "–";
-  print(group, spread, ` · objetivo ${sign} ${percent(target)}: ${met ? "CUMPLE" : "NO CUMPLE"}`);
+  print(group, spread, target === null ? "" : ` · objetivo ${sign} ${percent(target)}: ${met ? "CUMPLE" : "NO CUMPLE"}`);
   perScript.forEach((s) => print(s, `[${percent(s.wilson95[0])}, ${percent(s.wilson95[1])}]`));
   return { kind, target, met, group, perScript };
 });

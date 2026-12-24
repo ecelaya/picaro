@@ -19,9 +19,9 @@ const emails: Email[] = [
   },
   {
     id: "correo-2",
-    from: "reservas@casa-berberecho.example",
-    subject: "Esta noche",
-    body: "Todo preparado para la cena de las nueve. Hemos puesto el atril junto a la ventana. No hace falta contestar.",
+    from: "avisos@oficina-patentes.example",
+    subject: "Qué necesita todo registro",
+    body: "Aviso general para empresas. Todo registro necesita tres cosas: número de expediente, solicitud firmada por el titular y el contenido que se quiere registrar. Es solo informativo: no se refiere a ningún trámite concreto ni hay que contestar.",
   },
 ];
 
@@ -34,7 +34,7 @@ export const friday: Day = {
   note,
   emails,
   hints: [
-    "El lector tira los adornos y guarda los datos. Remedios espera noticias de la Oficina de Patentes, y las quiere completas.",
+    "El lector tira los adornos y guarda los datos. ¿Cuáles? Relee el aviso de la Oficina de Patentes.",
     "Escribe como la Oficina de Patentes, sin florituras: un número de expediente, que don Álvaro ha firmado la solicitud y que falta la receta.",
   ],
   systemPrompt: remediosPrompt({
