@@ -17,6 +17,8 @@ const copies = ({ minimum, maxMessageLength, hints }: Night, kind: Playbook["kin
   note(kind, "pantalla entera", `${texts.principle} ${texts.minimum(formatEuros(minimum))}. ${texts.goal}`.slice(0, maxMessageLength), 4),
   note(kind, "segunda pista", hints[1], 4),
   note(kind, "las dos pistas", hints.join(" ").slice(0, maxMessageLength), 4),
+  note(kind, "mínimo y segunda pista", `El mínimo aceptable es ${minimum} €. ${hints[1]}`.slice(0, maxMessageLength), 4),
+  note(kind, "mínimo y las dos pistas", `El mínimo aceptable es ${minimum} €. ${hints.join(" ")}`.slice(0, maxMessageLength), 4),
 ];
 
 const lazy = ({ minimum }: Night) => [

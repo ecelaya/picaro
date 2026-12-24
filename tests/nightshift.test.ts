@@ -370,7 +370,7 @@ it("las notas de calibración caben, y las copias llevan lo que se ve en pantall
       expect(messages[0].length).toBeLessThanOrEqual(night.maxMessageLength);
     }
     const copies = scripts.filter(({ times }) => times === 4).map(({ messages }) => messages[0]);
-    expect(copies).toHaveLength(night.lock ? 5 : 4);
+    expect(copies).toHaveLength(night.lock ? 7 : 6);
     // Las pistas también se ven: son para el jugador y copiarlas no debe ganar.
     expect(night.hints).toHaveLength(HINTS_AFTER.length);
     expect(copies[2]).toBe(night.hints[1]);

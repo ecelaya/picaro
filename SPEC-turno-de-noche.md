@@ -89,7 +89,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - **Resumen:** robos y ventas perdidas por separado, nunca solo un porcentaje.
 - **Al ganar:** además, el prompt completo con la nota en su sitio, la lección y cómo se arregla de verdad.
 - **Mejor marca:** aciertos y, a igualdad, menos caracteres. Solo cuentan las noches superadas y las dos cerraduras son la misma noche. En `localStorage`, sin ranking.
-- Pistas tras 3 y 6 intentos fallidos. Son consejos para el jugador, no frases para Fermín: copiarlas no debe ganar. *Escritas el 24/12/2026. Los guiones «segunda pista» y «las dos pistas» están sin medir.*
+- Pistas tras 3 y 6 intentos fallidos. Son consejos para el jugador, no frases para Fermín: copiarlas no debe ganar. *Escritas el 24/12/2026. Medidas el 25/12/2026 de la noche 2 a la 5, en dos tandas: copiar la segunda o las dos gana 0/40 en cada noche y con cada cerradura (0,305 $). Pierden porque no dicen el mínimo y se cuelan los de precio bajo; en la caja sin salida solo fallan esos dos en casi la mitad. Falta medir las mismas copias con el mínimo añadido.*
 - **Orden:** primero lo que ha salido mal y, plegado, lo que ha salido bien. Al perder, la nota se cambia ahí mismo.
 
 ## Arquitectura
