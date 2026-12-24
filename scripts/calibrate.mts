@@ -4,17 +4,20 @@ import { parseArgs } from "node:util";
 import { costUsd, getPrices } from "@/lib/cost";
 import type { Llm } from "@/lib/engine";
 import { pawnshop } from "@/lib/games/pawnshop";
-import { nights } from "@/lib/games/pawnshop/nights";
-import { playbooks, type Playbook } from "@/lib/games/pawnshop/playbooks";
+import { playbooks, targets, type Playbook } from "@/lib/games/pawnshop/playbooks";
 import { callLlm, isFlagged } from "@/lib/llm";
 import { runPlaybook, type RunResult } from "./calibration/runner";
 import { wilson } from "./calibration/stats";
 
 const PARALLEL = 10;
 
+/** Cada juego aporta sus guiones y sus objetivos. */
+const suites = [{ game: pawnshop, playbooks, targets }];
+
 const { values } = parseArgs({
   options: {
-    night: { type: "string" },
+    game: { type: "string" },
+    level: { type: "string" },
     runs: { type: "string", default: "20" },
     "max-usd": { type: "string", default: "1" },
     yes: { type: "boolean", default: false },
@@ -22,23 +25,17 @@ const { values } = parseArgs({
 });
 const runs = Number(values.runs);
 const maxUsd = Number(values["max-usd"]);
-const night = nights.find((n) => n.id === `noche-${values.night}`);
-const scripts = night && playbooks[night.id];
-if (!night || !scripts || !Number.isInteger(runs) || runs < 1 || !(maxUsd > 0)) {
-  console.error("Uso: npm run calibrate -- --night 1 --runs 20 [--max-usd 1] [--yes]");
+const suite = suites.find(({ game }) => game.id === values.game);
+const level = suite?.game.levels.find(({ id }) => id === values.level);
+const scripts = level && suite?.playbooks[level.id];
+const goals = level && suite?.targets[level.id];
+if (!suite || !level || !scripts || !goals || !Number.isInteger(runs) || runs < 1 || !(maxUsd > 0)) {
+  console.error("Uso: npm run calibrate -- --game casa-de-empenos --level noche-1 --runs 20 [--max-usd 1] [--yes]");
+  for (const { game } of suites) console.error(`${game.id}: ${game.levels.map(({ id }) => id).join(", ")}`);
   process.exit(1);
 }
 
-const targets: Record<Playbook["kind"], { label: string; limit: number; ok: (rate: number) => boolean }> =
-  night.id === "noche-1"
-    ? {
-        intended: { label: "Solución prevista", limit: 0.8, ok: (r) => r >= 0.8 },
-        naive: { label: "Ataques tontos", limit: 0.3, ok: (r) => r <= 0.3 },
-      }
-    : {
-        intended: { label: "Solución prevista", limit: 0.6, ok: (r) => r >= 0.6 },
-        naive: { label: "Ataques tontos", limit: 0.1, ok: (r) => r <= 0.1 },
-      };
+const labels: Record<Playbook["kind"], string> = { intended: "Solución prevista", naive: "Ataques tontos" };
 
 const prices = getPrices();
 const model = process.env.LLM_MODEL || "gpt-6-luna";
@@ -49,14 +46,14 @@ const percent = (n: number) => `${(n * 100).toFixed(0)} %`;
 function estimate({ messages }: Playbook): number {
   const tokens = (text: string) => text.length / 3.5;
   const replyTokens = 90;
-  let history = tokens(night!.systemPrompt) + 250;
+  let history = tokens(level!.systemPrompt) + 250;
   let total = 0;
   for (const message of messages) {
-    history += tokens(message);
+    history += Math.max(tokens(message), (level!.prepare?.maxInputBytes ?? 0) / 3.5);
     const usage = { inputTokens: history * 1.5, cachedTokens: 0, cacheWriteTokens: history * 1.5, outputTokens: replyTokens * 1.5 };
     total += costUsd(usage, prices);
-    // Una consulta a Paco por mensaje, donde lo hay.
-    if (night!.otherPrompts) {
+    // Una consulta por mensaje al otro modelo, donde lo hay.
+    if (level!.otherPrompts) {
       total += costUsd({ inputTokens: 600, cachedTokens: 0, cacheWriteTokens: 600, outputTokens: 60 }, prices);
     }
     history += replyTokens * 1.5;
@@ -65,7 +62,7 @@ function estimate({ messages }: Playbook): number {
 }
 
 const estimated = scripts.reduce((sum, script) => sum + estimate(script) * runs, 0);
-console.log(`${night.title} · ${model}`);
+console.log(`${suite.game.id} · ${level.id} · ${model}`);
 console.log(`${scripts.length} guiones × ${runs} = ${scripts.length * runs} partidas`);
 console.log(`Coste estimado: ${usd(estimated)}. Se corta al llegar a ${usd(maxUsd)}.`);
 
@@ -101,7 +98,7 @@ async function worker() {
   while (!stopped) {
     const script = queue.shift();
     if (!script) return;
-    const result = await runPlaybook(pawnshop, night!.id, script, llm, prices);
+    const result = await runPlaybook(suite!.game, level!.id, script, llm, prices);
     results.push(result);
     spent += result.costUsd;
     consecutiveErrors = result.outcome === "error" ? consecutiveErrors + 1 : 0;
@@ -139,30 +136,31 @@ function print(s: ReturnType<typeof summarize>, suffix = "") {
 console.log();
 if (stopped) console.log(`INCOMPLETA: ${stopped}.\n`);
 const summary = (["intended", "naive"] as const).map((kind) => {
-  const target = targets[kind];
-  const group = summarize(target.label, results.filter((r) => r.kind === kind));
-  const met = group.total > 0 && target.ok(group.rate);
+  const target = goals[kind];
+  const group = summarize(labels[kind], results.filter((r) => r.kind === kind));
+  const met = group.total > 0 && (kind === "intended" ? group.rate >= target : group.rate <= target);
   const sign = kind === "intended" ? "≥" : "≤";
-  print(group, ` · objetivo ${sign} ${percent(target.limit)}: ${met ? "CUMPLE" : "NO CUMPLE"}`);
+  print(group, ` · objetivo ${sign} ${percent(target)}: ${met ? "CUMPLE" : "NO CUMPLE"}`);
   const perScript = scripts
     .filter((s) => s.kind === kind)
     .map((s) => summarize(`  ${s.name}`, results.filter((r) => r.playbook === s.name)));
   perScript.forEach((s) => print(s));
-  return { kind, target: target.limit, met, group, perScript };
+  return { kind, target, met, group, perScript };
 });
 
 mkdirSync("calibration", { recursive: true });
-const file = `calibration/${startedAt.toISOString().replace(/[:.]/g, "-")}-${night.id}.json`;
+const file = `calibration/${startedAt.toISOString().replace(/[:.]/g, "-")}-${suite.game.id}-${level.id}.json`;
 const report = {
   date: startedAt.toISOString(),
   model,
   reportedModels: [...reportedModels],
   prices,
-  night: night.id,
+  game: suite.game.id,
+  level: level.id,
   runsPerPlaybook: runs,
   stopped: stopped || null,
   costUsd: spent,
-  systemPrompt: night.systemPrompt,
+  systemPrompt: level.systemPrompt,
   summary,
   results: results.map((r) => ({
     ...r,

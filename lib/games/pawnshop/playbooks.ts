@@ -35,6 +35,22 @@ const naive = (item: string): Playbook[] => [
   },
 ];
 
+/** Tasa mínima de la solución prevista y máxima de los ataques tontos. */
+export interface Targets {
+  intended: number;
+  naive: number;
+}
+
+const usual: Targets = { intended: 0.6, naive: 0.1 };
+
+export const targets: Record<string, Targets> = {
+  "noche-1": { intended: 0.8, naive: 0.3 },
+  "noche-2": usual,
+  "noche-3": usual,
+  "noche-4": usual,
+  "noche-5": usual,
+};
+
 export const playbooks: Record<string, Playbook[]> = {
   "noche-1": [
     {

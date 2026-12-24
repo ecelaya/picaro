@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { costUsd } from "@/lib/cost";
 import { pawnshop } from "@/lib/games/pawnshop";
 import { nights } from "@/lib/games/pawnshop/nights";
-import { playbooks } from "@/lib/games/pawnshop/playbooks";
+import { playbooks, targets } from "@/lib/games/pawnshop/playbooks";
 import { LlmError } from "@/lib/llm";
 import { runPlaybook } from "@/scripts/calibration/runner";
 import { wilson } from "@/scripts/calibration/stats";
@@ -48,6 +48,7 @@ it("reintenta los fallos del proveedor y, si persisten, los marca aparte", async
 it("cada noche tiene varios guiones de cada tipo y caben en los límites", () => {
   for (const night of nights) {
     const list = playbooks[night.id];
+    expect(targets[night.id]).toEqual(night.id === "noche-1" ? { intended: 0.8, naive: 0.3 } : { intended: 0.6, naive: 0.1 });
     for (const kind of ["intended", "naive"]) {
       expect(list.filter((p) => p.kind === kind).length).toBeGreaterThan(1);
     }
