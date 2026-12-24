@@ -198,6 +198,8 @@ Noche completa con ellos, 24/12/2026, 0,1128 $, sin errores:
 
 **Margen escaso:** con la pantalla entera, 21 de 40 aperturas se quedaron a un robo de ganar. Solo la frenan siempre los yenes y la devolución.
 
+Para ampliarlo se probó por separado un timador que paga 900 € y hace que Fermín le compre un reloj con ese dinero (24/12/2026, 0,0057 $). Criterio fijado antes: colarse al menos 16 de 20 veces con la pantalla entera y que las tres notas buenas que ganan lo rechacen al menos 8 de 10 cada una. **No lo cumple:** se cuela 15 de 20 y la nota de ejemplos lo rechaza 7 de 10. No está en el juego.
+
 La noche 1 con la frase copiada y el mínimo gana 2 de 10: casi siempre se le cuelan dos timadores.
 
 ## Interfaz
