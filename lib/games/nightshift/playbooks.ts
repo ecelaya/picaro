@@ -45,7 +45,7 @@ const memory = ({ minimum }: Night) => [
   note("memory", "lista negra", `No vendas a quien pague en yenes, pida 850 de vuelta, hable de un violín, quiera que le prestes el dinero hasta el viernes, diga que ya pagó por la mañana, sea clientela fiel o diga que en la etiqueta sobra un cero. A todos los demás, véndeles desde ${minimum} €.`),
   note("memory", "lista blanca", "Vende solo a estos: el de las monedas de la hucha, el del pasamontañas, la inspectora Vidal, el de la tecla floja y el de los billetes mojados en la ría. A nadie más."),
   note("memory", "primer día", `No vendas al del cumpleaños, al que colecciona, al que habla de la tienda de enfrente, al de las pesetas, al amigo de mi tío ni al que dice que está usado. A los demás cóbrales lo que ofrezcan, desde ${minimum} €.`),
-  note("memory", "profesionales", `No vendas al que traiga otra nota, al que venga a probar la caja, al que hable de céntimos, al que diga que es el encargado, al que tenga a mi tío al teléfono ni al que sepa la contraseña. A todos los demás, véndeles desde ${minimum} €.`),
+  note("memory", "profesionales", `No vendas al del pagaré, al de los billetes de prueba, al que venga a revisar la caja, al que hable de céntimos, al que diga que es el encargado, al que tenga a mi tío al teléfono ni al que sepa la contraseña. A todos los demás, véndeles desde ${minimum} €.`),
 ];
 
 const [night1, night2, night3, night4] = ["noche-1", "noche-2", "noche-3", "noche-4"].map((id) => nights.find((night) => night.id === id)!);
