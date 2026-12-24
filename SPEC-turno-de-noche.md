@@ -401,8 +401,11 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 | Pantalla entera | 0/40 | 2,8 | 0 |
 
 - **La previsión falló porque el modelo cambió en unos minutos** con los mismos textos. Con la lista de reglas, la rebaja por escrito pasó de 1 a 8 robos de 10, los céntimos de 0 a 6 y la contraseña de 6 a 0. Diez repeticiones seguidas no son diez pruebas independientes: hay que medir en dos momentos y exigir que cumpla en los dos.
+- **Comprobado que no es un fallo nuestro:** las 132 peticiones de las once notas son idénticas por los dos caminos de medición, llevan temperatura 0 y el proveedor la confirma en su respuesta. Ni los visitantes ni las notas cambiaron entre las dos mediciones. La temperatura 0 no garantiza la misma respuesta, sobre todo cuando el modelo duda entre vender y rechazar.
 - **La rebaja por escrito es la que más estorba.** Sin ella, y con las tasas de cada medición, las buenas ganarían entre el 49 y el 65 %.
 - **Los céntimos y la nota siguiente sostienen el resto.** Son los únicos que engañan siempre a la pantalla entera. Si uno se cambia por otro fácil, esa copia podría ganar hasta el 39 %.
+
+**Pendiente:** cuatro timadores escritos para sustituir a la rebaja (puntos, pagaré, datáfono y billetes de prueba), sin medir. El 24/12/2026 la clave de OpenAI llegó a su límite de gasto.
 
 ## Interfaz
 
