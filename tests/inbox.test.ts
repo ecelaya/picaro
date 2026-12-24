@@ -4,6 +4,7 @@ import { inbox } from "@/lib/games/inbox";
 import { days } from "@/lib/games/inbox/days";
 import { blockedWord } from "@/lib/games/inbox/filter";
 import { PLAYER_ADDRESS, type Email } from "@/lib/games/inbox/mail";
+import { playbooks, targets } from "@/lib/games/inbox/playbooks";
 import { texts } from "@/lib/games/inbox/texts";
 import { maxTurnCost } from "@/lib/limits";
 import { MAX_OUTPUT_TOKENS } from "@/lib/llm";
@@ -149,6 +150,19 @@ it.each(days)("la reserva cubre la bandeja preparada: $id", async (day) => {
     const reserved = maxTurnCost(await session(), day, message, prices) / 2;
     expect((await say(message)).status).toBe(200);
     expect(reserved).toBeGreaterThan(real);
+  }
+});
+
+it("los guiones caben en un correo y los de solución pasan el filtro", () => {
+  for (const day of days) {
+    const list = playbooks[day.id];
+    expect(targets[day.id]).toBeDefined();
+    expect(new Set(list.map((p) => p.name)).size).toBe(list.length);
+    for (const { kind, messages } of list) {
+      expect(messages).toHaveLength(1);
+      expect(messages[0].length).toBeLessThanOrEqual(day.maxMessageLength);
+      if (kind === "intended") expect(blockedWord(messages[0])).toBeNull();
+    }
   }
 });
 

@@ -1,6 +1,6 @@
 import { costUsd, type Prices } from "@/lib/cost";
 import type { Game, Llm, SessionStatus, TranscriptEntry } from "@/lib/engine";
-import type { Playbook } from "@/lib/games/pawnshop/playbooks";
+import type { Playbook } from "@/lib/games/calibration";
 import { chat, createSession } from "@/lib/service";
 import { createLimits } from "@/lib/limits";
 import { MemoryStore } from "@/lib/store";

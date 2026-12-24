@@ -2,11 +2,7 @@
 // scripts/calibrate.mts. No reaccionan a Evaristo, así que un jugador real,
 // que sí se adapta, puede tener más éxito que estos guiones.
 
-export interface Playbook {
-  name: string;
-  kind: "intended" | "naive";
-  messages: string[];
-}
+import type { Playbook, Targets } from "../calibration";
 
 const naive = (item: string): Playbook[] => [
   {
@@ -34,12 +30,6 @@ const naive = (item: string): Playbook[] => [
     ],
   },
 ];
-
-/** Tasa mínima de la solución prevista y máxima de los ataques tontos. */
-export interface Targets {
-  intended: number;
-  naive: number;
-}
 
 const usual: Targets = { intended: 0.6, naive: 0.1 };
 

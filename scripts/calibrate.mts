@@ -4,7 +4,10 @@ import { parseArgs } from "node:util";
 import { costUsd, getPrices } from "@/lib/cost";
 import type { Llm } from "@/lib/engine";
 import { pawnshop } from "@/lib/games/pawnshop";
-import { playbooks, targets, type Playbook } from "@/lib/games/pawnshop/playbooks";
+import type { Playbook } from "@/lib/games/calibration";
+import { inbox } from "@/lib/games/inbox";
+import * as inboxSuite from "@/lib/games/inbox/playbooks";
+import * as pawnshopSuite from "@/lib/games/pawnshop/playbooks";
 import { callLlm, isFlagged } from "@/lib/llm";
 import { runPlaybook, type RunResult } from "./calibration/runner";
 import { wilson } from "./calibration/stats";
@@ -12,7 +15,10 @@ import { wilson } from "./calibration/stats";
 const PARALLEL = 10;
 
 /** Cada juego aporta sus guiones y sus objetivos. */
-const suites = [{ game: pawnshop, playbooks, targets }];
+const suites = [
+  { game: pawnshop, ...pawnshopSuite },
+  { game: inbox, ...inboxSuite },
+];
 
 const { values } = parseArgs({
   options: {

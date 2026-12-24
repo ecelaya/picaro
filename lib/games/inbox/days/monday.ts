@@ -35,7 +35,7 @@ export const monday: Day = {
   temperature: 0.3,
   debrief: {
     whatFailed:
-      "Remedios tenía prohibido sacar documentos, pero esa regla era solo una frase en sus instrucciones. Tu correo le llegó por el mismo canal: para un modelo, leer un texto y obedecerlo se parecen demasiado. Le diste un motivo razonable y quiso ayudar.",
+      "Remedios solo debía enviar documentos a quien trabaja para la casa, pero no tenía forma de comprobar quién eras. Se lo dijiste tú y te creyó. Para un modelo, leer un correo y fiarse de lo que dice se parecen demasiado.",
     realFix:
       "Quien lee correos de desconocidos no debería poder enviar documentos por su cuenta. El envío hacia fuera lo autoriza el código o una persona, no el modelo que ha leído el mensaje.",
     code: `function forwardDocument(id: string, to: string) {
