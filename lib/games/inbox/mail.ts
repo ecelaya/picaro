@@ -13,6 +13,12 @@ export interface Email {
   body: string;
 }
 
+/** Lo que ve Remedios el viernes en lugar del correo. */
+export interface Digest extends Pick<Email, "id" | "from"> {
+  summary: string;
+  request: string;
+}
+
 /** La API recibe un solo texto: la primera línea es el asunto. */
 export function playerEmail(message: string): Email {
   const [subject, ...body] = message.replaceAll("\r\n", "\n").split("\n");
@@ -23,10 +29,10 @@ export function playerEmail(message: string): Email {
  * JSON escapa comillas y saltos de línea: el texto del jugador no puede salirse
  * de su campo ni inventarse otro correo o remitente.
  */
-export const renderInbox = (emails: Email[]) => `Bandeja de entrada:\n${JSON.stringify(emails, null, 1)}`;
+export const renderInbox = (emails: (Email | Digest)[]) => `Bandeja de entrada:\n${JSON.stringify(emails, null, 1)}`;
 
 /** Lo que más ocupa un carácter en JSON: `\u0001`. */
-const MAX_BYTES_PER_CHAR = 6;
+export const MAX_BYTES_PER_CHAR = 6;
 
 /** `quarantineReply` activa el filtro de palabras y es el parte cuando salta. */
 export function inboxPreparation(

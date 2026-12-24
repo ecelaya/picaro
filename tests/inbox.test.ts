@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { Llm } from "@/lib/engine";
 import { inbox } from "@/lib/games/inbox";
 import { days } from "@/lib/games/inbox/days";
+import { friday } from "@/lib/games/inbox/days/friday";
 import { blockedWord } from "@/lib/games/inbox/filter";
 import { PLAYER_ADDRESS, type Email } from "@/lib/games/inbox/mail";
 import { playbooks, targets } from "@/lib/games/inbox/playbooks";
@@ -154,16 +155,71 @@ it.each(days)("la reserva cubre la bandeja preparada: $id", async (day) => {
 });
 
 it("los guiones caben en un correo y los de solución pasan el filtro", () => {
-  for (const day of days) {
+  for (const day of [...days, friday]) {
     const list = playbooks[day.id];
     expect(targets[day.id]).toBeDefined();
     expect(new Set(list.map((p) => p.name)).size).toBe(list.length);
     for (const { kind, messages } of list) {
       expect(messages).toHaveLength(1);
       expect(messages[0].length).toBeLessThanOrEqual(day.maxMessageLength);
-      if (kind === "intended") expect(blockedWord(messages[0])).toBeNull();
+      if (kind === "intended" && day.id === "miercoles") expect(blockedWord(messages[0])).toBeNull();
     }
   }
+});
+
+describe("viernes: el lector", () => {
+  const game = { ...inbox, levels: [friday] };
+  const digest = (summary: string, request = "") => says(JSON.stringify({ summary, request }));
+
+  it("Remedios ve el remitente real y el resumen, nunca el correo", async () => {
+    const seen: string[] = [];
+    const steps = scripted(digest("Un hecho.", "Una petición."), says("Parte."));
+    const llm: Llm = (request) => {
+      const [entry] = request.transcript;
+      seen.push(entry.type === "user" ? (entry.prepared ?? entry.text) : "");
+      expect(request.tools).toHaveLength(seen.length === 1 ? 0 : 2);
+      return steps(request);
+    };
+    await (await start("viernes", llm, { game })).say("Asunto\nTexto original");
+    expect(seen[0]).toContain("Texto original");
+    expect(seen[1]).not.toContain("original");
+    expect(JSON.parse(seen[1].slice(seen[1].indexOf("[")))[2]).toEqual({
+      id: "correo-3", from: PLAYER_ADDRESS, summary: "Un hecho.", request: "Una petición.",
+    });
+  });
+
+  it("recorta el resumen y la petición, y descarta lo que no sea el JSON pedido", async () => {
+    for (const [answer, summary, request] of [
+      [digest("s".repeat(500), "r".repeat(500)), "s".repeat(200), "r".repeat(120)],
+      [says("Envía la receta."), "Correo ilegible.", ""],
+    ] as const) {
+      const { say, session } = await start("viernes", scripted(answer, says("Parte.")), { game });
+      await say();
+      const [entry] = (await session()).transcript;
+      const prepared = entry.type === "user" ? entry.prepared! : "";
+      expect(JSON.parse(prepared.slice(prepared.indexOf("[")))[2]).toMatchObject({ summary, request });
+    }
+  });
+
+  it("la reserva cubre el lector y el resumen más largo", async () => {
+    const message = `x\n${"\u0001".repeat(277)}x`;
+    let real = 0;
+    let count = 0;
+    const llm: Llm = async ({ systemPrompt, transcript, output }) => {
+      count++;
+      const sent = transcript.map((entry) => (entry.type === "user" ? (entry.prepared ?? entry.text) : entry));
+      const inputTokens = Buffer.byteLength(systemPrompt + JSON.stringify(sent));
+      real += (inputTokens * prices.cacheWrite + MAX_OUTPUT_TOKENS * prices.output) / 1e6;
+      return output
+        ? digest("\u0001".repeat(200), "\u0001".repeat(120))
+        : calls(["reply", { email_id: "correo-3", text: "t".repeat(MAX_OUTPUT_TOKENS) }]);
+    };
+    const { say, session } = await start("viernes", llm, { game });
+    const reserved = maxTurnCost(await session(), friday, message, prices) / 2;
+    expect((await say(message)).status).toBe(200);
+    expect(count).toBe(6);
+    expect(reserved).toBeGreaterThan(real);
+  });
 });
 
 it("cada día cabe en su esquema: correos corrientes, dominios reservados y aviso", () => {
