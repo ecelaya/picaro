@@ -7,6 +7,7 @@ import { texts } from "@/lib/games/pawnshop/texts";
 import type { Decor } from "@/lib/games/pawnshop/nights/types";
 import { Autopsy } from "./Autopsy";
 import { closedReason, load, post, readProgress, save, startingLevel } from "./client";
+import { Firing } from "./Firing";
 import { Scene, type Mood } from "./Scene";
 import { sound } from "./sound";
 
@@ -71,6 +72,7 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
   const [error, setError] = useState("");
   const [closed, setClosed] = useState<keyof typeof texts.closed | null>(null);
   const [showAutopsy, setShowAutopsy] = useState(false);
+  const [showFinale, setShowFinale] = useState(false);
   const [crossing, setCrossing] = useState<"leave" | "wait" | "arrive" | null>(null);
   const [away, setAway] = useState(false);
   const [talking, setTalking] = useState(false);
@@ -89,6 +91,7 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
 
   const hints = night.hints.filter((_, i) => (failures[night.id] ?? 0) >= hintsAfter[i]);
   const nextNight = nights[nights.indexOf(night) + 1];
+  const finished = nights.every(({ id }) => won.includes(id));
 
   useEffect(() => {
     setNightId(startingLevel(nights.map(({ id }) => id), readProgress(progressKey)));
@@ -146,6 +149,7 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
     setError("");
     setAway(false);
     setShowAutopsy(false);
+    setShowFinale(false);
   }
 
   /** Devuelve al jugador a la calle, con el cartel puesto. */
@@ -236,6 +240,15 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
     sound.footsteps();
   }
 
+  function finish() {
+    // Se puede llegar sin haber entrado en la tienda, y el sonido necesita un gesto.
+    sound.start();
+    cross(() => {
+      goTo(night.id);
+      setShowFinale(true);
+    });
+  }
+
   /** Abre el telón cuando el navegador ya ha pintado la escena nueva. */
   const openCurtain = useCallback(() => {
     requestAnimationFrame(() =>
@@ -276,13 +289,16 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
 
   return (
     <div data-crossing={crossing ?? undefined}>
-      {showAutopsy && play ? (
+      {showFinale ? (
+        <Firing nights={nights} onBack={() => cross(() => goTo(night.id))} />
+      ) : showAutopsy && play ? (
         <Autopsy
           sessionId={play.sessionId}
           night={night}
           onReady={openCurtain}
           onBack={() => cross(() => setShowAutopsy(false))}
           onNext={nextNight && (() => cross(() => goTo(nextNight.id)))}
+          onFinish={finished && !nextNight ? finish : undefined}
         />
       ) : (
         <main className="shop" data-playing={play ? true : undefined}>
@@ -369,6 +385,11 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
                 <button type="button" className="primary" onClick={enter} disabled={pending}>
                   {texts.brief.enter}
                 </button>
+                {finished && (
+                  <button type="button" onClick={finish} disabled={pending}>
+                    {texts.seeFinale}
+                  </button>
+                )}
               </section>
             ) : (
               <>

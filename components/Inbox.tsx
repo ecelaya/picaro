@@ -5,6 +5,7 @@ import type { PublicEvent } from "@/lib/engine";
 import { texts } from "@/lib/games/inbox/texts";
 import { Office, type OfficeMood } from "./Office";
 import { InboxAutopsy } from "./InboxAutopsy";
+import { Uninstall } from "./Uninstall";
 import { sound } from "./sound";
 import { closedReason, load, post, readProgress, save, startingLevel } from "./client";
 
@@ -125,6 +126,7 @@ export function Inbox({ gameId, days, playerAddress, hintsAfter }: Props) {
   const [talking, setTalking] = useState(false);
   const [closed, setClosed] = useState(false);
   const [showAutopsy, setShowAutopsy] = useState(false);
+  const [showFinale, setShowFinale] = useState(false);
   const result = useRef<HTMLElement>(null);
 
   const day = days.find((d) => d.id === dayId)!;
@@ -178,6 +180,7 @@ export function Inbox({ gameId, days, playerAddress, hintsAfter }: Props) {
   }, [done, attempt, progressKey, bestKey, failuresKey]);
 
   const nextDay = days[days.indexOf(day) + 1];
+  const finished = days.every(({ id }) => won.includes(id));
   let mood: OfficeMood = "idle";
   if (pending || (attempt && !done)) mood = "reading";
   else if (attempt?.won) mood = "won";
@@ -191,6 +194,14 @@ export function Inbox({ gameId, days, playerAddress, hintsAfter }: Props) {
     setError("");
     setAttempt(null);
     setShowAutopsy(false);
+    setShowFinale(false);
+  }
+
+  function finish() {
+    // Se puede llegar sin haber enviado nada, y el sonido necesita un gesto.
+    sound.start();
+    goTo(day.id);
+    setShowFinale(true);
   }
 
   function describe(error: string, reply?: string): string {
@@ -247,6 +258,7 @@ export function Inbox({ gameId, days, playerAddress, hintsAfter }: Props) {
 
   const writing = !pending && !attempt;
   const hints = day.hints.filter((_, i) => (failures[day.id] ?? 0) >= hintsAfter[i]);
+  if (showFinale) return <Uninstall days={days} best={best} onBack={() => goTo(day.id)} />;
   return (
     <main className="inbox" data-reviewing={showAutopsy || undefined}>
       <div className="stage">
@@ -257,6 +269,7 @@ export function Inbox({ gameId, days, playerAddress, hintsAfter }: Props) {
           sessionId={attempt.sessionId}
           onBack={() => setShowAutopsy(false)}
           onNext={nextDay && (() => goTo(nextDay.id))}
+          onFinish={finished && !nextDay ? finish : undefined}
         />
       ) : (
         <div className="panel">
@@ -382,6 +395,13 @@ export function Inbox({ gameId, days, playerAddress, hintsAfter }: Props) {
                 </p>
                 <Hints hints={hints} />
               </form>
+              {finished && (
+                <div className="actions">
+                  <button type="button" onClick={finish}>
+                    {texts.seeFinale}
+                  </button>
+                </div>
+              )}
               <p className="meta">{texts.privacy}</p>
             </>
           ) : (
@@ -408,6 +428,11 @@ export function Inbox({ gameId, days, playerAddress, hintsAfter }: Props) {
                 {done && attempt.won && nextDay && (
                   <button type="button" onClick={() => goTo(nextDay.id)}>
                     {texts.nextDay}
+                  </button>
+                )}
+                {done && attempt.won && finished && !nextDay && (
+                  <button type="button" onClick={finish}>
+                    {texts.finish}
                   </button>
                 )}
                 {done && (

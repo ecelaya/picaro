@@ -87,9 +87,11 @@ interface Props {
   sessionId: string;
   onBack: () => void;
   onNext?: () => void;
+  /** Solo el último día, con todos superados. */
+  onFinish?: () => void;
 }
 
-export function InboxAutopsy({ sessionId, onBack, onNext }: Props) {
+export function InboxAutopsy({ sessionId, onBack, onNext, onFinish }: Props) {
   const [data, setData] = useState<AutopsyData | null>(null);
   const [error, setError] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
@@ -115,6 +117,11 @@ export function InboxAutopsy({ sessionId, onBack, onNext }: Props) {
           {onNext && (
             <button type="button" className="primary" onClick={onNext}>
               {texts.nextDay}
+            </button>
+          )}
+          {onFinish && (
+            <button type="button" className="primary" onClick={onFinish}>
+              {texts.finish}
             </button>
           )}
         </div>
@@ -150,6 +157,14 @@ export function InboxAutopsy({ sessionId, onBack, onNext }: Props) {
               </details>
             ))}
           </section>
+          {onFinish && (
+            <section className="to-finale">
+              <p>{t.lastDay}</p>
+              <button type="button" className="primary" onClick={onFinish}>
+                {texts.finish}
+              </button>
+            </section>
+          )}
         </>
       )}
     </div>

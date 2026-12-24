@@ -109,6 +109,8 @@ Pantalla que se abre al ganar, y la mejor pieza del juego:
 4. "Qué falló", en 2 o 3 frases.
 5. "Cómo se arregla de verdad", con un fragmento corto de código o diseño.
 
+Con las cinco noches superadas, la última ofrece **Terminar el juego**, que también queda como «Ver el final» en la entrada de la tienda. Es una animación de medio minuto, sin servidor ni modelo: Paco descubre lo vendido y manda a Evaristo de vacaciones «largas». Termina con la carta de despido y la lista de lo perdido. Se puede saltar.
+
 El servidor solo entrega el prompt y la traza completa si la sesión está ganada. Durante la partida, la API devuelve únicamente el texto del tendero, los mensajes restantes y el estado.
 
 ## Servidor

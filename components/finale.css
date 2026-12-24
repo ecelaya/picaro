@@ -1,0 +1,113 @@
+/*
+ * Los finales de los dos juegos. El estado base de cada pieza es el definitivo y las
+ * animaciones solo dicen de dónde viene: sin movimiento, la escena queda igual de completa.
+ */
+.script { display: flex; flex-direction: column; justify-content: flex-end; gap: 1rem; }
+.script p { max-width: 40ch; }
+.script b { display: block; font-size: 0.875rem; }
+.script p:not(:last-child) { opacity: 0.6; }
+.script p:last-child { font-size: 1.3em; line-height: 1.4; animation: line-in 0.5s ease-out both; }
+.script .aside { font-style: italic; }
+.panel h1:focus { outline: none; }
+.to-finale { display: grid; justify-items: start; gap: 0.75rem; }
+
+/* «Por un euro»: el despido */
+.firing .panel { gap: 1.25rem; }
+.firing .script { flex: 1; }
+.firing .script b { color: #b5b49a; }
+.firing .script .keeper b { color: #f0c766; }
+.firing .shot { height: 100%; animation: shot-in 0.9s ease-out both; }
+.firing .stage { background: #081310; }
+.firing .scene-art :is(.item, .coin) { display: none; }
+.firing .scene-art .brow.left { transform: translateY(-3px) rotate(-15deg); }
+.firing .scene-art .brow.right { transform: translateY(-3px) rotate(15deg); }
+.finale-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.finale-actions a { border: 1px solid; padding: 0.4rem 0.8rem; text-decoration: none; }
+.the-end { font-size: 1.25em; font-weight: bold; }
+
+.street-name.shopfront { font-size: 62px; }
+.lit { transition: opacity 0.25s 0.3s; }
+.street[data-shot="sign"] .lit { opacity: 0; }
+.door { transform-origin: 684px 500px; }
+.street[data-shot="leaving"] .door { animation: door 3.6s ease-in-out both; }
+.wanted { opacity: 0; transform-origin: 502px 312px; }
+.street[data-shot="sign"] .wanted { opacity: 1; animation: hang 1.8s 0.9s ease-out both; }
+.street[data-shot="leaving"] .leaver { animation: walk 3.2s 0.4s cubic-bezier(0.35, 0.35, 0.65, 1) both; }
+.leg { transform-origin: 440px 640px; }
+.street[data-shot="leaving"] :is(.leg, .stride) { animation: leg-step 0.64s 0.4s ease-in-out 5; }
+.street[data-shot="leaving"] .leg.other { animation-name: leg-step-other; }
+.street[data-shot="leaving"] .stride { animation-name: bob; }
+.parasol { transform-origin: 584px 70px; transform: rotate(-6deg); }
+.street[data-shot="leaving"] .parasol { transform: rotate(4deg) scaleX(0.1); }
+.street[data-shot="sign"] .parasol { animation: unfold 0.7s 2s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+
+.firing .letter { position: relative; background: #f6f1e6; color: #16191b; padding: 1.4rem 1.3rem 1.6rem; font: 0.9375rem/1.5 "Courier New", Courier, monospace; box-shadow: 0 6px 18px rgb(0 0 0 / 0.45); animation: letter-in 0.7s ease-out both; }
+.firing .letter dl { margin: 0.9rem 0; border-block: 2px dashed #9aa1a5; padding: 0.6rem 0; }
+.firing .letter dl > div { display: flex; justify-content: space-between; gap: 1rem; }
+.firing .letter dd { margin: 0; text-align: right; white-space: nowrap; }
+.firing .letter .sum { font-weight: bold; }
+.firing .letter .sum dd { white-space: normal; }
+.firing .letter div:not(.sum) + .sum { margin-top: 0.5rem; }
+.firing .signed { font: italic 1.75rem/1 "Segoe Script", "Bradley Hand", "Snell Roundhand", cursive; margin-bottom: 1rem; }
+.firing .postscript { font-size: 0.875rem; }
+.firing .stamped { position: absolute; right: 1rem; bottom: 7.4rem; border: 4px double #a5273a; color: #a5273a; padding: 0.1rem 0.5rem; font-size: 1.4rem; font-weight: bold; letter-spacing: 0.1em; transform: rotate(-9deg); animation: stamp 0.25s 0.95s ease-in both; }
+
+/* «Asunto: urgente»: la desinstalación */
+.uninstall .script { flex: 1 0 auto; }
+.uninstall .script b { color: #27647c; }
+.uninstall .script .alvaro b { color: #b8351f; }
+.uninstall .actions a { border: 2px solid #5d5346; border-radius: 4px; padding: 0.35rem 0.7rem; background: #b8351f; color: #fff; font-weight: bold; text-decoration: none; box-shadow: 0 3px 0 #5d5346; }
+.uninstall .record { animation: letter-in 0.6s ease-out both; }
+.uninstall .record dl { margin: 0.4rem 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.3rem 1rem; }
+.uninstall .record dt { max-width: 11rem; font-weight: bold; }
+.uninstall .record dd { margin: 0; }
+.uninstall .record h2 { font-size: 1rem; }
+.uninstall .record ul { list-style: none; padding: 0; }
+.uninstall .record li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; border-top: 1px solid #d8ccb0; padding: 0.3rem 0; }
+
+.uninstall[data-shot]:not([data-shot="idle"]) .office .brow.left { transform: translateY(-3px) rotate(-14deg); }
+.uninstall[data-shot]:not([data-shot="idle"]) .office .brow.right { transform: translateY(-3px) rotate(14deg); }
+.uninstall .office .remedios { transition: filter 2s; }
+.uninstall[data-shot="erase1"] .office .remedios { filter: saturate(0.6); }
+.uninstall:is([data-shot="erase2"], [data-shot="erase3"]) .office .remedios { filter: saturate(0); }
+.uninstall .hole { fill: #101816; opacity: 0; }
+.uninstall .hole[data-on] { opacity: 1; transition: opacity 0.05s linear; }
+.office .dialog { font-size: 21px; fill: #2f2a24; }
+.office .dialog.small { font-size: 18px; }
+.office .dialog.button { font-size: 18px; }
+.office .dialog.light { fill: #fffaf0; }
+.office .dialog.start { text-anchor: start; }
+.office .sent-text { font-size: 30px; fill: #1b6338; letter-spacing: 2px; }
+.office .bar-fill { fill: #d2452d; transform-origin: 350px 474px; transition: transform 2.4s ease-out; }
+.office .pointer { animation: point 1.6s ease-in-out both; }
+.office .yes { transform-origin: 435px 465px; animation: press 0.3s 2.2s ease-in-out; }
+.office .tube { transform-origin: 500px 357px; transform: scale(0); animation: tube-off 0.7s ease-in both; }
+.office .new-mail { animation: new-mail 0.8s steps(1) 3; }
+.office .sent { transform-box: view-box; }
+.office .hand-left, .office .hand-right { animation: tap 0.34s ease-in-out infinite alternate; }
+.office .hand-right { animation-delay: -0.2s; animation-duration: 0.41s; }
+.office .hands { animation: hands-in 0.7s ease-out both; }
+.uninstall[data-shot="sent"] :is(.hand-left, .hand-right) { animation: none; }
+
+@keyframes line-in { from { opacity: 0; transform: translateY(0.6rem); } }
+@keyframes shot-in { from { opacity: 0; } }
+@keyframes letter-in { from { opacity: 0; transform: translateY(3rem) rotate(2deg); } }
+@keyframes stamp { from { opacity: 0; transform: rotate(-20deg) scale(3); } }
+@keyframes door { 0%, 100% { transform: none; } 14%, 60% { transform: scaleX(0.12); } }
+@keyframes walk { 0% { transform: translateX(533px); opacity: 0; } 10% { opacity: 1; } 100% { transform: none; } }
+/* Cada zancada empieza y acaba en reposo, para que al pararse no haya salto. */
+@keyframes leg-step { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes leg-step-other { 25% { transform: rotate(9deg); } 75% { transform: rotate(-9deg); } }
+@keyframes bob { 25% { transform: rotate(-1.5deg) translateY(-6px); } 50% { transform: none; } 75% { transform: rotate(1.5deg) translateY(-6px); } }
+@keyframes unfold { from { transform: rotate(4deg) scaleX(0.1); } }
+@keyframes hang { 0% { opacity: 0; transform: translateY(-40px) rotate(0); } 25% { opacity: 1; transform: rotate(9deg); } 50% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } }
+@keyframes point { from { transform: translate(170px, -120px); } }
+@keyframes press { 50% { transform: scale(0.9); } }
+@keyframes tube-off { 0% { transform: none; } 45% { transform: scaleY(0.012); } 85% { transform: scale(0.6, 0.012); } 100% { transform: scale(0); } }
+@keyframes new-mail { 50% { opacity: 0.35; } }
+@keyframes tap { to { transform: translateY(9px); } }
+@keyframes hands-in { from { transform: translateY(170px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .script p:last-child, .firing :is(.shot, .letter, .stamped), .uninstall .record { animation: none; }
+}
