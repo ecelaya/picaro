@@ -49,7 +49,7 @@ function joinMessages(output: OpenAI.Responses.ResponseOutputItem[]): string {
 let client: OpenAI | undefined;
 const getClient = () => (client ??= new OpenAI({ timeout: TIMEOUT_MS, maxRetries: MAX_ATTEMPTS - 1 }));
 
-export const callLlm: Llm = async ({ systemPrompt, temperature, transcript, tools, output }) => {
+export const callLlm: Llm = async ({ systemPrompt, temperature, maxOutputTokens, transcript, tools, output }) => {
   try {
     const response = await getClient().responses.create({
       model: process.env.LLM_MODEL || "gpt-6-luna",
@@ -77,7 +77,7 @@ export const callLlm: Llm = async ({ systemPrompt, temperature, transcript, tool
         },
       }),
       reasoning: { effort: "none" },
-      max_output_tokens: MAX_OUTPUT_TOKENS,
+      max_output_tokens: maxOutputTokens ?? MAX_OUTPUT_TOKENS,
       store: false,
     });
     return {

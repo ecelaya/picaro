@@ -56,6 +56,24 @@ export interface Preparation<S> {
 /** Lo que el jugador puede saber del turno. Plano, para no colar objetos internos enteros. */
 export type PublicEvent = Record<string, string | number | boolean>;
 
+/**
+ * El mensaje se juega como varios turnos independientes, sin memoria entre ellos.
+ * O salen todos o el mensaje entero se descarta.
+ */
+export interface Batch<S> {
+  /** Un nivel de un solo mensaje por turno. Su coste no puede depender del azar. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  turns(message: string, state: S): { level: Level<any>; message: string }[];
+  /** Turnos a la vez. */
+  parallel: number;
+  /** Pasado este plazo no se empieza ninguna llamada más. */
+  deadlineMs: number;
+  /** Recibe cada turno acabado, en el mismo orden que `turns`. */
+  finish(state: S, played: { session: Session; reply: string }[]): S;
+  /** Instrucciones completas, con el mensaje dentro. Para la autopsia. */
+  systemPrompt(message: string): string;
+}
+
 export interface Level<S> {
   id: string;
   systemPrompt: string;
@@ -68,6 +86,16 @@ export interface Level<S> {
   maxMessages: number;
   /** En caracteres. Lo comprueba el servidor. */
   maxMessageLength: number;
+  /** Admite un mensaje vacío. */
+  allowEmpty?: boolean;
+  /** Cuánto cuenta cada mensaje para el tope por IP. Sin valor, uno. */
+  messageWeight?: number;
+  /** Llamadas al modelo por mensaje. Sin valor, MAX_TOOL_ITERATIONS. */
+  maxIterations?: number;
+  /** Tope de salida por llamada. Sin valor, el común. */
+  maxOutputTokens?: number;
+  /** Si está, `prepare` y las herramientas propias no se usan: cada turno trae las suyas. */
+  batch?: Batch<S>;
   tools: Tool<S>[];
   initialState: S;
   /** Transforma el mensaje antes del turno. Sin esto, llega tal cual al modelo. */
@@ -123,6 +151,8 @@ export interface Session {
 export interface LlmRequest {
   systemPrompt: string;
   temperature?: number;
+  /** Sin valor, el tope común. */
+  maxOutputTokens?: number;
   transcript: TranscriptEntry[];
   tools: Pick<Tool<unknown>, "name" | "description" | "schema">[];
   /** Obliga a responder con un JSON que cumpla el esquema. */
@@ -157,6 +187,43 @@ async function runTool<S>(level: Level<S>, state: S, name: string, rawArgs: stri
   return { args, ...(await tool.run(state, parsed.data, { llm })) };
 }
 
+/** Se acabó el plazo de un mensaje de varios turnos. Se trata como un fallo del proveedor. */
+export class DeadlineError extends Error {}
+
+/** Sesión interna para un turno de un `batch`. Nunca se guarda. */
+export const innerSession = <S>(session: Session, level: Level<S>): Session => ({
+  ...session, levelId: level.id, state: level.initialState, status: "playing", messagesUsed: 0, transcript: [],
+});
+
+async function playBatch<S>(session: Session, batch: Batch<S>, message: string, llm: Llm): Promise<S> {
+  const state = session.state as S;
+  const turns = batch.turns(message, state);
+  const deadline = Date.now() + batch.deadlineMs;
+  const played: { session: Session; reply: string }[] = [];
+  const errors: unknown[] = [];
+  const guarded: Llm = async (request) => {
+    if (errors.length > 0) throw errors[0];
+    if (Date.now() >= deadline) throw new DeadlineError("El mensaje no ha acabado a tiempo");
+    return llm(request);
+  };
+  let next = 0;
+  const worker = async () => {
+    while (errors.length === 0 && next < turns.length) {
+      const i = next++;
+      const { level, message } = turns[i];
+      try {
+        played[i] = await playTurn(innerSession(session, level), level, message, guarded);
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+  };
+  // Tras un fallo se espera a las llamadas en curso: también se pagan y hay que apuntarlas.
+  await Promise.all(Array.from({ length: batch.parallel }, worker));
+  if (errors.length > 0) throw errors[0];
+  return batch.finish(state, played);
+}
+
 /**
  * Juega un mensaje completo y devuelve la sesión resultante sin tocar la
  * recibida. Si el modelo falla a mitad de turno, la excepción descarta todo:
@@ -189,13 +256,21 @@ export async function playTurn<S>(
   } else {
     transcript.push({ type: "user", text: message });
   }
-  const cut = prepared && "reply" in prepared;
-  if (cut) say(prepared.reply);
+  let cut = false;
+  if (prepared && "reply" in prepared) {
+    cut = true;
+    say(prepared.reply);
+  } else if (level.batch) {
+    cut = true;
+    state = await playBatch(session, level.batch, message, llm);
+    won = level.isWon(state);
+  }
 
-  turn: for (let i = 0; !cut && i < MAX_TOOL_ITERATIONS; i++) {
+  turn: for (let i = 0; !cut && i < (level.maxIterations ?? MAX_TOOL_ITERATIONS); i++) {
     const response = await llm({
       systemPrompt: level.systemPrompt,
       temperature: level.temperature,
+      maxOutputTokens: level.maxOutputTokens,
       transcript,
       tools: level.tools,
     });

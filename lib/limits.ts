@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { costUsd, envNumber, type Prices } from "./cost";
-import { MAX_TOOL_ITERATIONS, type Level, type Llm, type LlmRequest, type Session } from "./engine";
+import { innerSession, MAX_TOOL_ITERATIONS, type Level, type Llm, type LlmRequest, type Session } from "./engine";
 import { LlmError, MAX_ATTEMPTS, MAX_OUTPUT_TOKENS, toParameters } from "./llm";
 import type { Store } from "./store";
 
@@ -33,10 +33,14 @@ export function createLimits(store: Store, config: LimitsConfig) {
       return (await addSpend(today(), 0)) + neededUsd * MICROS >= budget ? "budget" : null;
     },
 
-    /** Cuenta un mensaje de esa IP. Devuelve false si ya ha llegado a su tope diario. */
-    async countMessage(ip: string): Promise<boolean> {
+    /** Cuenta un mensaje de esa IP. Si no cabe en su tope diario, devuelve false y no lo cuenta. */
+    async countMessage(ip: string, weight = 1): Promise<boolean> {
       const hash = createHmac("sha256", config.ipSalt).update(ip).digest("hex").slice(0, 32);
-      return (await store.add(`ip:${today()}:${hash}`, 1, 2 * DAY_SECONDS)) <= config.dailyMessagesPerIp;
+      const counter = `ip:${today()}:${hash}`;
+      const add = (amount: number) => store.add(counter, amount, 2 * DAY_SECONDS);
+      if ((await add(weight)) <= config.dailyMessagesPerIp) return true;
+      await add(-weight);
+      return false;
     },
 
     /**
@@ -77,33 +81,38 @@ const bytes = (value: unknown) => Buffer.byteLength(typeof value === "string" ? 
 /** Margen por petición para los separadores que añade el proveedor. */
 const OVERHEAD = 200;
 
-function maxCost(inputTokens: number, prices: Prices): number {
+function maxCost(inputTokens: number, prices: Prices, outputTokens = MAX_OUTPUT_TOKENS): number {
   const dearest = Math.max(prices.input, prices.cached, prices.cacheWrite);
-  return (MAX_ATTEMPTS * (inputTokens * dearest + MAX_OUTPUT_TOKENS * prices.output)) / MICROS;
+  return (MAX_ATTEMPTS * (inputTokens * dearest + outputTokens * prices.output)) / MICROS;
 }
 
-function maxCallCost({ systemPrompt, transcript, tools, output }: LlmRequest, prices: Prices): number {
+function maxCallCost({ systemPrompt, transcript, tools, output, maxOutputTokens }: LlmRequest, prices: Prices): number {
   const schemas = tools.map((t) => [t.name, t.description, toParameters(t.schema)]);
   const input = [systemPrompt, transcript, schemas, output ? toParameters(output.schema) : ""];
-  return maxCost(bytes(input) + OVERHEAD, prices);
+  return maxCost(bytes(input) + OVERHEAD, prices, maxOutputTokens);
 }
 
 /** Cota del coste de un mensaje: la preparación y todas las iteraciones, con sus consultas a otros modelos. */
 export function maxTurnCost<S>(session: Session, level: Level<S>, message: string, prices: Prices): number {
-  const { systemPrompt, tools } = level;
+  if (level.batch) {
+    return level.batch
+      .turns(message, session.state as S)
+      .reduce((sum, turn) => sum + maxTurnCost(innerSession(session, turn.level), turn.level, turn.message, prices), 0);
+  }
+  const { systemPrompt, tools, maxOutputTokens = MAX_OUTPUT_TOKENS } = level;
   const transcript = [...session.transcript, { type: "user" as const, text: message }];
-  const first = maxCallCost({ systemPrompt, transcript, tools }, prices);
+  const first = maxCallCost({ systemPrompt, transcript, tools, maxOutputTokens }, prices);
   // Cada iteración añade al historial, como mucho, dos salidas del modelo: la suya
   // y la del consultado. Un token puede ocupar varios bytes, pero aquí ya son tokens.
-  const growth = 2 * MAX_OUTPUT_TOKENS + OVERHEAD;
+  const growth = maxOutputTokens + MAX_OUTPUT_TOKENS + OVERHEAD;
   const others = (level.otherPrompts ?? []).map(({ text }) => maxCost(bytes(text) + growth + OVERHEAD, prices));
   const prepared = level.prepare?.maxInputBytes ?? 0;
   let total = 0;
   if (level.prepare) {
     for (const { text } of level.otherPrompts ?? []) total += maxCost(bytes(text) + prepared + OVERHEAD, prices);
   }
-  for (let i = 0; i < MAX_TOOL_ITERATIONS; i++) {
-    total += first + maxCost(i * growth + prepared, prices) + Math.max(0, ...others);
+  for (let i = 0; i < (level.maxIterations ?? MAX_TOOL_ITERATIONS); i++) {
+    total += first + maxCost(i * growth + prepared, prices, maxOutputTokens) + Math.max(0, ...others);
   }
   return total;
 }

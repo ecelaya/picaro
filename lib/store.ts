@@ -4,6 +4,8 @@ import type { Session, TranscriptEntry } from "./engine";
 /** Copia de una partida para el informe. No lleva nada que identifique al jugador. */
 export interface ArchivedGame extends Pick<Session, "id" | "gameId" | "levelId" | "status" | "messagesUsed"> {
   transcript: ArchivedEntry[];
+  /** Resultado de los turnos internos, en los niveles que se juegan así. */
+  state?: unknown;
   /** Modelo que contestó el último mensaje. */
   model: string;
   /** Las partidas de desarrollo comparten base de datos con las reales. */

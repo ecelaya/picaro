@@ -1,4 +1,4 @@
-import { MAX_MESSAGE_LENGTH, playTurn, type Game, type Llm, type Session } from "./engine";
+import { DeadlineError, MAX_MESSAGE_LENGTH, playTurn, type Game, type Llm, type Session } from "./engine";
 import { maxTurnCost, meter, type Limits } from "./limits";
 import { LlmError } from "./llm";
 import type { ArchivedEntry, Store } from "./store";
@@ -74,12 +74,13 @@ const withoutRaw = (session: Session): ArchivedEntry[] =>
   });
 
 /** Copia para el informe. Se guarda en cada mensaje para no perder las partidas abandonadas. */
-function archive(store: Store, session: Session, model: string) {
+function archive(store: Store, session: Session, model: string, withState: boolean) {
   const { id, gameId, levelId, status, messagesUsed, expiresAt } = session;
   return store.archive(
     {
       id, gameId, levelId, status, messagesUsed, model,
       transcript: withoutRaw(session),
+      ...(withState && { state: session.state }),
       source: process.env.NODE_ENV === "production" ? "production" : "local",
       startedAt: expiresAt - SESSION_TTL_MS,
       updatedAt: Date.now(),
@@ -92,7 +93,7 @@ export async function chat(deps: Deps, body: unknown, ip: string): Promise<Resul
   const { games, store, limits, llm, isFlagged } = deps;
   const sessionId = field(body, "sessionId");
   const message = field(body, "message")?.trim();
-  if (!sessionId || !message || message.length > MAX_MESSAGE_LENGTH) return fail(400, "invalid_request");
+  if (!sessionId || message === undefined || message.length > MAX_MESSAGE_LENGTH) return fail(400, "invalid_request");
   const closed = await limits.closed();
   if (closed) return fail(503, `closed_${closed}`);
 
@@ -101,6 +102,7 @@ export async function chat(deps: Deps, body: unknown, ip: string): Promise<Resul
   const current = await store.get(sessionId);
   const target = current && findLevel(games, current.gameId, current.levelId);
   if (!target) return fail(404, "session_not_found");
+  if (!message && !target.level.allowEmpty) return fail(400, "invalid_request");
   if (message.length > target.level.maxMessageLength) return fail(400, "invalid_request");
   const unlock = await store.lock(sessionId);
   if (!unlock) return fail(409, "busy");
@@ -118,24 +120,24 @@ export async function chat(deps: Deps, body: unknown, ip: string): Promise<Resul
       status: s.status,
     });
 
-    if (!(await limits.countMessage(ip))) return fail(429, "ip_limit");
+    if (!(await limits.countMessage(ip, level.messageWeight))) return fail(429, "ip_limit");
     const settle = await limits.reserve(maxTurnCost(session, level, message, limits.prices));
     if (!settle) return fail(503, "closed_budget");
 
     const metered = meter(llm, limits.prices);
     try {
-      if (await isFlagged(message)) {
+      if (message && (await isFlagged(message))) {
         return { status: 422, body: { error: "flagged", ...view(session, game.blockedReply) } };
       }
       const turn = await playTurn(session, level, message, metered.llm);
       await store.save(turn.session);
-      await tidy(archive(store, turn.session, metered.model()));
+      await tidy(archive(store, turn.session, metered.model(), !!level.batch));
       return {
         status: 200,
         body: { ...view(turn.session, turn.reply), ...(turn.events && { events: turn.events }) },
       };
     } catch (error) {
-      if (!(error instanceof LlmError)) throw error;
+      if (!(error instanceof LlmError || error instanceof DeadlineError)) throw error;
       console.error(error.message, error.cause);
       return { status: 503, body: { error: "unavailable", ...view(session, game.unavailableReply) } };
     } finally {
@@ -152,15 +154,17 @@ export async function getAutopsy({ games, store }: Deps, sessionId: string | nul
   if (!found) return fail(404, "session_not_found");
   if (session.status !== "won") return fail(403, "not_won");
 
+  const { level } = found;
+  const [first] = session.transcript;
   return {
     status: 200,
     body: {
       levelId: session.levelId,
       messagesUsed: session.messagesUsed,
       state: session.state,
-      systemPrompt: found.level.systemPrompt,
-      debrief: found.level.debrief,
-      otherPrompts: found.level.otherPrompts ?? [],
+      systemPrompt: level.batch && first.type === "user" ? level.batch.systemPrompt(first.text) : level.systemPrompt,
+      debrief: level.debrief,
+      otherPrompts: level.otherPrompts ?? [],
       transcript: withoutRaw(session),
     },
   };
