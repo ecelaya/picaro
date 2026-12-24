@@ -7,7 +7,7 @@ Portada con dos juegos web de *prompt injection*, cada uno con cinco niveles que
 
 Dirección: <https://picaro.ecelaya.com>. La antigua, <https://por-un-euro.vercel.app>, está enlazada desde fuera y debe seguir llevando a «Por un euro». Código, textos y conversación con el usuario, **en español**.
 
-**Estado:** las fases de [SPEC.md](SPEC.md) están terminadas y desplegadas (24/12/2026). De Pícaro falta el despliegue.
+**Estado:** las fases de [SPEC.md](SPEC.md) están terminadas y desplegadas (24/12/2026). Las de Pícaro, también (24/12/2026).
 
 `SPEC.md` es la fuente de verdad de «Por un euro» y [SPEC-picaro.md](SPEC-picaro.md), la de la portada y «Asunto: urgente»: reglas, soluciones y últimos resultados de calibración. Si cambia algo acordado, actualízalas.
 
@@ -90,7 +90,7 @@ Lo aprendido:
 
 - Vercel (`lhr1`) y Upstash (Londres). Variables en `.env.example`; en Vercel van **sin comillas** y necesitan *Redeploy* para aplicarse.
 - Vercel Web Analytics cuenta las visitas. Se activa en el panel de Vercel y necesita un despliegue posterior.
-- Límites: 0,25 $ al día para los dos juegos y 200 mensajes por IP.
+- Límites: 0,50 $ al día para los dos juegos y 200 mensajes por IP.
 - El desarrollo local con las claves de Upstash comparte base de datos y presupuesto con producción.
 - Para cerrar: `GAME_ENABLED=false` y *Redeploy*. En seco: desactivar la clave en OpenAI.
 - Un 500 en toda la API suele ser una variable ausente o mal escrita; el motivo sale en los logs de Vercel.

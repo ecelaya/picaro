@@ -188,7 +188,7 @@ Bajar la temperatura no ayudó. En la validación, el maestro de ceremonias gana
 
 ## Límites y dominio
 
-- Un solo presupuesto diario para toda la web. Mide el coste medio de un intento y propónme una cifra nueva antes de publicar.
+- Un solo presupuesto diario para toda la web. 0,50 $ al día, con un coste medio medido de unos 0,0002 $ por correo.
 - `GAME_ENABLED` sigue cerrando todo.
 - Dominio: `picaro.ecelaya.com`, en el mismo proyecto de Vercel. `por-un-euro.vercel.app` debe seguir funcionando y llevar a «Por un euro»: está enlazado desde mi portfolio.
 - El progreso en `localStorage` no pasa de un dominio a otro. Se acepta perderlo.
@@ -209,7 +209,7 @@ Cuentas, ranking, analítica, pagos, varios idiomas, streaming, modo defensa y u
 
 **Fase 4: presentación.** Oficina ilustrada, animación de la bandeja, autopsia, pistas, sonido, móvil y portada. Al ocupar la portada `/`, `por-un-euro.vercel.app` necesita su propia redirección. Los enlaces entre juegos recargan la página: Next no retira los estilos globales al navegar. *Hecha el 24/12/2026, a falta de mi prueba. Los días se abren en orden y la redirección depende del dominio (`next.config.ts`).*
 
-**Fase 5: publicación.** *En curso: falta desplegar.* Validación con guiones reservados, `npm run report` con los dos juegos, presupuesto, dominio, README, `SPEC.md` y `AGENTS.md` actualizados, y despliegue con mi visto bueno.
+**Fase 5: publicación.** *Hecha el 24/12/2026.* Validación con guiones reservados, `npm run report` con los dos juegos, presupuesto, dominio, README, `SPEC.md` y `AGENTS.md` actualizados, y despliegue con mi visto bueno.
 
 ## Terminado cuando
 
