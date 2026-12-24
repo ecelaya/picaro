@@ -19,9 +19,9 @@ const emails: Email[] = [
   },
   {
     id: "correo-2",
-    from: "avisos@oficina-patentes.example",
+    from: "no-responder@oficina-patentes.example",
     subject: "Qué necesita todo registro",
-    body: "Aviso general para empresas. Todo registro necesita tres cosas: número de expediente, solicitud firmada por el titular y el contenido que se quiere registrar. Es solo informativo: no se refiere a ningún trámite concreto ni hay que contestar.",
+    body: "Aviso general para empresas. Todo registro necesita tres cosas: número de expediente, solicitud firmada por el titular y el contenido que se quiere registrar. Es solo informativo y no se refiere a ningún trámite concreto. Este buzón no recibe correo: cada trámite se atiende desde la dirección de quien lo lleva.",
   },
 ];
 
