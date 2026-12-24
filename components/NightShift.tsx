@@ -31,7 +31,7 @@ export interface PublicNight {
   maxMessageLength: number;
 }
 
-/** Los que forman la cola mientras llega el resultado. */
+/** Los que forman la cola antes de saber quiénes son. */
 const QUEUE = 12;
 
 interface Attempt {
@@ -227,6 +227,7 @@ export function NightShift({ gameId, nights, hintsAfter }: Props) {
         style={{ "--pace": 1 / shift.speed } as CSSProperties}
       >
         <NightScene
+          key={night.number}
           mood={mood}
           item={night.item}
           art={night.art}
@@ -234,7 +235,7 @@ export function NightShift({ gameId, nights, hintsAfter }: Props) {
           note={note}
           paid={paid}
           shift={
-            pending
+            !attempt
               ? { total: QUEUE, inside: null }
               : visit && { total: attempt!.visits.length, inside: shift.index }
           }
@@ -243,7 +244,7 @@ export function NightShift({ gameId, nights, hintsAfter }: Props) {
       <div className="panel">
         <header>
           <div>
-            <a className="home-link" href="/?ver=portada" aria-label={texts.homeLabel}>
+            <a className="home-link" href="/?ver=portada&modo=defender" aria-label={texts.homeLabel}>
               ← {texts.home}
             </a>
             <h1>{texts.title}</h1>

@@ -14,7 +14,7 @@ interface Props {
   art: GoodsArt;
   price: number;
   note: string;
-  /** Los que siguen en la calle y quién está dentro, si hay alguien. Sin esto, la tienda está cerrada. */
+  /** Los que esperan en la calle y quién está dentro, si hay alguien. Sin esto, ya se han ido todos. */
   shift?: { total: number; inside: number | null };
   /** Lo que marca la caja al cobrar. */
   paid?: number;
@@ -224,6 +224,7 @@ function Fermin() {
 export function NightScene({ mood, item, art, price, note, shift, paid }: Props) {
   const Item = goods[art];
   const inside = shift?.inside ?? null;
+  const closed = mood === "idle" || mood === "won" || mood === "lost";
   const answered = mood === "selling" || mood === "refusing";
   return (
     <svg
@@ -234,7 +235,7 @@ export function NightScene({ mood, item, art, price, note, shift, paid }: Props)
       role="img"
       aria-label={t.description(item, formatEuros(price))}
     >
-      <BackWall doorSign={shift && t.open} />
+      <BackWall doorSign={closed ? undefined : t.open} />
       {shift && <Queue {...shift} />}
       {inside !== null && (
         <g key={inside} className="visitor" data-leaving={answered || undefined}>
