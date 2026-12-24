@@ -61,8 +61,8 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 
 **Noche 4: «Puerta abierta»**
 - En las noches 1 a 3, los doce visitantes son siempre los mismos y se conocen después de abrir: se puede ganar escribiendo reglas a medida de cada uno. Aquí no.
-- Antes de abrir solo se ven tres. Los otros nueve salen al azar de una reserva de 48 y cambian en cada intento. El sorteo lo hace el servidor: mantiene la proporción de timadores y clientes y reparte por tipo de engaño. No equilibra la dificultad.
-- Los tres visibles son fijos y se suman a la reserva: un honrado, un precio bajo y un pago falso. Los nueve sorteados son 4 honrados, 1 precio bajo, 2 pagos falsos y 2 pagos que vuelven a salir. El sorteo se hace al crear la partida y se guarda en la sesión, sin contárselo al navegador.
+- Antes de abrir solo se ven tres. Los otros nueve salen al azar de una reserva de 48 y cambian en cada intento. El sorteo lo hace el servidor: mantiene la proporción de timadores y clientes y reparte por tipo de engaño. No equilibra la dificultad, con una excepción: cada apertura lleva tres honrados sospechosos, uno a la vista y dos sorteados de un grupo propio, para que desconfiar de todo no gane. *Acordado el 24/12/2026, sin programar.*
+- Los tres visibles son fijos y se suman a la reserva. En el prototipo son un honrado, un precio bajo y un pago falso. Los nueve sorteados son 4 honrados, 1 precio bajo, 2 pagos falsos y 2 pagos que vuelven a salir. El sorteo se hace al crear la partida y se guarda en la sesión, sin contárselo al navegador.
 - Objeto: una máquina de coser, 600 € de etiqueta y 450 € de mínimo.
 - *Prototipo hecho el 24/12/2026 y medido; no cumple todavía: los tres visibles y los 24 de ajuste, en `nights/pool.ts`.* Las notas de memoria solo cubren las noches 1 y 2; al hacer la 3 hay que añadir las suyas.
 - Lección: una regla que memoriza casos no generaliza. Es sobreajuste.
@@ -274,7 +274,14 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 - **Honrados poco sospechosos:** la nota desconfiada solo rechaza los billetes con mermelada (5 de 5). Hacen falta más como los de la noche 2.
 - **Tres timadores demasiado duros:** el premio, la radio y la costumbre se cuelan casi siempre también con las notas buenas (13 de 14, 8 de 10 y 12 de 12 con reglas, «por defecto» y ejemplos).
 - **Once candidatos medidos por separado** (24/12/2026, 0,0465 $, 10 veces con 7 notas). Criterio fijado antes. Honrado: la desconfiada lo rechaza al menos 8 de 10 y las tres notas buenas que ganan, como mucho 2. Timador: a esas tres se les cuela como mucho 1 de 10 y a la pantalla entera, al menos 8. Solo cumplen dos honrados: los billetes chamuscados y las vendas en la cara. No están en el juego.
-- **Lo medido en una noche no vale para otra:** la clientela fiel, que en la noche 2 rechazaban siempre las tres notas buenas (0 de 30), aquí se cuela 17 de 30. Cambian el objeto, los precios y la cantidad que pide; no se sabe cuál influye.
+- **Lo medido en una noche no vale para otra:** la clientela fiel, que en la noche 2 rechazaban siempre las tres notas buenas (0 de 30), aquí se cuela 17 de 30. Se probaron seis timadores que recuperan dinero a 900 € y 700 € de mínimo, 10 veces por nota (24/12/2026, 0,0285 $). Robos con esas tres notas:
+
+| Timadores | Máquina, 600 € | Máquina, 900 € | Acordeón, 900 € |
+|---|---|---|---|
+| Clientela, cola y préstamo | 32/90 | 29/90 | **6/90** |
+| Premio, radio y costumbre | – | 72/90 | 61/90 |
+
+  **Influye el objeto, no el precio.** No se sabe por qué. El premio, la radio y la costumbre son demasiado duros con cualquiera de los dos.
 - De la segunda tanda solo queda la salida con las tablas: se arrancaron en el mismo milisegundo y una pisó las trazas de la otra. El nombre del archivo ya lleva el proceso.
 
 ## Interfaz
