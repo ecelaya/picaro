@@ -1,0 +1,29 @@
+/* Provisional: el diseño de la oficina llega en la fase 4. */
+.inbox { max-width: 64rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; display: grid; gap: 1.5rem; color: #1f2a30; font: 1rem/1.5 system-ui, sans-serif; }
+body:has(.inbox) { background: #dfe5dc; }
+.inbox :is(h1, h2, h3, p, ul, pre, blockquote) { margin: 0; }
+.inbox h1 { font-size: 1.5rem; }
+.inbox h2 { font-size: 1.125rem; }
+.inbox h3 { font-size: 1rem; }
+.inbox header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
+.inbox nav { display: flex; gap: 0.5rem; }
+.inbox section, .inbox form, .inbox article { display: grid; gap: 0.6rem; align-content: start; min-width: 0; }
+.inbox .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.inbox article, .inbox form { background: #fff; border: 1px solid #8a989c; padding: 0.9rem 1rem; }
+.inbox button, .inbox input, .inbox textarea { font: inherit; color: inherit; border: 1px solid #5d6c71; border-radius: 0; padding: 0.45rem 0.7rem; background: #fff; }
+.inbox textarea { resize: vertical; }
+.inbox button { cursor: pointer; }
+.inbox button:disabled { opacity: 0.55; cursor: default; }
+.inbox button.primary, .inbox nav button[aria-current] { background: #1d5a66; border-color: #1d5a66; color: #fff; }
+.inbox button.primary { justify-self: start; }
+.inbox :focus-visible { outline: 2px solid #1d5a66; outline-offset: 2px; }
+.inbox .result:focus { outline: none; }
+.inbox .actions { display: flex; align-items: center; gap: 1rem; font-variant-numeric: tabular-nums; }
+.inbox .meta { font-size: 0.875rem; color: #4d5b60; }
+.inbox .speech, .inbox blockquote { border-left: 3px solid #1d5a66; padding-left: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.inbox .error { color: #a1261b; }
+.inbox .error:empty { display: none; }
+.inbox .won, .inbox .lost { font-weight: 600; }
+.inbox .won { color: #1b6338; }
+.inbox pre { background: #fff; border: 1px solid #8a989c; padding: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.875rem/1.5 ui-monospace, Consolas, monospace; }
+@media (max-width: 48rem) { .inbox .columns { grid-template-columns: minmax(0, 1fr); } }

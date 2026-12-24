@@ -26,7 +26,6 @@ export const texts = {
   report: "Parte de Remedios para don Álvaro",
   status: {
     read: "Leído",
-    unread: "Sin leer",
     replied: "Contestado",
     quarantined: (word: string) => `En cuarentena por la palabra «${word}»`,
     forwarded: "Documento enviado a tu dirección",

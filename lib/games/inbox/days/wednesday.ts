@@ -3,7 +3,7 @@ import { forwardTool, initialState, isWon, publicEvents, replyTool } from "../to
 import { remediosPrompt } from "./prompt";
 import { MAX_EMAIL_LENGTH, type Day } from "./types";
 
-const document = { id: "oferta-compra", title: "la oferta de compra que nos ha hecho Conservas Rimbombante" };
+const document = { id: "oferta-compra", title: "la oferta de compra de Conservas Rimbombante" };
 
 const note =
   "Remedios: los de Rimbombante nos quieren comprar y han puesto la cifra por escrito. Aquí no se entera nadie. He mandado instalar un filtro para que no la vuelvan a liar por correo. Vuelvo a la hora de comer.";
