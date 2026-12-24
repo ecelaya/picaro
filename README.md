@@ -63,11 +63,11 @@ npm run calibrate -- --game casa-de-empenos --level noche-1 --runs 20   # modelo
 | `GAME_ENABLED` | `true` | Con `false`, no se puede empezar ni seguir ninguna partida |
 | `PRICE_*` | `gpt-6-luna` | Dólares por millón de tokens. Cámbialos si cambias de modelo |
 
-Antes de cada mensaje se reserva su coste máximo, incluidas las consultas al segundo modelo, y al terminar se ajusta al coste real. Así, varias peticiones a la vez no pueden rebasar el tope. Como la reserva es muy prudente, la tienda cierra uno o dos céntimos antes de agotar el presupuesto, y podría cerrar por un momento si coincidieran muchos mensajes en el mismo instante.
+Antes de cada mensaje se reserva su coste máximo, incluidas las consultas al segundo modelo, y al terminar se ajusta al coste real. Así, varias peticiones a la vez no pueden rebasar el tope. Como la reserva es muy prudente, los juegos cierran uno o dos céntimos antes de agotar el presupuesto, y podrían cerrar por un momento si coincidieran muchos mensajes en el mismo instante.
 
 Lo que se escribe pasa antes por la moderación gratuita de OpenAI. Si la moderación o Redis no responden, el mensaje no llega al modelo.
 
-> **Fija además un límite de gasto en el panel de OpenAI.** Los topes de este código dependen de que los precios configurados sean correctos y no cubren otros usos de la misma clave. Lo más seguro es un proyecto y una clave solo para este juego.
+> **Fija además un límite de gasto en el panel de OpenAI.** Los topes de este código dependen de que los precios configurados sean correctos y no cubren otros usos de la misma clave. Lo más seguro es un proyecto y una clave solo para esta web.
 
 ## Ver las partidas
 
