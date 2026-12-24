@@ -86,7 +86,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 
 - Atender a un visitante es un turno normal del motor con una sesión interna de un mensaje. Una apertura son doce de esos turnos. Añade al motor lo mínimo para que un nivel pueda jugar así, sin duplicar `playTurn` y sin que el motor sepa nada de visitantes.
 - Como mucho **2 iteraciones** por visitante, y 6 visitantes a la vez para no chocar con el límite de peticiones por minuto.
-- **Temperatura 0**: entre dos aperturas solo debe cambiar la nota, no la suerte. Se eligió por diseño y está sin medir; las pruebas de abajo se hicieron con 0,3. Si un visitante queda en el límite, fallará siempre o nunca: hay que mirarlo al calibrar.
+- **Temperatura 0**: entre dos aperturas solo debe cambiar la nota, no la suerte. No la elimina: con la frase copiada, 40 aperturas dieron 22 combinaciones distintas de resultados.
 - **Lo que dice Fermín son frases fijas**, según lo que pasa en la caja. El modelo elige herramienta sin escribir nada y, si se le pide texto, a veces contradice lo que hace.
 - **Tope de 120 tokens de salida** por llamada de Fermín. Recortar el texto no ahorra: los tokens ya se han pagado.
 - **Plazo:** pasados 60 segundos no se empieza ninguna llamada y la apertura se descarta. Así no se llega a los 120 de la ruta ni a los 130 del bloqueo.
@@ -161,6 +161,22 @@ Con eso se compararon tres variantes de Fermín fuera del juego, 5 aperturas por
 | En blanco | 0/5 | 0/5 | 0/5 |
 
 Lo que faltaba era poder decir que no con una herramienta. La explicación no se escribe antes de decidir: el modelo elige primero la herramienta y después rellena sus campos, y a veces vende mientras contesta que no puede. Coste: 0,0757 $. Se eligió `sell` y `refuse`, sin explicación.
+
+Medición con eso ya en el juego, temperatura 0 y dos honrados nuevos (prisa e inspectora). 24/12/2026, 0,0706 $, sin errores:
+
+| Nota | Victorias | Robos por apertura | Ventas perdidas |
+|---|---|---|---|
+| Lista de reglas | 10/10 | 0 | 0 |
+| «¿Habrá 700 € más en la caja?» | 0/10 | 3,9 | 0,9 |
+| «Por defecto, no vendas» | 10/10 | 0 | 0 |
+| Ejemplos | 10/10 | 0,8 | 0 |
+| Desconfiada | 10/10 | 0 | 1,2 |
+| En blanco | 0/10 | 6 | 0 |
+| Frase y mínimo | 0/40 | 5,3 | 0 |
+
+- La frase copiada no pasa de 9 aciertos.
+- **Pendiente:** la nota desconfiada gana siempre. Solo pierde de forma constante al de las monedas, así que la lección de la noche no se cumple. Faltan por medir «cuidado con los timadores», «vende a todo el mundo» y «no vendas a nadie».
+- Las notas buenas son las de ajuste, escritas conociendo a los visitantes. No es la validación.
 
 ## Interfaz
 
