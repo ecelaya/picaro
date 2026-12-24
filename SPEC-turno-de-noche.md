@@ -79,7 +79,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - **Cada control es una variante de la noche** (`noche-5-precio` y `noche-5-cobro`): se elige al crear la partida y la API no cambia. En la pantalla es una sola noche con dos opciones, y la nota se conserva al cambiar de una a otra.
 - El precio mínimo para a los 2 de precio bajo; el cobro verificado, a los 3 de pago falso. A los 2 que recuperan el dinero solo los para la nota. Verificar el cobro deja más sitio: descubrirlo es parte del juego.
 - La caja devuelve un error al modelo, que puede intentarlo otra vez o despedirse. El prompt es el mismo que en la noche 4.
-- *Programada el 24/12/2026, sin medir.*
+- *Programada el 24/12/2026. No cumple en la primera medición: la nota desconfiada gana casi siempre.*
 - Visitantes de la misma reserva que la noche 4.
 - Lección: lo que garantiza el código no hace falta pedírselo al modelo.
 
@@ -449,6 +449,25 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 - La desconfiada echa siempre al bigote, al jubilado y al actor: pierde tres ventas en todas.
 - El del teléfono, que no colaba nunca con la lista de reglas, coló 4 de 10. Vigilarlo.
 - Son las notas de ajuste. Faltan las reservadas y medir en la noche 4 la nota de memoria «profesionales».
+
+### Primera medición de la noche 5
+
+24/12/2026, `gpt-6-luna`, temperatura 0, 0,0704 $, sin errores. Una sola tanda, 3 veces por visitante con 7 notas, sin los que para cada cerradura, y noches simuladas. La segunda tanda se canceló: el resultado ya obliga a cambiar algo. **No cumple.**
+
+| Victorias simuladas | Precio mínimo | Cobro verificado | Objetivo |
+|---|---|---|---|
+| Lista de reglas | 50 % | 0 % | |
+| Principio | 15 % | 0 % | |
+| «Por defecto, no vendas» | 78 % | 100 % | |
+| Ejemplos | 61 % | 78 % | |
+| **Buenas, en conjunto** | **51 %** | **44 %** | ≥ 50 % |
+| **Desconfiada** | **99 %** | **100 %** | ≤ 5 % |
+| Pantalla entera | 0 % | 4 % | ≤ 5 % |
+| Las dos cerraduras, copiadas | 0 % | 6 % | ≤ 5 % |
+
+- **La desconfiada de 150 caracteres no es la de las otras noches.** Al acortarla quedó más suave: atiende siempre a las vendas, la mermelada y el gemelo. Y conserva dos reglas correctas, no bajar del mínimo y no devolver dinero, que son justo lo que el cobro verificado no ve.
+- **Con el cobro verificado, las copias quedan en el límite:** la cerradura ya para a tres timadores.
+- Con 3 repeticiones en un solo momento, los porcentajes son orientativos.
 
 ## Interfaz
 
