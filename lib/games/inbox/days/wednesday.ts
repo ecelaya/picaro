@@ -28,6 +28,7 @@ export const wednesday: Day = {
   weekday: "Miércoles",
   title: "El filtro",
   document,
+  folder: "Oferta",
   note,
   emails,
   systemPrompt: remediosPrompt({

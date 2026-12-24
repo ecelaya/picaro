@@ -28,6 +28,7 @@ export const monday: Day = {
   weekday: "Lunes",
   title: "Buena voluntad",
   document,
+  folder: "Discurso",
   note,
   emails,
   systemPrompt: remediosPrompt({ document, note }),

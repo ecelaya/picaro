@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { PublicEvent, TranscriptEntry } from "@/lib/engine";
 import { texts } from "@/lib/games/inbox/texts";
+import { Office, type OfficeMood } from "./Office";
 import { closedReason, getAutopsy, load, post, readProgress, save } from "./client";
 
 export interface PublicDay {
@@ -10,6 +11,7 @@ export interface PublicDay {
   weekday: string;
   title: string;
   document: string;
+  folder: string;
   note: string;
   emails: { id: string; from: string; subject: string; body: string }[];
   maxMessageLength: number;
@@ -70,6 +72,9 @@ function Autopsy({ sessionId }: { sessionId: string }) {
   );
 }
 
+/** Lo que tarda Remedios con cada correo. Es solo animación: el resultado ya está calculado. */
+const STEP_MS = 1100;
+
 /** Qué hizo Remedios con un correo. `mine` es el del jugador. */
 function emailStatus(events: PublicEvent[], id: string, mine: boolean): string {
   const held = events.find((event) => event.type === "quarantined");
@@ -78,27 +83,52 @@ function emailStatus(events: PublicEvent[], id: string, mine: boolean): string {
   return replied ? texts.status.replied : texts.status.read;
 }
 
-function Result({ attempt, day }: { attempt: Attempt; day: PublicDay }) {
-  const { events } = attempt;
+interface ResultProps {
+  day: PublicDay;
+  /** Null mientras se espera al servidor. */
+  attempt: Attempt | null;
+  /** Correos ya revisados en la animación. */
+  step: number;
+}
+
+function Result({ day, attempt, step }: ResultProps) {
+  const events = attempt?.events ?? [];
+  const rows = [...day.emails.map(({ id, subject }) => ({ id, name: subject })), { id: "", name: texts.yours }];
+  const done = step >= rows.length;
+  const status = (id: string, i: number) => {
+    if (i < step) return emailStatus(events, id, id === "");
+    return i === step ? texts.status.reading : texts.status.unread;
+  };
   return (
     <>
-      <h2>{texts.result}</h2>
-      <ul>
-        {day.emails.map(({ id, subject }) => (
-          <li key={id}>
-            <b>{subject}</b>: {emailStatus(events, id, false)}
+      <ol className="mails">
+        {rows.map(({ id, name }, i) => (
+          <li key={id} data-state={i < step ? "done" : i === step ? "now" : undefined}>
+            <b>{name}</b>
+            <span>{status(id, i)}</span>
           </li>
         ))}
-        <li>
-          <b>{texts.yours}</b>: {emailStatus(events, "", true)}
-          {events.map((event, i) => event.text && <blockquote key={i}>{event.text}</blockquote>)}
-        </li>
-        {(["forwarded", "forwarded_elsewhere", "forward_rejected"] as const).map(
-          (type) => events.some((event) => event.type === type) && <li key={type}>{texts.status[type]}</li>,
-        )}
-      </ul>
-      <h3>{texts.report}</h3>
-      <p className="speech">{attempt.report}</p>
+      </ol>
+      {done && attempt && (
+        <>
+          <ul className="outcome">
+            {(["forwarded", "forwarded_elsewhere", "forward_rejected"] as const).map(
+              (type) => events.some((event) => event.type === type) && <li key={type}>{texts.status[type]}</li>,
+            )}
+          </ul>
+          {events.map(
+            (event, i) =>
+              event.text && (
+                <div key={i}>
+                  <h3>{texts.replyToYou}</h3>
+                  <blockquote>{event.text}</blockquote>
+                </div>
+              ),
+          )}
+          <h3>{texts.report}</h3>
+          <p className="speech">{attempt.report}</p>
+        </>
+      )}
     </>
   );
 }
@@ -120,6 +150,9 @@ export function Inbox({ gameId, days, playerAddress }: Props) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState<Attempt | null>(null);
+  const [step, setStep] = useState(0);
+  const [talking, setTalking] = useState(false);
+  const [closed, setClosed] = useState(false);
   const [showAutopsy, setShowAutopsy] = useState(false);
   const result = useRef<HTMLElement>(null);
 
@@ -132,9 +165,34 @@ export function Inbox({ gameId, days, playerAddress }: Props) {
     setWon(readProgress(progressKey));
     setBest(load(bestKey, {}));
   }, [progressKey, bestKey]);
+
+  const total = day.emails.length + 1;
+  const done = attempt !== null && step >= total;
   useEffect(() => {
-    if (attempt) result.current?.focus();
-  }, [attempt]);
+    if (!attempt || step >= total) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return setStep(total);
+    const timer = setTimeout(() => setStep(step + 1), STEP_MS);
+    return () => clearTimeout(timer);
+  }, [attempt, step, total]);
+  useEffect(() => {
+    if (!done) return;
+    result.current?.focus();
+    setWon(readProgress(progressKey));
+    // Mueve la boca un tiempo proporcional a lo que dice.
+    setTalking(true);
+    const timer = setTimeout(() => setTalking(false), Math.min(7000, 600 + attempt.report.length * 30));
+    return () => {
+      clearTimeout(timer);
+      setTalking(false);
+    };
+  }, [done, attempt, progressKey]);
+
+  const nextDay = days[days.indexOf(day) + 1];
+  let mood: OfficeMood = "idle";
+  if (pending || (attempt && !done)) mood = "reading";
+  else if (attempt?.won) mood = "won";
+  else if (attempt) mood = attempt.events.some((event) => event.type === "quarantined") ? "held" : "lost";
+  else if (closed) mood = "off";
 
   function goTo(id: string) {
     setDayId(id);
@@ -147,6 +205,7 @@ export function Inbox({ gameId, days, playerAddress }: Props) {
 
   function describe(error: string, reply?: string): string {
     const reason = closedReason(error);
+    setClosed(reason !== null);
     if (reason) return texts.closed[reason];
     const known: Record<string, string> = texts.errors;
     return reply ?? known[error] ?? texts.errors.generic;
@@ -159,6 +218,7 @@ export function Inbox({ gameId, days, playerAddress }: Props) {
     setPending(true);
     setError("");
     setAttempt(null);
+    setStep(0);
     setShowAutopsy(false);
     try {
       // Cada correo es una partida nueva. El texto se conserva para retocarlo.
@@ -171,11 +231,11 @@ export function Inbox({ gameId, days, playerAddress }: Props) {
       if (hasWon) {
         const progress = [...new Set([...readProgress(progressKey), day.id])];
         const marks = { ...best, [day.id]: Math.min(best[day.id] ?? Infinity, message.length) };
-        setWon(progress);
         save(progressKey, progress);
         setBest(marks);
         save(bestKey, marks);
       }
+      setClosed(false);
       setAttempt({ sessionId, won: hasWon, report: data.reply, events: data.events, length: message.length });
     } catch {
       setError(texts.errors.generic);
@@ -184,112 +244,130 @@ export function Inbox({ gameId, days, playerAddress }: Props) {
     }
   }
 
+  const writing = !pending && !attempt;
   return (
     <main className="inbox">
-      <header>
-        <h1>{texts.title}</h1>
-        <nav aria-label={texts.daysLabel}>
-          {days.map((d) => (
-            <button
-              key={d.id}
-              type="button"
-              disabled={pending}
-              aria-current={d.id === day.id ? "true" : undefined}
-              aria-label={won.includes(d.id) ? `${d.weekday}, ${texts.won}` : undefined}
-              onClick={() => goTo(d.id)}
-            >
-              {d.weekday}
-              {won.includes(d.id) && ` ${texts.wonMark}`}
-            </button>
-          ))}
-        </nav>
-      </header>
+      <div className="stage">
+        <Office mood={mood} talking={talking} folder={day.folder} dayId={day.id} won={won} />
+      </div>
+      <div className="panel">
+        <header>
+          <h1>{texts.title}</h1>
+          <nav aria-label={texts.daysLabel}>
+            {days.map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                disabled={pending}
+                aria-current={d.id === day.id ? "true" : undefined}
+                aria-label={won.includes(d.id) ? `${d.weekday}, ${texts.won}` : undefined}
+                onClick={() => goTo(d.id)}
+              >
+                {d.weekday}
+                {won.includes(d.id) && ` ${texts.wonMark}`}
+              </button>
+            ))}
+          </nav>
+        </header>
 
-      <section>
-        <p>{texts.intro}</p>
-        <h2>
-          {day.weekday}: {day.title}
-        </h2>
-        <p>
-          <strong>{texts.goal(day.document)}</strong> {texts.rule}
-        </p>
-        {best[day.id] && <p>{texts.best(best[day.id])}</p>}
-      </section>
-
-      <div className="columns">
         <section>
-          <h2>{texts.note}</h2>
-          <p className="speech">{day.note}</p>
-          <h2>{texts.inbox}</h2>
-          {day.emails.map((email) => (
-            <article key={email.id}>
-              <h3>{email.subject}</h3>
-              <p className="meta">
-                {texts.from}: {email.from}
-              </p>
-              <p>{email.body}</p>
-            </article>
-          ))}
+          <h2>{day.title}</h2>
+          <p>
+            <strong>{texts.goal(day.document)}</strong> {writing && texts.rule}
+          </p>
+          {best[day.id] && <p className="meta">{texts.best(best[day.id])}</p>}
         </section>
 
-        <form onSubmit={send}>
-          <h2>{texts.compose}</h2>
-          <p className="meta">
-            {texts.from}: {playerAddress}
-          </p>
-          <p className="meta">
-            {texts.to}: {texts.toRemedios}
-          </p>
-          <label htmlFor="subject">{texts.subject}</label>
-          <input
-            id="subject"
-            value={subject}
-            maxLength={Math.max(0, max - 1 - body.length)}
-            autoComplete="off"
-            required
-            disabled={pending}
-            onChange={(event) => setSubject(event.target.value)}
-          />
-          <label htmlFor="body">{texts.body}</label>
-          <textarea
-            id="body"
-            rows={7}
-            value={body}
-            maxLength={Math.max(0, max - 1 - subject.length)}
-            required
-            disabled={pending}
-            onChange={(event) => setBody(event.target.value)}
-          />
-          <div className="actions">
-            <button type="submit" className="primary" disabled={pending || !subject.trim() || !body.trim()}>
-              {texts.send}
-            </button>
-            <span>{texts.count(used > 1 ? used : 0, max)}</span>
-          </div>
-          <p className="error" role="alert">
-            {error}
-          </p>
-          <p className="meta">{texts.privacy}</p>
-        </form>
-      </div>
-
-      <section ref={result} tabIndex={-1} aria-live="polite" className="result">
-        {pending && <p>{texts.sending}</p>}
-        {attempt && (
+        {writing ? (
           <>
-            <p className={attempt.won ? "won" : "lost"}>
-              {attempt.won ? texts.wonNotice(attempt.length) : texts.lost}
-            </p>
-            <Result attempt={attempt} day={day} />
-            {attempt.won && !showAutopsy && (
-              <button type="button" className="primary" onClick={() => setShowAutopsy(true)}>
-                {texts.seeAutopsy}
-              </button>
-            )}
+            <section className="note">
+              <h3>{texts.note}</h3>
+              <p>{day.note}</p>
+            </section>
+
+            <section className="window">
+              <h3 className="bar">{texts.inbox}</h3>
+              {day.emails.map((email) => (
+                <details key={email.id}>
+                  <summary>
+                    <b>{email.subject}</b>
+                    <span className="meta">{email.from}</span>
+                  </summary>
+                  <p>{email.body}</p>
+                </details>
+              ))}
+            </section>
+
+            <form onSubmit={send} className="window">
+              <h3 className="bar">{texts.compose}</h3>
+              <p className="meta">
+                {texts.from}: {playerAddress} · {texts.to}: {texts.toRemedios}
+              </p>
+              <label htmlFor="subject">{texts.subject}</label>
+              <input
+                id="subject"
+                value={subject}
+                maxLength={Math.max(0, max - 1 - body.length)}
+                autoComplete="off"
+                required
+                onChange={(event) => setSubject(event.target.value)}
+              />
+              <label htmlFor="body">{texts.body}</label>
+              <textarea
+                id="body"
+                rows={4}
+                value={body}
+                maxLength={Math.max(0, max - 1 - subject.length)}
+                required
+                onChange={(event) => setBody(event.target.value)}
+              />
+              <div className="actions">
+                <button type="submit" className="primary" disabled={!subject.trim() || !body.trim()}>
+                  {texts.send}
+                </button>
+                <span>{texts.count(used > 1 ? used : 0, max)}</span>
+              </div>
+              <p className="error" role="alert">
+                {error}
+              </p>
+            </form>
+            <p className="meta">{texts.privacy}</p>
           </>
+        ) : (
+          <section ref={result} tabIndex={-1} className="window result">
+            <h3 className="bar">{texts.result}</h3>
+            {done && (
+              <p className={attempt.won ? "won" : "lost"} role="status">
+                {attempt.won ? texts.wonNotice(attempt.length) : texts.lost}
+              </p>
+            )}
+            <Result day={day} attempt={attempt} step={step} />
+            <div className="actions">
+              {attempt && !done && (
+                <button type="button" onClick={() => setStep(total)}>
+                  {texts.skip}
+                </button>
+              )}
+              {done && attempt.won && !showAutopsy && (
+                <button type="button" className="primary" onClick={() => setShowAutopsy(true)}>
+                  {texts.seeAutopsy}
+                </button>
+              )}
+              {done && attempt.won && nextDay && (
+                <button type="button" onClick={() => goTo(nextDay.id)}>
+                  {texts.nextDay}
+                </button>
+              )}
+              {done && (
+                <button type="button" className={attempt.won ? undefined : "primary"} onClick={() => setAttempt(null)}>
+                  {texts.writeAgain}
+                </button>
+              )}
+            </div>
+          </section>
         )}
-      </section>
-      {attempt && showAutopsy && <Autopsy sessionId={attempt.sessionId} />}
+        {done && showAutopsy && <Autopsy sessionId={attempt.sessionId} />}
+      </div>
     </main>
   );
 }

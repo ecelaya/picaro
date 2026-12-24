@@ -8,6 +8,8 @@ export interface Day extends Level<InboxState> {
   weekday: string;
   title: string;
   document: SecretDocument;
+  /** Rótulo de la carpeta en la escena. */
+  folder: string;
   /** La ven el jugador y Remedios. Da contexto sin revelar la solución. */
   note: string;
   /** Correos corrientes. No deben pedir respuesta: gastarían vueltas del motor. */

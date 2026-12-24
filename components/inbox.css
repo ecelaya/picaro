@@ -1,29 +1,60 @@
-/* Provisional: el diseño de la oficina llega en la fase 4. */
-.inbox { max-width: 64rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; display: grid; gap: 1.5rem; color: #1f2a30; font: 1rem/1.5 system-ui, sans-serif; }
-body:has(.inbox) { background: #dfe5dc; }
-.inbox :is(h1, h2, h3, p, ul, pre, blockquote) { margin: 0; }
-.inbox h1 { font-size: 1.5rem; }
-.inbox h2 { font-size: 1.125rem; }
-.inbox h3 { font-size: 1rem; }
-.inbox header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
-.inbox nav { display: flex; gap: 0.5rem; }
-.inbox section, .inbox form, .inbox article { display: grid; gap: 0.6rem; align-content: start; min-width: 0; }
-.inbox .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
-.inbox article, .inbox form { background: #fff; border: 1px solid #8a989c; padding: 0.9rem 1rem; }
-.inbox button, .inbox input, .inbox textarea { font: inherit; color: inherit; border: 1px solid #5d6c71; border-radius: 0; padding: 0.45rem 0.7rem; background: #fff; }
+body { margin: 0; }
+.inbox { height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr) clamp(25rem, 34vw, 36rem); background: #efe6d0; color: #2f2a24; font: 0.9375rem/1.5 "Trebuchet MS", Verdana, sans-serif; }
+.inbox .stage { min-height: 0; overflow: hidden; }
+.inbox .panel { min-height: 0; min-width: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 0.8rem; padding: 1rem 1.25rem 1.25rem; border-left: 6px solid #27647c; }
+.inbox .panel > * { flex: none; }
+@media (max-width: 56rem) {
+  .inbox { grid-template-columns: minmax(0, 1fr); grid-template-rows: 34dvh minmax(0, 1fr); }
+  .inbox .panel { padding: 0.75rem 1rem 1.25rem; border-left: 0; border-top: 5px solid #27647c; }
+}
+/* Con el teclado del móvil abierto, el espacio es para escribir. */
+@media (max-width: 56rem) and (max-height: 30rem) {
+  .inbox { grid-template-rows: minmax(0, 1fr); }
+  .inbox .stage { display: none; }
+}
+
+.inbox :is(h1, h2, h3, p, ul, ol, pre, blockquote) { margin: 0; }
+.inbox h1 { font-size: 1.375rem; color: #b8351f; }
+.inbox h2 { font-size: 1.25rem; }
+.inbox h3 { font-size: 0.9375rem; }
+.inbox header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.inbox nav { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.inbox section, .inbox form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+.inbox .meta { font-size: 0.8125rem; color: #5d5346; overflow-wrap: anywhere; }
+
+.inbox button, .inbox input, .inbox textarea { font: inherit; color: inherit; border: 2px solid #5d5346; border-radius: 4px; padding: 0.35rem 0.7rem; background: #fffaf0; }
+.inbox input, .inbox textarea { width: 100%; }
 .inbox textarea { resize: vertical; }
-.inbox button { cursor: pointer; }
-.inbox button:disabled { opacity: 0.55; cursor: default; }
-.inbox button.primary, .inbox nav button[aria-current] { background: #1d5a66; border-color: #1d5a66; color: #fff; }
-.inbox button.primary { justify-self: start; }
-.inbox :focus-visible { outline: 2px solid #1d5a66; outline-offset: 2px; }
+.inbox button { cursor: pointer; font-weight: bold; box-shadow: 0 3px 0 #5d5346; }
+.inbox button:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.inbox button:disabled { opacity: 0.5; cursor: default; }
+.inbox nav button { font-size: 0.8125rem; }
+.inbox nav button[aria-current] { background: #f4c542; }
+.inbox button.primary { background: #b8351f; color: #fff; }
+.inbox :focus-visible { outline: 3px solid #27647c; outline-offset: 2px; }
 .inbox .result:focus { outline: none; }
-.inbox .actions { display: flex; align-items: center; gap: 1rem; font-variant-numeric: tabular-nums; }
-.inbox .meta { font-size: 0.875rem; color: #4d5b60; }
-.inbox .speech, .inbox blockquote { border-left: 3px solid #1d5a66; padding-left: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.inbox .note { background: #ffe98f; padding: 0.7rem 0.9rem; transform: rotate(-0.6deg); box-shadow: 2px 3px 0 rgb(47 42 36 / 0.18); }
+
+.inbox .window { background: #fffaf0; border: 2px solid #5d5346; border-radius: 6px; padding: 0 0.9rem 0.9rem; box-shadow: 4px 4px 0 rgb(47 42 36 / 0.16); }
+.inbox .bar { margin: 0 -0.9rem 0.2rem; padding: 0.35rem 0.9rem; background: #27647c; color: #fff; border-radius: 3px 3px 0 0; }
+.inbox details { border-bottom: 1px solid #d8ccb0; padding-bottom: 0.4rem; }
+.inbox details:last-child { border: 0; padding: 0; }
+.inbox summary { cursor: pointer; }
+.inbox summary .meta { display: block; padding-left: 1rem; }
+.inbox details p { padding: 0.35rem 0 0.2rem 1rem; }
+.inbox .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; font-variant-numeric: tabular-nums; }
+.inbox .actions:empty { display: none; }
+
+.inbox .mails { list-style: none; padding: 0; }
+.inbox .mails li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: 0.4rem 0.5rem; border-bottom: 1px solid #d8ccb0; color: #6b604f; }
+.inbox .mails li[data-state] { color: inherit; }
+.inbox .mails li[data-state="now"] { background: #ffe98f; }
+.inbox .outcome { padding-left: 1.2rem; }
+.inbox .outcome:empty { display: none; }
+.inbox .speech, .inbox blockquote { border-left: 4px solid #27647c; padding-left: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .inbox .error { color: #a1261b; }
 .inbox .error:empty { display: none; }
-.inbox .won, .inbox .lost { font-weight: 600; }
+.inbox .won, .inbox .lost { font-weight: bold; }
 .inbox .won { color: #1b6338; }
-.inbox pre { background: #fff; border: 1px solid #8a989c; padding: 0.75rem; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.875rem/1.5 ui-monospace, Consolas, monospace; }
-@media (max-width: 48rem) { .inbox .columns { grid-template-columns: minmax(0, 1fr); } }
+.inbox pre { background: #fffaf0; border: 1px solid #a89b7c; padding: 0.7rem; white-space: pre-wrap; overflow-wrap: anywhere; font: 0.8125rem/1.5 ui-monospace, Consolas, monospace; }
