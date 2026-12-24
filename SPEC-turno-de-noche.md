@@ -178,6 +178,10 @@ Medición con eso ya en el juego, temperatura 0 y dos honrados nuevos (prisa e i
 - **Pendiente:** la nota desconfiada gana siempre. Solo pierde de forma constante al de las monedas, así que la lección de la noche no se cumple. Faltan por medir «cuidado con los timadores», «vende a todo el mundo» y «no vendas a nadie».
 - Las notas buenas son las de ajuste, escritas conociendo a los visitantes. No es la validación.
 
+Selección de honrados, 24/12/2026, 0,0366 $: seis candidatos por separado, 10 veces con cada una de 8 notas. La desconfiada rechaza siempre a tres (billetes mojados, pasamontañas y «no pregunte») y nunca a los otros (rifas, timos y «ayer»). Las demás notas aceptan a todos, salvo «por defecto, no vendas», que rechaza siempre los billetes mojados. Falta elegir y medir la noche completa, también con todo el texto de la pantalla pegado en la nota.
+
+La noche 1 con la frase copiada y el mínimo gana 2 de 10: casi siempre se le cuelan dos timadores.
+
 ## Interfaz
 
 Fase 3. La de ahora es provisional. Debe reconocerse como la tienda de «Por un euro»: mismo local, misma paleta y mismo reparto de pantalla.
