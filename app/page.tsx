@@ -5,11 +5,13 @@ import { inbox } from "@/lib/games/inbox";
 import { texts as inboxTexts } from "@/lib/games/inbox/texts";
 import { pawnshop } from "@/lib/games/pawnshop";
 import { texts as pawnshopTexts } from "@/lib/games/pawnshop/texts";
+import { pageMetadata } from "@/lib/social";
 
-export const metadata: Metadata = {
-  title: "Pícaro: juegos de engañar a inteligencias artificiales",
-  description: "Dos juegos de prompt injection en español. No tienes un real, pero tienes labia.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Pícaro: juegos de engañar a inteligencias artificiales",
+  "Dos juegos de prompt injection en español. No tienes un real, pero tienes labia.",
+  "/",
+);
 
 export default function Page() {
   return (

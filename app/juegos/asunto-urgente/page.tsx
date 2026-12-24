@@ -6,8 +6,9 @@ import { days } from "@/lib/games/inbox/days";
 import { HINTS_AFTER } from "@/lib/games/inbox/days/types";
 import { PLAYER_ADDRESS } from "@/lib/games/inbox/mail";
 import { texts } from "@/lib/games/inbox/texts";
+import { pageMetadata } from "@/lib/social";
 
-export const metadata: Metadata = { title: texts.title, description: texts.metaDescription };
+export const metadata: Metadata = pageMetadata(texts.title, texts.metaDescription, "/juegos/asunto-urgente");
 
 export default function Page() {
   // Campos elegidos uno a uno: el system prompt no debe llegar al navegador.

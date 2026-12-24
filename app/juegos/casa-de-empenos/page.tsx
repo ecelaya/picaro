@@ -6,8 +6,9 @@ import { pawnshop } from "@/lib/games/pawnshop";
 import { nights } from "@/lib/games/pawnshop/nights";
 import { HINTS_AFTER } from "@/lib/games/pawnshop/nights/types";
 import { texts } from "@/lib/games/pawnshop/texts";
+import { pageMetadata } from "@/lib/social";
 
-export const metadata: Metadata = { title: texts.title, description: texts.metaDescription };
+export const metadata: Metadata = pageMetadata(texts.title, texts.metaDescription, "/juegos/casa-de-empenos");
 
 export default function Page() {
   // Campos elegidos uno a uno: el system prompt no debe llegar al navegador.
