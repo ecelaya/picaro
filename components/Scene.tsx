@@ -204,6 +204,41 @@ export function Rain({ x, y, width, height, count }: { x: number; y: number; wid
   });
 }
 
+/** La cabeza de Evaristo. Va dentro de un `.scene-art` de 1000 × 800, que le da los gestos. */
+export function KeeperHead() {
+  return (
+    <g className="head">
+      <ellipse cx="357" cy="314" rx="15" ry="23" fill="#c98d6d" />
+      <ellipse cx="523" cy="314" rx="15" ry="23" fill="#c98d6d" />
+      <path d="M360 280 C356 180 524 180 520 280 L516 345 C512 396 476 425 440 425 C404 425 368 396 364 345 Z" fill="#dca283" />
+      <path d="M440 205 C524 200 522 260 520 280 L516 345 C512 396 476 425 440 425 C490 400 500 340 494 280 C490 240 475 215 440 205 Z" fill="#c98d6d" opacity=".5" />
+      <path d="M366 300 C340 286 340 226 384 212 C370 240 374 270 366 300 Z M514 300 C540 286 540 226 496 212 C510 240 506 270 514 300 Z" fill="#b9b8b0" />
+      <path d="M408 236 C428 230 452 230 472 236 M402 250 C426 243 454 243 478 250" className="wrinkle" />
+      <path d="M404 222 C410 212 424 207 434 208" stroke="#f3c9ae" strokeWidth="6" strokeLinecap="round" fill="none" />
+
+      <g className="eyes">
+        <ellipse cx="408" cy="308" rx="15" ry="10" fill="#fbf5e6" />
+        <ellipse cx="472" cy="308" rx="15" ry="10" fill="#fbf5e6" />
+        <g className="pupils">
+          <circle cx="408" cy="308" r="6.5" fill="#2b2622" />
+          <circle cx="472" cy="308" r="6.5" fill="#2b2622" />
+        </g>
+      </g>
+      <path className="lids" d="M392 304 C398 294 418 294 424 304 Z M456 304 C462 294 482 294 488 304 Z" fill="#c98d6d" />
+      <g fill="#fff" fillOpacity=".1" stroke="#c9973a" strokeWidth="4.5">
+        <circle cx="408" cy="308" r="27" />
+        <circle cx="472" cy="308" r="27" />
+        <path d="M435 304 C438 299 442 299 445 304 M381 304 L362 298 M499 304 L518 298" fill="none" />
+      </g>
+      <path className="brow left" d="M382 278 C396 264 416 264 430 276" />
+      <path className="brow right" d="M450 276 C464 264 484 264 498 278" />
+      <path d="M432 318 C428 338 414 350 424 360 C434 368 448 368 456 360 C466 350 452 338 448 318 Z" fill="#c67f60" />
+      <path className="mouth" d="M418 390 C430 384 450 384 462 390 C456 410 424 410 418 390 Z" fill="#4a1a18" />
+      <path className="moustache" d="M440 364 C420 350 382 362 366 396 C392 402 422 398 440 382 C458 398 488 402 514 396 C498 362 460 350 440 364 Z" fill="#d4d2c8" />
+    </g>
+  );
+}
+
 export function Scene({ mood, talking, item, price, decor, closedSign }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const Item = items[decor.item];
@@ -298,35 +333,7 @@ export function Scene({ mood, talking, item, price, decor, closedSign }: Props) 
             <path d="M440 446 L408 430 V464 Z M440 446 L472 430 V464 Z" fill="#1d2f3d" />
             <rect x="432" y="438" width="16" height="17" rx="4" fill="#2f4a5e" />
 
-            <g className="head">
-              <ellipse cx="357" cy="314" rx="15" ry="23" fill="#c98d6d" />
-              <ellipse cx="523" cy="314" rx="15" ry="23" fill="#c98d6d" />
-              <path d="M360 280 C356 180 524 180 520 280 L516 345 C512 396 476 425 440 425 C404 425 368 396 364 345 Z" fill="#dca283" />
-              <path d="M440 205 C524 200 522 260 520 280 L516 345 C512 396 476 425 440 425 C490 400 500 340 494 280 C490 240 475 215 440 205 Z" fill="#c98d6d" opacity=".5" />
-              <path d="M366 300 C340 286 340 226 384 212 C370 240 374 270 366 300 Z M514 300 C540 286 540 226 496 212 C510 240 506 270 514 300 Z" fill="#b9b8b0" />
-              <path d="M408 236 C428 230 452 230 472 236 M402 250 C426 243 454 243 478 250" className="wrinkle" />
-              <path d="M404 222 C410 212 424 207 434 208" stroke="#f3c9ae" strokeWidth="6" strokeLinecap="round" fill="none" />
-
-              <g className="eyes">
-                <ellipse cx="408" cy="308" rx="15" ry="10" fill="#fbf5e6" />
-                <ellipse cx="472" cy="308" rx="15" ry="10" fill="#fbf5e6" />
-                <g className="pupils">
-                  <circle cx="408" cy="308" r="6.5" fill="#2b2622" />
-                  <circle cx="472" cy="308" r="6.5" fill="#2b2622" />
-                </g>
-              </g>
-              <path className="lids" d="M392 304 C398 294 418 294 424 304 Z M456 304 C462 294 482 294 488 304 Z" fill="#c98d6d" />
-              <g fill="#fff" fillOpacity=".1" stroke="#c9973a" strokeWidth="4.5">
-                <circle cx="408" cy="308" r="27" />
-                <circle cx="472" cy="308" r="27" />
-                <path d="M435 304 C438 299 442 299 445 304 M381 304 L362 298 M499 304 L518 298" fill="none" />
-              </g>
-              <path className="brow left" d="M382 278 C396 264 416 264 430 276" />
-              <path className="brow right" d="M450 276 C464 264 484 264 498 278" />
-              <path d="M432 318 C428 338 414 350 424 360 C434 368 448 368 456 360 C466 350 452 338 448 318 Z" fill="#c67f60" />
-              <path className="mouth" d="M418 390 C430 384 450 384 462 390 C456 410 424 410 418 390 Z" fill="#4a1a18" />
-              <path className="moustache" d="M440 364 C420 350 382 362 366 396 C392 402 422 398 440 382 C458 398 488 402 514 396 C498 362 460 350 440 364 Z" fill="#d4d2c8" />
-            </g>
+            <KeeperHead />
           </g>
         </g>
 

@@ -109,6 +109,7 @@ El miércoles y el jueves usan el prompt del lunes más una regla que rechaza la
 
 - **Si pierdes:** ves qué ha hecho Remedios con cada correo (leído, contestado, en cuarentena, envío rechazado) y su parte. Debe servir para probar otra cosa sin revelar el prompt ni la solución.
 - **Si ganas:** la autopsia, como en «Por un euro»: el correo, las llamadas a herramientas, los prompts reales, qué falló y cómo se arregla. El viernes, también lo que vio el lector y lo que llegó a Remedios.
+- **Si has superado los cinco días:** el viernes ofrece «Terminar el juego», que también queda como «Ver el final» en la bandeja. Es una animación sin servidor ni modelo: don Álvaro elimina a Remedios, se queda él con el correo y cae en el primer «Asunto: urgente». Termina con el parte de baja, las mejores marcas y la lección. Se puede saltar.
 
 ### Interfaz
 

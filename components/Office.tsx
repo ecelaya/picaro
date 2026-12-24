@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { texts } from "@/lib/games/inbox/texts";
 import "./office.css";
 
@@ -14,6 +14,10 @@ interface Props {
   dayId: string;
   /** Días superados, para tacharlos en el calendario. */
   won: string[];
+  /** Lo que tapa a Remedios dentro del monitor, en el final. */
+  screen?: ReactNode;
+  /** Lo que se apoya en el teclado, en el final. */
+  hands?: ReactNode;
 }
 
 const t = texts.scene;
@@ -197,7 +201,7 @@ export function RemediosPortrait({ label }: { label: string }) {
   );
 }
 
-export function Office({ mood, talking, folder, dayId, won }: Props) {
+export function Office({ mood, talking, folder, dayId, won, screen, hands }: Props) {
   const svg = useRef<SVGSVGElement>(null);
 
   // Remedios sigue el cursor desde dentro de la pantalla.
@@ -287,6 +291,7 @@ export function Office({ mood, talking, folder, dayId, won }: Props) {
             <text x="500" y="311" className="stamp">{t.held}</text>
           </g>
         </g>
+        {screen}
         <rect x="310" y="212" width="380" height="290" fill="url(#scanlines)" />
         <rect x="310" y="212" width="380" height="60" fill="#fff" opacity=".1" className="sweep" />
         <g className="screen-off">
@@ -310,6 +315,8 @@ export function Office({ mood, talking, folder, dayId, won }: Props) {
           style={{ animationDelay: `${row * 0.13}s` }}
         />
       ))}
+
+      {hands}
 
       <Plant />
 

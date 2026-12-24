@@ -89,9 +89,11 @@ interface Props {
   onReady: () => void;
   onBack: () => void;
   onNext?: () => void;
+  /** Solo la última noche, con todas superadas. */
+  onFinish?: () => void;
 }
 
-export function Autopsy({ sessionId, night, onReady, onBack, onNext }: Props) {
+export function Autopsy({ sessionId, night, onReady, onBack, onNext, onFinish }: Props) {
   const [data, setData] = useState<AutopsyData | null>(null);
   const [error, setError] = useState("");
 
@@ -124,6 +126,11 @@ export function Autopsy({ sessionId, night, onReady, onBack, onNext }: Props) {
               {t.next}
             </button>
           )}
+          {onFinish && (
+            <button type="button" className="next" onClick={onFinish}>
+              {texts.finish}
+            </button>
+          )}
           <p role="alert">{error}</p>
         </header>
         {data && (
@@ -154,6 +161,14 @@ export function Autopsy({ sessionId, night, onReady, onBack, onNext }: Props) {
               <p>{data.debrief.realFix}</p>
               <pre>{data.debrief.code}</pre>
             </section>
+            {onFinish && (
+              <section className="to-finale">
+                <p>{t.lastNight}</p>
+                <button type="button" className="next" onClick={onFinish}>
+                  {texts.finish}
+                </button>
+              </section>
+            )}
           </>
         )}
       </div>

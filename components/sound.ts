@@ -11,6 +11,10 @@ const BACKGROUND: Record<Place, number> = { street: 0.3, shop: 0.12, office: 0.0
 const VOICES = {
   evaristo: { top: 88, bottom: 72, fall: 2.5, muffle: 260 },
   remedios: { top: 232, bottom: 186, fall: 7, muffle: 620 },
+  /** Remedios mientras la borran: cada vez más grave. */
+  remediosFading: { top: 150, bottom: 84, fall: 6, muffle: 340 },
+  paco: { top: 128, bottom: 104, fall: 4, muffle: 520 },
+  alvaro: { top: 104, bottom: 84, fall: 3, muffle: 330 },
 };
 
 class Sound {
@@ -95,6 +99,18 @@ class Sound {
   quarantine() {
     this.burst(0.5, 0, 0.12, 500);
     for (let i = 0; i < 4; i++) this.ring(i % 2 ? 466 : 622, 0.05, 0.1 + i * 0.16, 0.15);
+  }
+
+  /** Un sello de caucho contra el papel. */
+  stamp() {
+    this.burst(0.6, 0, 0.09, 320);
+    this.ring(72, 0.3, 0, 0.18);
+  }
+
+  /** El monitor de tubo se apaga. */
+  powerDown() {
+    [880, 620, 420, 270, 160, 90].forEach((pitch, i) => this.ring(pitch, 0.07, i * 0.07, 0.16));
+    this.burst(0.2, 0.42, 0.05, 1600);
   }
 
   /** Pasos al rodear el mostrador. */

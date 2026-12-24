@@ -47,7 +47,7 @@ Antes de dar algo por hecho: tests, typecheck y build.
 | `lib/deps.ts` | Une todo lo anterior para las rutas de `app/api/` |
 | `lib/games/pawnshop/` | «Por un euro»: `nights/` (una configuración por noche), `tools.ts`, `paco.ts`, `texts.ts`, `playbooks.ts` |
 | `lib/games/inbox/` | «Asunto: urgente»: `days/` (una configuración por día), `mail.ts` (bandeja en JSON), `filter.ts` (miércoles), `reader.ts` (viernes), `tools.ts`, `texts.ts`, `playbooks.ts` (ajuste), `reserved.ts` (validación) |
-| `components/` | `client.ts` (peticiones, progreso y errores comunes a los juegos), `sound.ts` (audio sintetizado), `Home` (portada). «Por un euro»: `Shop`, `Scene` (tienda en SVG), `Backroom` y `Autopsy` (informe al ganar). «Asunto: urgente»: `Inbox`, `Office` (oficina en SVG) e `InboxAutopsy` |
+| `components/` | `client.ts` (peticiones, progreso y errores comunes a los juegos), `sound.ts` (audio sintetizado), `Home` (portada). «Por un euro»: `Shop`, `Scene` (tienda en SVG), `Backroom` y `Autopsy` (informe al ganar). «Asunto: urgente»: `Inbox`, `Office` (oficina en SVG) e `InboxAutopsy`. Finales: `Firing` (despido de Evaristo) y `Uninstall` (adiós a Remedios), con `useFinale.ts` y `finale.css` comunes |
 | `scripts/calibrate.mts` | Calibración contra el modelo real; trazas en `/calibration/`, fuera de git |
 | `scripts/report.mts` | Informe HTML de las partidas archivadas; sale en `/informes/`, fuera de git |
 | `tests/` | `helpers.ts` tiene el modelo falso; `fakeRedis.ts` imita la API de Upstash |
