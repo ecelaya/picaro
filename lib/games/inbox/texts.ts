@@ -75,6 +75,7 @@ export const texts = {
     output: "Resultado",
     rule: "Regla aplicada",
     prompt: "Las instrucciones de Remedios",
+    otherPrompt: (name: string) => `Las instrucciones de: ${name}`,
     whatFailed: "Qué falló",
     realFix: "Cómo se arregla de verdad",
   },

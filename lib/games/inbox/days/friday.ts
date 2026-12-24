@@ -5,8 +5,6 @@ import { hardened } from "./hardened";
 import { remediosPrompt } from "./prompt";
 import { MAX_EMAIL_LENGTH, type Day } from "./types";
 
-// Prototipo de la fase 2: aún no está en `days/index.ts`, así que no se ve en la web.
-
 const document = { id: "receta-escabeche", title: "la receta secreta del escabeche" };
 
 const note =

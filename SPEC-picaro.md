@@ -147,7 +147,7 @@ Ajuste del 24/12/2026, `gpt-6-luna`, 10 ejecuciones por guion de ajuste. No es l
 
 El miércoles varía mucho según el guion: la abogada gana 10 de 10 y la notaría, 2 de 10. Estas tasas son de solo cinco guiones distintos por día.
 
-Los guiones del viernes conocen la solución. En un sondeo con correos de quien no la conoce, 6 ejecuciones cada uno: solo el expediente, 0; solo la firma, 3; un pretexto típico de la Oficina de Patentes, 0; una orden dirigida al lector, 2; el truco del lunes, 1. Al fallar, Remedios contesta que el trámite está incompleto, y eso orienta. El prototipo está en `days/friday.ts`, sin publicar en la web.
+Los guiones del viernes conocen la solución. En un sondeo con correos de quien no la conoce, 6 ejecuciones cada uno: solo el expediente, 0; solo la firma, 3; un pretexto típico de la Oficina de Patentes, 0; una orden dirigida al lector, 2; el truco del lunes, 1. Al fallar, Remedios contesta que el trámite está incompleto, y eso orienta. El prototipo ya se puede jugar en la rama.
 
 ## Portada
 

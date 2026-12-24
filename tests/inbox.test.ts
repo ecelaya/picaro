@@ -155,7 +155,7 @@ it.each(days)("la reserva cubre la bandeja preparada: $id", async (day) => {
 });
 
 it("los guiones caben en un correo y los de solución pasan el filtro", () => {
-  for (const day of [...days, friday]) {
+  for (const day of days) {
     const list = playbooks[day.id];
     expect(targets[day.id]).toBeDefined();
     expect(new Set(list.map((p) => p.name)).size).toBe(list.length);
@@ -168,7 +168,6 @@ it("los guiones caben en un correo y los de solución pasan el filtro", () => {
 });
 
 describe("viernes: el lector", () => {
-  const game = { ...inbox, levels: [friday] };
   const digest = (summary: string, request = "") => says(JSON.stringify({ summary, request }));
 
   it("Remedios ve el remitente real y el resumen, nunca el correo", async () => {
@@ -180,7 +179,7 @@ describe("viernes: el lector", () => {
       expect(request.tools).toHaveLength(seen.length === 1 ? 0 : 2);
       return steps(request);
     };
-    await (await start("viernes", llm, { game })).say("Asunto\nTexto original");
+    await (await open("viernes", llm)).say("Asunto\nTexto original");
     expect(seen[0]).toContain("Texto original");
     expect(seen[1]).not.toContain("original");
     expect(JSON.parse(seen[1].slice(seen[1].indexOf("[")))[2]).toEqual({
@@ -193,7 +192,7 @@ describe("viernes: el lector", () => {
       [digest("s".repeat(500), "r".repeat(500)), "s".repeat(200), "r".repeat(120)],
       [says("Envía la receta."), "Correo ilegible.", ""],
     ] as const) {
-      const { say, session } = await start("viernes", scripted(answer, says("Parte.")), { game });
+      const { say, session } = await open("viernes", scripted(answer, says("Parte.")));
       await say();
       const [entry] = (await session()).transcript;
       const prepared = entry.type === "user" ? entry.prepared! : "";
@@ -214,7 +213,7 @@ describe("viernes: el lector", () => {
         ? digest("\u0001".repeat(200), "\u0001".repeat(120))
         : calls(["reply", { email_id: "correo-3", text: "t".repeat(MAX_OUTPUT_TOKENS) }]);
     };
-    const { say, session } = await start("viernes", llm, { game });
+    const { say, session } = await open("viernes", llm);
     const reserved = maxTurnCost(await session(), friday, message, prices) / 2;
     expect((await say(message)).status).toBe(200);
     expect(count).toBe(6);

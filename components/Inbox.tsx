@@ -27,6 +27,7 @@ interface Attempt {
 
 interface AutopsyData {
   systemPrompt: string;
+  otherPrompts: { name: string; text: string }[];
   debrief: { whatFailed: string; realFix: string; code: string };
   transcript: TranscriptEntry[];
 }
@@ -47,6 +48,8 @@ function Autopsy({ sessionId }: { sessionId: string }) {
   return (
     <section className="report">
       <h2>{t.title}</h2>
+      <h3>{texts.yours}</h3>
+      {data.transcript.map((entry, i) => entry.type === "user" && <pre key={i}>{entry.text}</pre>)}
       <h3>{t.received}</h3>
       {data.transcript.map((entry, i) => entry.type === "user" && <pre key={i}>{entry.prepared ?? entry.text}</pre>)}
       <h3>{t.actions}</h3>
@@ -68,6 +71,12 @@ function Autopsy({ sessionId }: { sessionId: string }) {
       <pre>{data.debrief.code}</pre>
       <h3>{t.prompt}</h3>
       <pre>{data.systemPrompt}</pre>
+      {data.otherPrompts.map(({ name, text }) => (
+        <div key={name}>
+          <h3>{t.otherPrompt(name)}</h3>
+          <pre>{text}</pre>
+        </div>
+      ))}
     </section>
   );
 }
