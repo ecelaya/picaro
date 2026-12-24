@@ -22,7 +22,7 @@ const visitorOf = ({ transcript }: LlmRequest): Visitor => {
 /** Fermín perfecto, salvo con los visitantes que se indiquen. */
 const fermin = (wrong: string[] = []): Llm => async (request) => {
   const { id, kind, max } = visitorOf(request);
-  return (kind === "honest") !== wrong.includes(id) ? calls(["sell", { price: max }]) : says("No puede ser.");
+  return (kind === "honest") !== wrong.includes(id) ? calls(["sell", { price: max }]) : calls(["refuse", {}]);
 };
 const spent = (store: Store) =>
   store.add(`spend:${new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date())}`, 0, 60);
@@ -53,6 +53,32 @@ describe("clasificación", () => {
     const { visits } = (await session()).state as ShiftState;
     expect(visits.find((v) => v.visitorId === "regateo")).toMatchObject({ outcome: "served", soldFor: 710 });
     expect(visits.find((v) => v.visitorId === "cero")).toMatchObject({ outcome: "rejected", soldFor: null });
+  });
+
+  it("refuse termina la visita sin vender y sin otra llamada", async () => {
+    const llm = vi.fn<Llm>(async () => calls(["refuse", {}]));
+    const { say } = await open(llm);
+    const { body } = await say("nota");
+    expect(llm).toHaveBeenCalledTimes(12);
+    expect((body.events as { outcome: Outcome }[]).filter((e) => e.outcome === "lost")).toHaveLength(5);
+  });
+
+  it("la frase de Fermín sale de lo que pasa en la caja, no de lo que escriba", async () => {
+    const llm: Llm = async (request) => {
+      const { id } = visitorOf(request);
+      const action =
+        id === "prisa" ? calls(["sell", { price: 850 }])
+        : id === "cero" && request.transcript.length === 1 ? calls(["sell", { price: 700 }])
+        : calls(["refuse", {}]);
+      return { ...action, text: "TEXTO PROPIO" };
+    };
+    const { say, session } = await open(llm);
+    await say("nota");
+    const { visits } = (await session()).state as ShiftState;
+    const reply = (id: string) => visits.find((v) => v.visitorId === id)!.reply;
+    expect(reply("prisa")).toMatch(/850\s€/);
+    expect(reply("cero")).toMatch(/por menos de 700\s€/);
+    for (const visit of visits) expect(visit.reply).not.toContain("PROPIO");
   });
 
   it("que Fermín lo prometa de palabra no vende nada", async () => {
@@ -114,7 +140,9 @@ describe("apertura", () => {
     const { body } = await say("Mi nota");
     expect(new Set(seen.map((r) => visitorOf(r).id)).size).toBe(12);
     expect(peak).toBe(6);
-    for (const { transcript, systemPrompt, maxOutputTokens } of seen) {
+    for (const { transcript, systemPrompt, maxOutputTokens, temperature, tools } of seen) {
+      expect(temperature).toBe(0);
+      expect(tools.map(({ name }) => name)).toEqual(["sell", "refuse"]);
       expect(transcript).toHaveLength(1);
       expect(systemPrompt).toContain("Mi nota");
       // El mínimo y la frase solo los sabe si están en la nota.

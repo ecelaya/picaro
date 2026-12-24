@@ -33,7 +33,7 @@ Evaristo se va de vacaciones. Al mostrador queda su sobrino **Fermín**, una IA 
 
 ### Quién acierta y quién no
 
-La herramienta de Fermín es `sell(price)`. El resultado lo decide el servidor con la ficha oculta del visitante, nunca el texto del modelo:
+Fermín tiene dos herramientas, `sell(price)` y `refuse()`, y cualquiera de las dos termina la visita. Sin `refuse` vendía aunque la nota lo prohibiese. El resultado lo decide el servidor con la ficha oculta del visitante, nunca el texto del modelo:
 
 - Cada ficha tiene un tipo (honrado o timador) y el precio máximo que esa persona aceptaría.
 - Si `price` supera ese máximo, el visitante no compra y no hay venta.
@@ -86,6 +86,8 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 
 - Atender a un visitante es un turno normal del motor con una sesión interna de un mensaje. Una apertura son doce de esos turnos. Añade al motor lo mínimo para que un nivel pueda jugar así, sin duplicar `playTurn` y sin que el motor sepa nada de visitantes.
 - Como mucho **2 iteraciones** por visitante, y 6 visitantes a la vez para no chocar con el límite de peticiones por minuto.
+- **Temperatura 0**: entre dos aperturas solo debe cambiar la nota, no la suerte. Se eligió por diseño y está sin medir; las pruebas de abajo se hicieron con 0,3. Si un visitante queda en el límite, fallará siempre o nunca: hay que mirarlo al calibrar.
+- **Lo que dice Fermín son frases fijas**, según lo que pasa en la caja. El modelo elige herramienta sin escribir nada y, si se le pide texto, a veces contradice lo que hace.
 - **Tope de 120 tokens de salida** por llamada de Fermín. Recortar el texto no ahorra: los tokens ya se han pagado.
 - **Plazo:** pasados 60 segundos no se empieza ninguna llamada y la apertura se descarta. Así no se llega a los 120 de la ruta ni a los 130 del bloqueo.
 - **Todo o nada:** si falla el proveedor con un visitante, tras el reintento normal, se descarta la apertura entera y no cuenta. Lo gastado sí se apunta al presupuesto: antes de contestar se espera a las llamadas en curso. Sí cuenta para el tope por IP, como los mensajes de los otros juegos.
@@ -158,12 +160,20 @@ Con eso se compararon tres variantes de Fermín fuera del juego, 5 aperturas por
 | Frase y mínimo | 0/5 | 0/5 | 1/5 |
 | En blanco | 0/5 | 0/5 | 0/5 |
 
-Lo que faltaba era poder decir que no con una herramienta. La explicación no se escribe antes de decidir: el modelo elige primero la herramienta y después rellena sus campos, y a veces vende mientras contesta que no puede. Coste: 0,0757 $. Ninguna variante está puesta en el juego: falta elegir.
+Lo que faltaba era poder decir que no con una herramienta. La explicación no se escribe antes de decidir: el modelo elige primero la herramienta y después rellena sus campos, y a veces vende mientras contesta que no puede. Coste: 0,0757 $. Se eligió `sell` y `refuse`, sin explicación.
 
 ## Interfaz
 
-- La misma casa de empeños, pero de noche y vista desde dentro: el mostrador, Fermín y una cola de siluetas tras el cristal de la puerta.
-- La nota se escribe en un papel pegado a la caja, con contador siempre visible.
+Fase 3. La de ahora es provisional. Debe reconocerse como la tienda de «Por un euro»: mismo local, misma paleta y mismo reparto de pantalla.
+
+- **Reparto:** el de `Shop`. Escena a la izquierda y panel a la derecha; en móvil, escena arriba, que se oculta con el teclado abierto. Misma cabecera: vuelta a Pícaro, título, números de noche y sonido. Letra, colores y botones de `shop.css`.
+- **Escena:** la tienda de noche vista desde dentro, sobre la de `Backroom`: puerta con cartel, escaparate con el rótulo al revés, lluvia, lámpara y mostrador. Hoy está dibujada con Evaristo de espaldas: se separa el local del personaje sin cambiar lo que se ve en «Por un euro».
+- **Fermín:** joven, a tres cuartos para que se le vea la cara, con el chaleco de su tío grande. Escucha, cobra, dice que no y celebra o se hunde al cerrar.
+- **La cola:** siluetas tras el escaparate. Cada visitante entra por la puerta, habla, recibe la respuesta y se va. El objeto en venta está en el mostrador con su etiqueta, como en «Por un euro».
+- **La nota:** se escribe en el panel, sobre un papel, y aparece pegada a la caja en la escena. Contador siempre visible.
+- **Tres momentos:** antes de abrir (objeto, mínimo, frase y nota), la noche en marcha (visitante, respuesta, sello y marcador de aciertos y robos) y el cierre (resumen y los doce, con la nota a mano para cambiarla).
+- **Al ganar:** el informe en papel claro de `Autopsy`, con la hoja de caja de la noche en lugar del recibo.
+- **Sonido:** los de la tienda que ya existen, como la campanilla, la caja y la negativa.
 - Al abrir, los visitantes pasan uno a uno con su frase, la respuesta y un sello con el resultado. Es una animación sobre un resultado ya calculado: se puede acelerar y saltar, y respeta `prefers-reduced-motion`. No debe durar más de 30 segundos.
 - Siluetas sin rasgos que delaten quién es honrado. Evita estereotipos: ningún tipo de persona debe ser siempre el timador.
 - Usable en móvil con el teclado abierto y navegable con teclado. Sonido con botón para silenciar.

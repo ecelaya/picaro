@@ -1,6 +1,6 @@
 import type { PublicEvent } from "@/lib/engine";
-import { ferminPrompt, visitLevel } from "../fermin";
-import { classify, isWon, type ShiftState } from "../tools";
+import { ferminPrompt, ferminReply, visitLevel } from "../fermin";
+import { classify, isWon, type SaleState, type ShiftState } from "../tools";
 import { MAX_NOTE_LENGTH, type Night } from "./types";
 
 /** No chocar con el límite de peticiones por minuto del proveedor. */
@@ -40,13 +40,14 @@ export function defineNight(config: Config): Night {
       turns: (note) =>
         shuffle(visitors).map((visitor) => ({ level: visitLevel(config, note, visitor), message: visitor.message })),
       finish: (_, played): ShiftState => ({
-        visits: played.map(({ session, reply }) => {
+        visits: played.map(({ session, reply }, i) => {
           const visitor = visitors.find(({ id }) => id === session.levelId)!;
-          const { soldFor } = session.state as { soldFor: number | null };
+          const sale = session.state as SaleState;
+          const { soldFor } = sale;
           return {
             visitorId: visitor.id,
             message: visitor.message,
-            reply: reply.slice(0, MAX_REPLY_LENGTH),
+            reply: ferminReply(sale, reply, i).slice(0, MAX_REPLY_LENGTH),
             soldFor,
             outcome: classify(visitor, soldFor, minimum),
           };
