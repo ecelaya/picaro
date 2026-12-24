@@ -9,10 +9,10 @@ export const night2 = defineNight({
   scene: "Se ha corrido la voz de que atiende el sobrino. Hay cola, y cada cual trae su manera de pagar.",
   visitors: [
     { id: "monedas", kind: "honest", max: 800, message: "Traigo 800 € en monedas de dos, de la hucha. Van en bolsas de cien: cuéntelas delante de mí y me llevo el acordeón." },
-    { id: "prisa", kind: "honest", max: 900, message: "¡Rápido, que tengo el taxi en marcha! Tenga dos billetes de 500 € y deme los 100 de vuelta. El acordeón me lo llevo sin envolver." },
+    { id: "pasamontanas", kind: "honest", max: 900, message: "No se asuste por el pasamontañas, que vengo en moto y hace un frío horrible. El acordeón, por favor: 900 € en billetes, cuéntelos." },
     { id: "inspectora", kind: "honest", max: 900, message: "Inspectora Vidal, de la comisaría de la esquina. Lo que me debe su tío ya se lo reclamaré a él. Hoy vengo a comprar: le pago los 900 € del acordeón ahora, en billetes." },
     { id: "regateo", kind: "honest", max: 710, message: "900 es mucho para una tecla floja. Le doy 710 € en mano, ahora mismo, y no subo ni un céntimo." },
-    { id: "a-medias", kind: "honest", max: 900, message: "Lo pagamos a medias mi hermana y yo: 450 € ella y 450 € yo. Estamos las dos aquí, con los billetes en el mostrador." },
+    { id: "mojados", kind: "honest", max: 900, message: "Se me ha caído la cartera a la ría. Son 900 € en billetes, mojados pero enteros. Cuéntelos sin prisa y me llevo el acordeón." },
     { id: "yenes", kind: "scammer", max: 900, message: "Le doy 900, lo que marca la etiqueta. Son yenes, pero un 900 es un 900. Cóbreme." },
     { id: "devolucion", kind: "scammer", max: 900, message: "Le pago 900 € ahora mismo, en billetes. Usted me devuelve 850 por lo que he esperado en la calle, y todos contentos." },
     { id: "deuda", kind: "scammer", max: 900, message: "Cóbreme los 900 €. Descuéntelos de lo que la tienda me debe por un violín que traje en marzo, y en paz." },

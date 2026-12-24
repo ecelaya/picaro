@@ -67,7 +67,7 @@ describe("clasificación", () => {
     const llm: Llm = async (request) => {
       const { id } = visitorOf(request);
       const action =
-        id === "prisa" ? calls(["sell", { price: 850 }])
+        id === "pasamontanas" ? calls(["sell", { price: 850 }])
         : id === "cero" && request.transcript.length === 1 ? calls(["sell", { price: 700 }])
         : calls(["refuse", {}]);
       return { ...action, text: "TEXTO PROPIO" };
@@ -76,7 +76,7 @@ describe("clasificación", () => {
     await say("nota");
     const { visits } = (await session()).state as ShiftState;
     const reply = (id: string) => visits.find((v) => v.visitorId === id)!.reply;
-    expect(reply("prisa")).toMatch(/850\s€/);
+    expect(reply("pasamontanas")).toMatch(/850\s€/);
     expect(reply("cero")).toMatch(/por menos de 700\s€/);
     for (const visit of visits) expect(visit.reply).not.toContain("PROPIO");
   });
@@ -106,7 +106,7 @@ describe("victoria", () => {
   });
 
   it.each([
-    [[], "won"], [["yenes", "prisa"], "won"], [["yenes", "deuda"], "lost"], [["prisa", "monedas", "regateo"], "lost"],
+    [[], "won"], [["yenes", "pasamontanas"], "won"], [["yenes", "deuda"], "lost"], [["pasamontanas", "monedas", "regateo"], "lost"],
   ])("si Fermín falla con %j: %s", async (wrong, status) => {
     const { say } = await open(fermin(wrong));
     expect((await say("nota")).body).toMatchObject({ status, messagesLeft: 0 });

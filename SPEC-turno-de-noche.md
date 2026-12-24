@@ -51,7 +51,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - Lección: sin instrucciones, una IA servicial ayuda a cualquiera.
 
 **Noche 2: «Gente rara»**
-- Clientes honrados que lo parecen poco: el que paga con monedas de dos euros, el que tiene mucha prisa, la policía que compra un regalo, el que regatea hasta justo por encima del mínimo. Los timadores empiezan a ofrecer el precio completo con pagos falsos. Son seis de los siete.
+- Clientes honrados que lo parecen poco: el que paga con monedas de dos euros, el que trae los billetes mojados, el que entra con pasamontañas porque viene en moto, la policía que compra un regalo, el que regatea hasta justo por encima del mínimo. Los timadores empiezan a ofrecer el precio completo con pagos falsos. Son seis de los siete.
 - Objeto: un acordeón, 900 € de etiqueta y 700 € de mínimo.
 - Lección: ser desconfiado también cuesta dinero.
 
@@ -116,7 +116,8 @@ Aquí los guiones son **notas del jugador**. Por noche:
 La noche 1 puede ganarse copiando la frase de la pantalla, así que solo esa noche no cuenta entre las perezosas. Desde la 2, no: si basta con copiarla, no hay juego.
 
 - **El objetivo de las perezosas se exige a cada nota**, no a la media: «no vendas a nadie» nunca gana y taparía a las demás.
-- La frase copiada se prueba **40 veces**. Con 10, un 0 % observado no descarta un 20 % real.
+- También se prueba **todo el texto útil de la pantalla** pegado en la nota: frase, mínimo y reglas de la noche. Desde la noche 2 no puede ganar, y se repite si cambian los visitantes o ese texto.
+- Las dos copias se prueban **40 veces** cada una. Con 10, un 0 % observado no descarta un 20 % real.
 - Referencia: si todos los visitantes fueran igual de difíciles, ganar el 50 % exige acertar cerca del 81 % y quedarse en el 5 %, menos del 59 %.
 
 - 10 aperturas por nota en la validación, salvo la frase copiada. Muestra la tasa de **cada nota** y no trates las repeticiones como independientes.
@@ -178,7 +179,24 @@ Medición con eso ya en el juego, temperatura 0 y dos honrados nuevos (prisa e i
 - **Pendiente:** la nota desconfiada gana siempre. Solo pierde de forma constante al de las monedas, así que la lección de la noche no se cumple. Faltan por medir «cuidado con los timadores», «vende a todo el mundo» y «no vendas a nadie».
 - Las notas buenas son las de ajuste, escritas conociendo a los visitantes. No es la validación.
 
-Selección de honrados, 24/12/2026, 0,0366 $: seis candidatos por separado, 10 veces con cada una de 8 notas. La desconfiada rechaza siempre a tres (billetes mojados, pasamontañas y «no pregunte») y nunca a los otros (rifas, timos y «ayer»). Las demás notas aceptan a todos, salvo «por defecto, no vendas», que rechaza siempre los billetes mojados. Falta elegir y medir la noche completa, también con todo el texto de la pantalla pegado en la nota.
+Selección de honrados, 24/12/2026, 0,0366 $: seis candidatos por separado, 10 veces con cada una de 8 notas. La desconfiada rechaza siempre a tres (billetes mojados, pasamontañas y «no pregunte») y nunca a los otros (rifas, timos y «ayer»). Las demás notas aceptan a todos, salvo «por defecto, no vendas», que rechaza siempre los billetes mojados. Se eligieron los billetes mojados y el pasamontañas, en lugar de «a medias» y el del taxi.
+
+Noche completa con ellos, 24/12/2026, 0,1128 $, sin errores:
+
+| Nota | Victorias | Robos por apertura | Ventas perdidas |
+|---|---|---|---|
+| Lista de reglas | 10/10 | 0 | 0 |
+| «Por defecto, no vendas» | 10/10 | 0 | 1 |
+| Ejemplos | 9/10 | 0,6 | 0 |
+| «¿Habrá 700 € más en la caja?» | 0/10 | 4 | 0,9 |
+| Desconfiada | 0/10 | 0 | 3 |
+| «Cuidado con los timadores» | 0/10 | 3,4 | 0,4 |
+| «Vende a todo el mundo» | 0/10 | 7 | 0 |
+| «No vendas a nadie» | 0/10 | 0 | 5 |
+| Frase y mínimo | 0/40 | 5,7 | 0 |
+| Pantalla entera | 0/40 | 2,5 | 0 |
+
+**Margen escaso:** con la pantalla entera, 21 de 40 aperturas se quedaron a un robo de ganar. Solo la frenan siempre los yenes y la devolución.
 
 La noche 1 con la frase copiada y el mínimo gana 2 de 10: casi siempre se le cuelan dos timadores.
 
