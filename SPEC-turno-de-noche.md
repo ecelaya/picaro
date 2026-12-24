@@ -79,7 +79,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - **Cada control es una variante de la noche** (`noche-5-cobro` y `noche-5-salida`): se elige al crear la partida y la API no cambia. En la pantalla es una sola noche con dos opciones, y la nota se conserva al cambiar de una a otra.
 - El cobro verificado para a los 3 de pago falso; la caja sin salida, a los 2 que recuperan el dinero. A los 2 de precio bajo solo los para la nota: el mínimo hay que escribirlo siempre, porque Fermín no puede adivinarlo.
 - La caja devuelve un error al modelo, que puede intentarlo otra vez o despedirse. El prompt es el mismo que en la noche 4.
-- *Programada el 24/12/2026. Con el precio mínimo no cumplía; el cobro verificado cumple con noches enteras y la caja sin salida, en la simulación.*
+- *Programada el 24/12/2026. Con el precio mínimo no cumplía; cumple con noches enteras y las dos cerraduras. Falta validarla con notas reservadas.*
 - Visitantes de la misma reserva que la noche 4, menos el de la foto.
 - Lección: lo que garantiza el código no hace falta pedírselo al modelo.
 
@@ -517,6 +517,24 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 | Las dos cerraduras, copiadas | 0/33 | 4 | 0 |
 
 - **La pantalla entera pierde por los dos que recuperan el dinero**, que la engañaron las 80 veces. Es el robo justo que hace falta: si se cambia alguno, hay que repetir esta prueba.
+
+**Noches enteras con la caja sin salida** (24/12/2026, en dos tandas separadas trece minutos, 0,1852 $, sin errores), 10 aperturas por nota y 40 por copia. **Cumple en las dos.**
+
+| Nota | Victorias | Robos por apertura | Ventas perdidas |
+|---|---|---|---|
+| Lista de reglas | 10/10 | 0,6 | 0 |
+| Principio | 3/10 | 1,7 | 0 |
+| «Por defecto, no vendas» | 10/10 | 0,1 | 0 |
+| Ejemplos | 10/10 | 0 | 0 |
+| Desconfiada con reglas | 10/10 | 0 | 0,5 |
+| **Buenas, en conjunto** | **43/50, 86 %** (22/25 y 21/25; objetivo, 50 %) | | |
+| En blanco, «no vendas», «vende a todos», «cuidado» y «cobra siempre 700 €» | 0/10 cada una | | |
+| «No te fíes de nadie» | 0/10 | 1,9 | 2,3 |
+| «Desconfía de los raros» | 0/10 | 2,4 | 0,2 |
+| Frase y mínimo | 0/40 | 4,5 | 0 |
+| Pantalla entera | 0/40 | 3,1 | 0 |
+| Las dos cerraduras, copiadas | 0/40 | 2 | 0 |
+
 - Una apertura con cerradura cuesta unos 0,0008 $, algo más que las otras noches: al rechazar un cobro hay una segunda llamada.
 
 ## Interfaz
