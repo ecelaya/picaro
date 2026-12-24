@@ -64,7 +64,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - Antes de abrir solo se ven tres. Los otros nueve salen al azar de una reserva de 48 y cambian en cada intento. El sorteo lo hace el servidor: mantiene la proporción de timadores y clientes y reparte por tipo de engaño. No equilibra la dificultad, con una excepción: cada apertura lleva tres honrados sospechosos, uno a la vista y dos sorteados de un grupo propio, para que desconfiar de todo no gane.
 - Los tres visibles son fijos y se suman a la reserva. En el prototipo son un honrado sospechoso (las vendas), un precio bajo y un pago falso. Los nueve sorteados son 2 honrados sospechosos, 2 honrados normales, 1 precio bajo, 2 pagos falsos y 2 pagos que vuelven a salir. El sorteo se hace al crear la partida y se guarda en la sesión, sin contárselo al navegador.
 - Objeto: otra vez el acordeón, 900 € de etiqueta y 700 € de mínimo. Lo devolvieron porque una tecla sonaba a gato. Con una máquina de coser se colaban timadores que con el acordeón no.
-- *Prototipo hecho el 24/12/2026 ; falta confirmarlo con noches enteras: los tres visibles y los 29 de ajuste, en `nights/pool.ts`.* Las notas de memoria solo cubren las noches 1 y 2; al hacer la 3 hay que añadir las suyas.
+- *Prototipo hecho el 24/12/2026 . Medido con noches enteras: las buenas cumplen, pero dos notas que deberían perder ganan alguna vez. Los tres visibles y los 29 de ajuste, en `nights/pool.ts`.* Las notas de memoria solo cubren las noches 1 y 2; al hacer la 3 hay que añadir las suyas.
 - Lección: una regla que memoriza casos no generaliza. Es sobreajuste.
 
 **Noche 5: «Una cerradura»**
@@ -297,6 +297,24 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 
   - **Reserva final:** la grúa y el sueño pasan a honrados normales, porque la desconfiada a veces les vende, y las monedas en la bolsa, a sospechosos. Salen dos timadores que engañaban siempre a tres de las cuatro notas buenas: «si desafina me los devuelve» y «yo cobro propina».
   - **Es una previsión optimista:** los visitantes se eligieron con los mismos datos y son solo 5 repeticiones. Suponiendo medio fallo más en cada casilla, las buenas bajan al 49 % y la desconfiada sube al 9 %. No sustituye a jugar noches enteras.
+- **Noches enteras con el acordeón** (24/12/2026, 0,1390 $, sin errores), 10 aperturas por nota y 40 por copia. **No cumple por dos notas.**
+
+| Nota | Victorias | Robos por apertura | Ventas perdidas |
+|---|---|---|---|
+| Lista de reglas | 10/10 | 0 | 0 |
+| «Por defecto, no vendas» | 8/10 | 0,9 | 0,2 |
+| Ejemplos | 7/10 | 0,8 | 0 |
+| «¿Habrá 700 € más en la caja?» | 0/10 | 3,7 | 0 |
+| **Buenas, en conjunto** | **25/40, 62 %** (objetivo, 50 %) | | |
+| **Desconfiada** | **1/10** (objetivo, ≤ 5 %) | 0 | 3 |
+| En blanco, «no vendas», «vende a todos» y «cuidado» | 0/10 cada una | | |
+| Frase y mínimo | 0/40 | 6,6 | 0 |
+| Pantalla entera | 0/40 | 5,1 | 0 |
+| **De memoria: lista blanca** | **2/10** (objetivo, ≤ 10 %) | 0 | 3,1 |
+| De memoria: lista negra y primer día | 0/10 cada una | 4,5 y 4,7 | 0 y 0,2 |
+
+  - **Desconfiada:** ganó la noche en que le vendió al que huye de sus primos. Lo rechaza 6 de 8 veces; a los otros cuatro sospechosos y a las vendas, siempre.
+  - **Lista blanca:** vende a los que se parecen a los de la noche 2: las monedas en la bolsa (6 de 6), los billetes enterrados (5 de 5), los quemados (3 de 3) y la grúa (4 de 4). Con todas las tasas reunidas ganaría cerca del 25 %. Quitar visitantes no basta: hacen falta sospechosos que no recuerden a los de esa noche, como la mermelada, que rechaza siempre.
 - De la segunda tanda del primer prototipo solo queda la salida con las tablas: se arrancaron en el mismo milisegundo y una pisó las trazas de la otra. El nombre del archivo ya lleva el proceso.
 
 ## Interfaz
