@@ -43,6 +43,11 @@ export function save(key: string, value: unknown) {
   } catch {}
 }
 
+/** Nivel con el que se abre un juego: el primero sin superar o, si no queda ninguno, el último. */
+export function startingLevel(ids: string[], won: string[]): string {
+  return ids.find((id) => !won.includes(id)) ?? ids[ids.length - 1];
+}
+
 export function readProgress(key: string): string[] {
   const saved = load<unknown>(key, []);
   return Array.isArray(saved) ? saved : [];

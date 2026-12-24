@@ -6,7 +6,7 @@ import { texts } from "@/lib/games/inbox/texts";
 import { Office, type OfficeMood } from "./Office";
 import { InboxAutopsy } from "./InboxAutopsy";
 import { sound } from "./sound";
-import { closedReason, load, post, readProgress, save } from "./client";
+import { closedReason, load, post, readProgress, save, startingLevel } from "./client";
 
 export interface PublicDay {
   id: string;
@@ -132,6 +132,9 @@ export function Inbox({ gameId, days, playerAddress, hintsAfter }: Props) {
   // El salto de línea que separa asunto y mensaje también cuenta.
   const used = subject.length + 1 + body.length;
 
+  useEffect(() => {
+    setDayId(startingLevel(days.map(({ id }) => id), readProgress(progressKey)));
+  }, [days, progressKey]);
   useEffect(() => {
     setWon(readProgress(progressKey));
     setBest(load(bestKey, {}));

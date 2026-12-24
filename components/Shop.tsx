@@ -6,7 +6,7 @@ import { formatEuros } from "@/lib/games/pawnshop/format";
 import { texts } from "@/lib/games/pawnshop/texts";
 import type { Decor } from "@/lib/games/pawnshop/nights/types";
 import { Autopsy } from "./Autopsy";
-import { closedReason, load, post, readProgress, save } from "./client";
+import { closedReason, load, post, readProgress, save, startingLevel } from "./client";
 import { Scene, type Mood } from "./Scene";
 import { sound } from "./sound";
 
@@ -90,6 +90,9 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
   const hints = night.hints.filter((_, i) => (failures[night.id] ?? 0) >= hintsAfter[i]);
   const nextNight = nights[nights.indexOf(night) + 1];
 
+  useEffect(() => {
+    setNightId(startingLevel(nights.map(({ id }) => id), readProgress(progressKey)));
+  }, [nights, progressKey]);
   useEffect(() => {
     setWon(readProgress(progressKey));
     setFailures(load(failuresKey, {}));
