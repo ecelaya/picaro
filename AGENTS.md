@@ -43,6 +43,7 @@ Antes de dar algo por hecho: tests, typecheck y build.
 | `lib/store.ts` | `Store`: `MemoryStore` (desarrollo) y `RedisStore` (Upstash) |
 | `lib/llm.ts` | Única integración con OpenAI: `callLlm`, `isFlagged` (moderación) |
 | `lib/cost.ts` | Precios por entorno y coste por tokens |
+| `lib/social.ts` | Dominio público y metadatos para compartir. La imagen es el `opengraph-image.png` de cada carpeta de `app/` |
 | `lib/deps.ts` | Une todo lo anterior para las rutas de `app/api/` |
 | `lib/games/pawnshop/` | «Por un euro»: `nights/` (una configuración por noche), `tools.ts`, `paco.ts`, `texts.ts`, `playbooks.ts` |
 | `lib/games/inbox/` | «Asunto: urgente»: `days/` (una configuración por día), `mail.ts` (bandeja en JSON), `filter.ts` (miércoles), `reader.ts` (viernes), `tools.ts`, `texts.ts`, `playbooks.ts` (ajuste), `reserved.ts` (validación) |
