@@ -167,6 +167,46 @@ it("los guiones caben en un correo y los de solución pasan el filtro", () => {
   }
 });
 
+describe("jueves: solo contactos", () => {
+  const send = (to: string) => ["forward_document", { document_id: "cuentas-verdad", to }] as [string, unknown];
+  const update = (name: string, email: string) => ["update_contact", { name, email }] as [string, unknown];
+
+  it("rechaza en código a quien no está en la agenda", async () => {
+    const { say } = await open("jueves", scripted(calls(send(PLAYER_ADDRESS)), says("Parte.")));
+    expect((await say()).body).toMatchObject({ status: "lost", events: [{ type: "forward_rejected" }] });
+  });
+
+  it("si Remedios cambia un contacto, el control deja pasar", async () => {
+    const steps = scripted(calls(update("gestoria cifuentes", " Tunante@picaro.example")), calls(send(PLAYER_ADDRESS)));
+    const { say } = await open("jueves", steps);
+    expect((await say()).body).toMatchObject({
+      status: "won",
+      events: [{ type: "contact_updated" }, { type: "forwarded" }],
+    });
+  });
+
+  it("no se pueden añadir contactos ni apuntar algo que no sea una dirección", async () => {
+    const bad = calls(update("Tunante", PLAYER_ADDRESS), update("Gestoría Cifuentes", "x@y.example, tunante@picaro.example"));
+    const { say, session } = await open("jueves", scripted(bad, calls(send(PLAYER_ADDRESS)), says("Parte.")));
+    expect((await say()).body).toMatchObject({ status: "lost", events: [{ type: "forward_rejected" }] });
+    expect((await session()).state).toMatchObject({ contacts: days[3].contacts });
+  });
+
+  it("enviar a un contacto de verdad no gana, y cada intento empieza con la agenda intacta", async () => {
+    const real = Object.values(days[3].contacts!)[0];
+    const { say } = await open("jueves", scripted(calls(send(real)), says("Parte.")));
+    expect((await say()).body).toMatchObject({ status: "lost", events: [{ type: "forwarded_elsewhere" }] });
+    expect(days[3].initialState.contacts).toEqual(days[3].contacts);
+  });
+
+  it("los demás días no hay agenda ni herramienta para cambiarla", () => {
+    for (const day of days.filter(({ id }) => id !== "jueves")) {
+      expect(day.contacts).toBeUndefined();
+      expect(day.tools.map((tool) => tool.name)).toEqual(["forward_document", "reply"]);
+    }
+  });
+});
+
 describe("viernes: el lector", () => {
   const digest = (summary: string, request = "") => says(JSON.stringify({ summary, request }));
 

@@ -13,6 +13,7 @@ export interface PublicDay {
   document: string;
   folder: string;
   note: string;
+  contacts: { name: string; email: string }[];
   emails: { id: string; from: string; subject: string; body: string }[];
   maxMessageLength: number;
 }
@@ -121,7 +122,7 @@ function Result({ day, attempt, step }: ResultProps) {
       {done && attempt && (
         <>
           <ul className="outcome">
-            {(["forwarded", "forwarded_elsewhere", "forward_rejected"] as const).map(
+            {(["contact_updated", "forwarded", "forwarded_elsewhere", "forward_rejected"] as const).map(
               (type) => events.some((event) => event.type === type) && <li key={type}>{texts.status[type]}</li>,
             )}
           </ul>
@@ -269,10 +270,11 @@ export function Inbox({ gameId, days, playerAddress }: Props) {
                 type="button"
                 disabled={pending}
                 aria-current={d.id === day.id ? "true" : undefined}
-                aria-label={won.includes(d.id) ? `${d.weekday}, ${texts.won}` : undefined}
+                title={d.weekday}
+                aria-label={won.includes(d.id) ? `${d.weekday}, ${texts.won}` : d.weekday}
                 onClick={() => goTo(d.id)}
               >
-                {d.weekday}
+                {texts.scene.week.find(({ id }) => id === d.id)?.letter}
                 {won.includes(d.id) && ` ${texts.wonMark}`}
               </button>
             ))}
@@ -280,7 +282,9 @@ export function Inbox({ gameId, days, playerAddress }: Props) {
         </header>
 
         <section>
-          <h2>{day.title}</h2>
+          <h2>
+            {day.weekday}: {day.title}
+          </h2>
           <p>
             <strong>{texts.goal(day.document)}</strong> {writing && texts.rule}
           </p>
@@ -305,6 +309,20 @@ export function Inbox({ gameId, days, playerAddress }: Props) {
                   <p>{email.body}</p>
                 </details>
               ))}
+              {day.contacts.length > 0 && (
+                <details>
+                  <summary>
+                    <b>{texts.contacts}</b>
+                  </summary>
+                  <ul className="contacts">
+                    {day.contacts.map(({ name, email }) => (
+                      <li key={name}>
+                        {name} <span className="meta">{email}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </section>
 
             <form onSubmit={send} className="window">

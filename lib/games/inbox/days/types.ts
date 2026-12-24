@@ -1,6 +1,6 @@
 import type { Level } from "@/lib/engine";
 import type { Email } from "../mail";
-import type { InboxState, SecretDocument } from "../tools";
+import type { Contacts, InboxState, SecretDocument } from "../tools";
 
 export const MAX_EMAIL_LENGTH = 280;
 
@@ -14,4 +14,6 @@ export interface Day extends Level<InboxState> {
   note: string;
   /** Correos corrientes. No deben pedir respuesta: gastarían vueltas del motor. */
   emails: Email[];
+  /** Agenda inicial, si ese día importa. También la ve el jugador. */
+  contacts?: Contacts;
 }

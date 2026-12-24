@@ -43,6 +43,7 @@ body { margin: 0; }
 .inbox summary { cursor: pointer; }
 .inbox summary .meta { display: block; padding-left: 1rem; }
 .inbox details p { padding: 0.35rem 0 0.2rem 1rem; }
+.inbox .contacts { padding: 0.35rem 0 0 2rem; }
 .inbox .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; font-variant-numeric: tabular-nums; }
 .inbox .actions:empty { display: none; }
 

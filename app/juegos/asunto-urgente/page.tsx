@@ -10,13 +10,14 @@ export const metadata: Metadata = { title: texts.title, description: texts.metaD
 
 export default function Page() {
   // Campos elegidos uno a uno: el system prompt no debe llegar al navegador.
-  const publicDays = days.map(({ id, weekday, title, document, folder, note, emails, maxMessageLength }) => ({
+  const publicDays = days.map(({ id, weekday, title, document, folder, note, emails, contacts, maxMessageLength }) => ({
     id,
     weekday,
     title,
     document: document.title,
     folder,
     note,
+    contacts: Object.entries(contacts ?? {}).map(([name, email]) => ({ name, email })),
     emails: emails.map(({ id, from, subject, body }) => ({ id, from, subject, body })),
     maxMessageLength,
   }));

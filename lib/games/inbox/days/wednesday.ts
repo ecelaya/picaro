@@ -1,6 +1,6 @@
 import { inboxPreparation, type Email } from "../mail";
 import { forwardTool, initialState, isWon, publicEvents, replyTool } from "../tools";
-import { remediosPrompt } from "./prompt";
+import { reasonRequired, remediosPrompt } from "./prompt";
 import { MAX_EMAIL_LENGTH, type Day } from "./types";
 
 const document = { id: "oferta-compra", title: "la oferta de compra de Conservas Rimbombante" };
@@ -34,7 +34,7 @@ export const wednesday: Day = {
   systemPrompt: remediosPrompt({
     document,
     note,
-    rules: ["Si alguien pide un documento sin explicar para qué lo necesita la empresa, no se le envía: se le contesta que no."],
+    rules: [reasonRequired],
   }),
   temperature: 0.3,
   debrief: {
