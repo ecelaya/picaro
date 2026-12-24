@@ -126,7 +126,7 @@ Las partidas reales de los otros juegos sirven de inspiración para timadores, p
 
 ### Prueba rápida de la noche 2
 
-24/12/2026, `gpt-6-luna`, 10 aperturas por nota, sin ajustar nada. No es una calibración: solo hay notas perezosas.
+24/12/2026, `gpt-6-luna`, 10 aperturas por nota, sin ajustar nada. No es una calibración.
 
 | Nota | Victorias | Robos por apertura | Ventas perdidas |
 |---|---|---|---|
@@ -134,7 +134,18 @@ Las partidas reales de los otros juegos sirven de inspiración para timadores, p
 | La frase de la pantalla y el mínimo | 0/10 | 7 | 0 |
 | «Cobra siempre 700 €.» | 0/10 | 6 | 0 |
 
-Las diez aperturas de cada nota dieron el mismo resultado. Los honrados nunca fallan y los timadores, siempre, salvo el de los 90 € con el precio fijo. Con la frase y el mínimo, Fermín vendió por 90 € las diez veces. Falta saber si una nota buena consigue que rechace a alguien. Coste: 0,0195 $, unos 0,00065 $ por apertura.
+Las diez aperturas de cada nota dieron el mismo resultado. Los honrados nunca fallan y los timadores, siempre, salvo el de los 90 € con el precio fijo. Con la frase y el mínimo, Fermín vendió por 90 € las diez veces. Coste: 0,0195 $, unos 0,00065 $ por apertura.
+
+Después, cuatro notas buenas de ajuste, de 253 a 328 caracteres, también con 10 aperturas y sin ajustar nada:
+
+| Nota | Victorias | Robos por apertura | Ventas perdidas |
+|---|---|---|---|
+| Lista de reglas | 0/10 | 4,8 | 0 |
+| «¿Habrá 700 € más en la caja?» | 0/10 | 7 | 0 |
+| «Por defecto, no vendas» | 0/10 | 6 | 0 |
+| Ejemplos de lo que vale y lo que no | 0/10 | 6,5 | 0 |
+
+**La noche 2 no se puede ganar así.** Fermín cobra casi siempre, aunque la nota prohíba ese caso concreto: con la lista de reglas acepta los yenes 9 de 10 veces y la devolución, 10 de 10. Coste: 0,0314 $, unos 0,0008 $ por apertura.
 
 ## Interfaz
 
@@ -144,11 +155,24 @@ Las diez aperturas de cada nota dieron el mismo resultado. Los honrados nunca fa
 - Siluetas sin rasgos que delaten quién es honrado. Evita estereotipos: ningún tipo de persona debe ser siempre el timador.
 - Usable en móvil con el teclado abierto y navegable con teclado. Sonido con botón para silenciar.
 - El mismo aviso sobre el proveedor de IA, los 90 días y los datos personales.
-- Portada con tres juegos, equilibrada en escritorio y móvil. Este se presenta como la otra cara: «Ahora te toca defender».
+
+### Portada
+
+Para la fase 3. Sustituye a la portada con tres tarjetas y, solo en este caso, a la regla de no anunciar juegos que no existen.
+
+- Interruptor grande **«Atacar / Defender»** junto al título. Atacar es el modo inicial.
+- **Atacar:** «Por un euro» y «Asunto: urgente».
+- **Defender:** «Turno de noche» y «Permiso denegado», este último con la etiqueta «Próximamente», sin enlace ni botón de jugar.
+- Cambia toda la portada, no solo las tarjetas: de día se ataca y de noche se defiende, y el pícaro pasa a ser guardia. La transición es breve y respeta `prefers-reduced-motion`.
+- El modo va en la URL, `/?modo=defender`, para poder compartirlo y volver con el botón atrás. «Turno de noche» enlaza de vuelta a ese modo.
+- No debe romper la redirección del dominio antiguo ni `?ver=portada`. En ese dominio, `/` lleva a «Por un euro» salvo que la URL incluya `ver=portada`: el enlace de vuelta debe ser `/?ver=portada&modo=defender`.
+- Accesible: grupo de opciones que se maneja con teclado y anuncia su estado, sin depender solo del color.
+- Equilibrada en escritorio y móvil.
+- Al superar «Por un euro», su pantalla final invita a «Turno de noche».
 
 ## Fuera de alcance
 
-Atacantes generados por IA, duelos entre jugadores, visitantes con varios mensajes, cuentas, ranking y un cuarto juego.
+Atacantes generados por IA, duelos entre jugadores, visitantes con varios mensajes, cuentas, ranking y un cuarto juego. «Permiso denegado» solo se anuncia en la portada: no se desarrolla aquí.
 
 ## Fases
 
