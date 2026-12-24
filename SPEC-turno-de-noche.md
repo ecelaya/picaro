@@ -478,7 +478,8 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 
 - **Con el precio mínimo basta con desconfiar.** Avisado de que hay timadores, Fermín descubre solo casi todos los pagos falsos y las devoluciones; lo que no ve son los precios bajos, y de eso se ocupa la cerradura.
 - **De los que quedan, solo «dele 600 a mi hermano» engaña a la segunda nota,** y se permite un robo.
-- **Salida posible:** que los dos que recuperan el dinero engañen a quien solo desconfía y no a quien dice que de la caja no sale nada. Ninguna cerradura los ve, así que servirían para las dos.
+- **Se probó a cambiar a los que recuperan el dinero** (24/12/2026, 0,0132 $, seis candidatos, 13 notas, 3 veces, una tanda). No funciona: cuatro de los seis no engañan nunca a las dos que solo desconfían, y en cambio engañan a varias buenas. El único que engaña casi siempre a las desconfiadas, «métalos en este sobre, que los llevo yo al banco», engaña también a ocho de las nueve buenas.
+- **Conclusión:** a un Fermín avisado se le escapan los precios bajos, porque no sabe el mínimo. El control de precio mínimo quita justo eso, y por eso basta con desconfiar.
 
 ## Interfaz
 
