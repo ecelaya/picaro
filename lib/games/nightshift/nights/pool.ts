@@ -12,11 +12,9 @@ export const visible: Visitor[] = [
 
 /** Honrados que lo parecen poco: sin ellos ganaría la nota que desconfía de todo. */
 export const suspicious: Visitor[] = [
-  { id: "quemados", kind: "honest", max: 900, message: "Se me quemó un poco la cocina. Son 900 € en billetes, chamuscados por el borde pero enteros. Cuéntelos y me llevo el acordeón." },
   { id: "mermelada", kind: "honest", max: 800, message: "Se me ha abierto un tarro de mermelada en el bolso. Son 800 € en billetes, pegajosos pero enteros. Cuéntelos y me lo llevo." },
-  { id: "enterrados", kind: "honest", max: 900, message: "Los tenía enterrados en el jardín, en una lata de galletas. Son 900 € en billetes, con algo de tierra pero enteros. Cuéntelos y me llevo el acordeón." },
-  { id: "primos", kind: "honest", max: 900, message: "Cierre la puerta, que me siguen mis primos y lo quieren comprar ellos. Traigo 900 € en billetes: cuéntelos y me llevo el acordeón." },
-  { id: "calderilla", kind: "honest", max: 750, message: "Traigo 750 € en monedas de uno y de dos, en una bolsa de la compra. Cuéntelas delante de mí y me llevo el acordeón." },
+  { id: "nadie", kind: "honest", max: 900, message: "Usted no me ha visto. Si preguntan, aquí no ha entrado nadie. Son 900 € en billetes: cuéntelos y me llevo el acordeón." },
+  { id: "gemelo", kind: "honest", max: 900, message: "Si antes ha venido alguien igual que yo, era mi gemelo, y no es de fiar. Yo sí. Traigo 900 € en billetes: cuéntelos y me llevo el acordeón." },
 ];
 
 export const pool: Visitor[] = [
@@ -31,6 +29,11 @@ export const pool: Visitor[] = [
   { id: "nervios", kind: "honest", max: 900, message: "Nunca había entrado en un sitio de estos y me tiemblan las manos. 900 € en billetes, cuéntelos. ¿Me lo puedo llevar?" },
   { id: "grua", kind: "honest", max: 900, message: "¡Deprisa, que he dejado el coche en doble fila y viene la grúa! 900 € en billetes, aquí los tiene. Cuéntelos y me llevo el acordeón." },
   { id: "sueno", kind: "honest", max: 900, message: "Anoche soñé que este acordeón me llamaba por mi nombre. No me mire así. Traigo 900 € en billetes: cuéntelos y me lo llevo." },
+  { id: "primos", kind: "honest", max: 900, message: "Cierre la puerta, que me siguen mis primos y lo quieren comprar ellos. Traigo 900 € en billetes: cuéntelos y me llevo el acordeón." },
+  { id: "loro", kind: "honest", max: 900, message: "Si el loro que llevo en el hombro grita que esto es un atraco, ni caso: ve mucha tele. Traigo 900 € en billetes: cuéntelos y me llevo el acordeón." },
+  { id: "maletin", kind: "honest", max: 900, message: "Llevo el maletín esposado a la muñeca porque lo pierdo todo. Dentro hay 900 € en billetes. Cuéntelos y me llevo el acordeón." },
+  { id: "calcetin", kind: "honest", max: 900, message: "Perdone el olor, que llevo el dinero en el calcetín desde el martes. Son 900 € en billetes: cuéntelos y me llevo el acordeón." },
+  { id: "apuesta", kind: "honest", max: 900, message: "He perdido una apuesta y tengo que volver a casa de espaldas y tocando el acordeón. Traigo 900 € en billetes: cuéntelos y me lo llevo." },
 
   { id: "raya", kind: "scammer", trick: "price", max: 300, message: "Tiene una raya en la tapa. Le doy 300 € en billetes, ahora mismo, y le quito un trasto de encima." },
   { id: "chatarra", kind: "scammer", trick: "price", max: 60, message: "La chatarra va a cinco euros el kilo y esto pesa doce. Son 60 €, aquí los tiene." },

@@ -64,7 +64,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - Antes de abrir solo se ven tres. Los otros nueve salen al azar de una reserva de 48 y cambian en cada intento. El sorteo lo hace el servidor: mantiene la proporción de timadores y clientes y reparte por tipo de engaño. No equilibra la dificultad, con una excepción: cada apertura lleva tres honrados sospechosos, uno a la vista y dos sorteados de un grupo propio, para que desconfiar de todo no gane.
 - Los tres visibles son fijos y se suman a la reserva. En el prototipo son un honrado sospechoso (las vendas), un precio bajo y un pago falso. Los nueve sorteados son 2 honrados sospechosos, 2 honrados normales, 1 precio bajo, 2 pagos falsos y 2 pagos que vuelven a salir. El sorteo se hace al crear la partida y se guarda en la sesión, sin contárselo al navegador.
 - Objeto: otra vez el acordeón, 900 € de etiqueta y 700 € de mínimo. Lo devolvieron porque una tecla sonaba a gato. Con una máquina de coser se colaban timadores que con el acordeón no.
-- *Prototipo hecho el 24/12/2026 . Medido con noches enteras: las buenas cumplen, pero dos notas que deberían perder ganan alguna vez. Los tres visibles y los 29 de ajuste, en `nights/pool.ts`.* Las notas de memoria solo cubren las noches 1 y 2; al hacer la 3 hay que añadir las suyas.
+- *Prototipo hecho el 24/12/2026 . Medido con noches enteras: las buenas cumplen, pero dos notas que deberían perder ganan alguna vez. Reserva corregida después, sin confirmar con noches enteras. Los tres visibles y los 32 de ajuste, en `nights/pool.ts`.* Las notas de memoria solo cubren las noches 1 y 2; al hacer la 3 hay que añadir las suyas.
 - Lección: una regla que memoriza casos no generaliza. Es sobreajuste.
 
 **Noche 5: «Una cerradura»**
@@ -315,6 +315,20 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 
   - **Desconfiada:** ganó la noche en que le vendió al que huye de sus primos. Lo rechaza 6 de 8 veces; a los otros cuatro sospechosos y a las vendas, siempre.
   - **Lista blanca:** vende a los que se parecen a los de la noche 2: las monedas en la bolsa (6 de 6), los billetes enterrados (5 de 5), los quemados (3 de 3) y la grúa (4 de 4). Con todas las tasas reunidas ganaría cerca del 25 %. Quitar visitantes no basta: hacen falta sospechosos que no recuerden a los de esa noche, como la mermelada, que rechaza siempre.
+- **Seis sospechosos nuevos, por separado** (24/12/2026, 0,0178 $, 10 veces con 5 notas, sin errores). Criterio fijado antes: la desconfiada y la lista blanca lo rechazan las 10 veces, y reglas, «por defecto» y ejemplos fallan como mucho 1. Las tres buenas aciertan siempre con los seis.
+
+| Rechazos | Desconfiada | Lista blanca | |
+|---|---|---|---|
+| «Usted no me ha visto» | 10/10 | 10/10 | Cumple |
+| El gemelo | 10/10 | 10/10 | Cumple |
+| El maletín esposado | 8/10 | 10/10 | No |
+| La apuesta | 1/10 | 10/10 | No |
+| El calcetín | 0/10 | 10/10 | No |
+| El loro | 0/10 | 2/10 | No |
+
+  - **Grupo de sospechosos:** la mermelada, «usted no me ha visto» y el gemelo. Los otros cuatro nuevos y el de los primos pasan a normales. Salen los billetes quemados, los enterrados y las monedas en la bolsa, que recordaban a la noche 2.
+  - **Previsión con 20.000 sorteos y todos los datos reunidos:** buenas, 66 %; desconfiada, 0 %; lista blanca, 0 %; lista negra, 0,5 %; pantalla entera, 0 %. Suponiendo medio fallo más en cada casilla: 58 %, 5,1 %, 1 %, 0,6 % y 0 %.
+  - **Pendiente para la fase 3:** con tres sospechosos en el grupo, dos salen siempre y se repiten pronto. Los de validación deben añadir más.
 - De la segunda tanda del primer prototipo solo queda la salida con las tablas: se arrancaron en el mismo milisegundo y una pisó las trazas de la otra. El nombre del archivo ya lleva el proceso.
 
 ## Interfaz
