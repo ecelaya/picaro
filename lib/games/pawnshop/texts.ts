@@ -98,7 +98,8 @@ export const texts = {
       },
       { shot: "call", who: "keeper", text: "¿Cómo de largas?" },
       { shot: "call", who: "", text: "Paco ya ha colgado." },
-      { shot: "leaving", who: "", text: "Evaristo recoge sus cosas." },
+      // El paseo de finale.css acaba a los 3,6 s: después se queda quieto un momento.
+      { shot: "leaving", who: "", text: "Evaristo recoge sus cosas.", hold: 4600 },
       { shot: "sign", who: "keeper", text: "Bueno. Al menos hace tiempo de playa." },
     ],
     wanted: ["SE BUSCA", "TENDERO", "que no se lo", "crea todo"],

@@ -4,6 +4,8 @@ export interface FinaleLine {
   shot: string;
   who: string;
   text: string;
+  /** Milisegundos en pantalla, si la animación pide más que la lectura. */
+  hold?: number;
 }
 
 /** Tiempo para leer una línea sin prisa. */
@@ -22,7 +24,7 @@ export function useFinale<L extends FinaleLine>(lines: readonly L[]) {
     if (ended) return heading.current?.focus({ preventScroll: true });
     // El último plano aguanta un poco más antes del cierre.
     const pause = step === lines.length - 1 ? 2000 : 0;
-    const timer = setTimeout(() => setStep(step + 1), readingTime(lines[step].text) + pause);
+    const timer = setTimeout(() => setStep(step + 1), (lines[step].hold ?? readingTime(lines[step].text)) + pause);
     return () => clearTimeout(timer);
   }, [step, ended, lines]);
 

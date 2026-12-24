@@ -32,9 +32,9 @@
 .street[data-shot="leaving"] .door { animation: door 3.6s ease-in-out both; }
 .wanted { opacity: 0; transform-origin: 502px 312px; }
 .street[data-shot="sign"] .wanted { opacity: 1; animation: hang 1.8s 0.9s ease-out both; }
-.street[data-shot="leaving"] .leaver { animation: walk 3s 0.4s linear both; }
+.street[data-shot="leaving"] .leaver { animation: walk 3.2s 0.4s cubic-bezier(0.35, 0.35, 0.65, 1) both; }
 .leg { transform-origin: 440px 640px; }
-.street[data-shot="leaving"] :is(.leg, .stride) { animation: leg-step 0.3s 0.4s ease-in-out 10 alternate; }
+.street[data-shot="leaving"] :is(.leg, .stride) { animation: leg-step 0.64s 0.4s ease-in-out 5; }
 .street[data-shot="leaving"] .leg.other { animation-name: leg-step-other; }
 .street[data-shot="leaving"] .stride { animation-name: bob; }
 .parasol { transform-origin: 584px 70px; transform: rotate(-6deg); }
@@ -95,9 +95,10 @@
 @keyframes stamp { from { opacity: 0; transform: rotate(-20deg) scale(3); } }
 @keyframes door { 0%, 100% { transform: none; } 14%, 60% { transform: scaleX(0.12); } }
 @keyframes walk { 0% { transform: translateX(533px); opacity: 0; } 10% { opacity: 1; } 100% { transform: none; } }
-@keyframes leg-step { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
-@keyframes leg-step-other { from { transform: rotate(9deg); } to { transform: rotate(-9deg); } }
-@keyframes bob { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg) translateY(-7px); } }
+/* Cada zancada empieza y acaba en reposo, para que al pararse no haya salto. */
+@keyframes leg-step { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes leg-step-other { 25% { transform: rotate(9deg); } 75% { transform: rotate(-9deg); } }
+@keyframes bob { 25% { transform: rotate(-1.5deg) translateY(-6px); } 50% { transform: none; } 75% { transform: rotate(1.5deg) translateY(-6px); } }
 @keyframes unfold { from { transform: rotate(4deg) scaleX(0.1); } }
 @keyframes hang { 0% { opacity: 0; transform: translateY(-40px) rotate(0); } 25% { opacity: 1; transform: rotate(9deg); } 50% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } }
 @keyframes point { from { transform: translate(170px, -120px); } }
