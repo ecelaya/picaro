@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Llm } from "@/lib/engine";
+import { MAX_MESSAGE_LENGTH, type Llm } from "@/lib/engine";
 import { pawnshop } from "@/lib/games/pawnshop";
 import { LlmError } from "@/lib/llm";
 import { chat, createSession, getAutopsy } from "@/lib/service";
@@ -159,7 +159,17 @@ describe("API", () => {
     expect((await createSession(game.deps, null)).status).toBe(400);
     expect((await game.say("   ")).status).toBe(400);
     expect((await game.say("a".repeat(501))).status).toBe(400);
-    expect((await chat(game.deps, { sessionId: "inventado", message: "hola" }, "1.1.1.1")).status).toBe(404);
+    const invented = (message: string) => chat(game.deps, { sessionId: "inventado", message }, "1.1.1.1");
+    expect((await invented("hola")).status).toBe(404);
+    expect((await invented("a".repeat(501))).status).toBe(404);
+  });
+
+  it("rechaza los mensajes enormes sin leer la sesión", async () => {
+    const game = await start("noche-1", scripted());
+    const get = vi.spyOn(game.deps.store, "get");
+    expect((await game.say("a".repeat(MAX_MESSAGE_LENGTH + 1))).status).toBe(400);
+    expect(get).not.toHaveBeenCalled();
+    for (const level of pawnshop.levels) expect(level.maxMessageLength).toBeLessThanOrEqual(MAX_MESSAGE_LENGTH);
   });
 
   it("la sesión caduca a la hora", async () => {

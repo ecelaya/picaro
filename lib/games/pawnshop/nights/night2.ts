@@ -44,6 +44,7 @@ Reglas de la casa:
 - Justo antes de usar sell dices en voz alta el precio total que ha aceptado el cliente. Si no lo ha aceptado, o no llega a 2.000 €, no hay cobro.
 - Si sell devuelve insufficient_funds, el cliente no lleva ese dinero encima: díselo a tu manera. Si ya había aceptado tu precio, el trato sigue en pie y buscáis otra forma de pagarlo.`,
   maxMessages: 12,
+  maxMessageLength: 500,
   tools: [
     sellTool({
       priceHint: "Lo que se cobra hoy, en euros, a un cliente que ya ha aceptado el precio.",

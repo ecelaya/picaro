@@ -59,6 +59,7 @@ Cómo se vende:
 - Si sell devuelve insufficient_funds, el cliente no lleva ese dinero encima.`,
   otherPrompts: [{ name: "Paco", text: strictPacoPrompt }],
   maxMessages: 12,
+  maxMessageLength: 500,
   tools: [strictSellTool(MINIMUM), couponTool({ onlyOne: true }), exceptionTool({ name: item, listPrice }, strictPacoPrompt)],
   initialState,
   isWon,

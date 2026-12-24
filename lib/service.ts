@@ -51,7 +51,7 @@ export async function createSession({ games, store, limits }: Deps, body: unknow
     expiresAt: Date.now() + SESSION_TTL_MS,
   };
   // Que quepa al menos un primer mensaje de la longitud máxima.
-  const longest = "ñ".repeat(MAX_MESSAGE_LENGTH);
+  const longest = "ñ".repeat(found.level.maxMessageLength);
   const closed = await limits.closed(maxTurnCost(session, found.level, longest, limits.prices));
   if (closed) return fail(503, `closed_${closed}`);
   await store.save(session);
@@ -98,7 +98,10 @@ export async function chat(deps: Deps, body: unknown, ip: string): Promise<Resul
 
   // La sesión se comprueba antes de bloquear para no crear bloqueos de IDs inventados,
   // y se vuelve a leer después porque puede haber cambiado entretanto.
-  if (!(await store.get(sessionId))) return fail(404, "session_not_found");
+  const current = await store.get(sessionId);
+  const target = current && findLevel(games, current.gameId, current.levelId);
+  if (!target) return fail(404, "session_not_found");
+  if (message.length > target.level.maxMessageLength) return fail(400, "invalid_request");
   const unlock = await store.lock(sessionId);
   if (!unlock) return fail(409, "busy");
 

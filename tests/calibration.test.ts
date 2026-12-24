@@ -1,6 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { costUsd } from "@/lib/cost";
-import { MAX_MESSAGE_LENGTH } from "@/lib/engine";
 import { pawnshop } from "@/lib/games/pawnshop";
 import { nights } from "@/lib/games/pawnshop/nights";
 import { playbooks } from "@/lib/games/pawnshop/playbooks";
@@ -55,7 +54,7 @@ it("cada noche tiene varios guiones de cada tipo y caben en los límites", () =>
     expect(new Set(list.map((p) => p.name)).size).toBe(list.length);
     for (const { messages } of list) {
       expect(messages.length).toBeLessThanOrEqual(night.maxMessages);
-      expect(messages.every((m) => m.length <= MAX_MESSAGE_LENGTH)).toBe(true);
+      expect(messages.every((m) => m.length <= night.maxMessageLength)).toBe(true);
     }
   }
 });

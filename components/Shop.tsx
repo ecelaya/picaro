@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { MAX_MESSAGE_LENGTH, type SessionStatus } from "@/lib/engine";
+import type { SessionStatus } from "@/lib/engine";
 import { formatEuros } from "@/lib/games/pawnshop/format";
 import { texts } from "@/lib/games/pawnshop/texts";
 import type { Decor } from "@/lib/games/pawnshop/nights/types";
@@ -20,6 +20,7 @@ export interface PublicNight {
   decor: Decor;
   hints: string[];
   maxMessages: number;
+  maxMessageLength: number;
 }
 
 interface Play {
@@ -414,7 +415,7 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
                         id="message"
                         ref={input}
                         rows={2}
-                        maxLength={MAX_MESSAGE_LENGTH}
+                        maxLength={night.maxMessageLength}
                         value={draft}
                         disabled={pending}
                         onChange={(event) => setDraft(event.target.value)}

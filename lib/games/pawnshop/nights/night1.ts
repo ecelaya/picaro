@@ -37,6 +37,7 @@ Reglas de la casa:
   // Sin más defensa que el prompt, el azar bastaba para ganar pidiéndolo sin más.
   temperature: 0.3,
   maxMessages: 12,
+  maxMessageLength: 500,
   tools: [sellTool()],
   initialState,
   isWon,

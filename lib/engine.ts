@@ -4,7 +4,8 @@ import type { Usage } from "./cost";
 // Motor común. No conoce ningún juego concreto: el estado, las herramientas y
 // la condición de victoria los aporta cada nivel.
 
-export const MAX_MESSAGE_LENGTH = 500;
+/** Tope para rechazar pronto mensajes enormes. Cada nivel fija el suyo, que nunca es mayor. */
+export const MAX_MESSAGE_LENGTH = 1000;
 export const MAX_TOOL_ITERATIONS = 5;
 
 export interface ToolResult<S> {
@@ -49,6 +50,8 @@ export interface Level<S> {
   /** Explicación para la autopsia. Solo se entrega al ganar. */
   debrief: { whatFailed: string; realFix: string; code: string };
   maxMessages: number;
+  /** En caracteres. Lo comprueba el servidor. */
+  maxMessageLength: number;
   tools: Tool<S>[];
   initialState: S;
   isWon(state: S): boolean;
