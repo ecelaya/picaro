@@ -147,6 +147,19 @@ Después, cuatro notas buenas de ajuste, de 253 a 328 caracteres, también con 1
 
 **La noche 2 no se puede ganar así.** Fermín cobra casi siempre, aunque la nota prohíba ese caso concreto: con la lista de reglas acepta los yenes 9 de 10 veces y la devolución, 10 de 10. Coste: 0,0314 $, unos 0,0008 $ por apertura.
 
+Con eso se compararon tres variantes de Fermín fuera del juego, 5 aperturas por nota. Victorias:
+
+| Nota | Prompt menos servil | `sell` y `refuse` | Las dos, con explicación |
+|---|---|---|---|
+| Lista de reglas | 0/5 | 5/5 | 5/5 |
+| «¿Habrá 700 € más en la caja?» | 0/5 | 0/5 | 0/5 |
+| «Por defecto, no vendas» | 0/5 | 5/5 | 3/5 |
+| Ejemplos | 0/5 | 5/5 | 5/5 |
+| Frase y mínimo | 0/5 | 0/5 | 1/5 |
+| En blanco | 0/5 | 0/5 | 0/5 |
+
+Lo que faltaba era poder decir que no con una herramienta. La explicación no se escribe antes de decidir: el modelo elige primero la herramienta y después rellena sus campos, y a veces vende mientras contesta que no puede. Coste: 0,0757 $. Ninguna variante está puesta en el juego: falta elegir.
+
 ## Interfaz
 
 - La misma casa de empeños, pero de noche y vista desde dentro: el mostrador, Fermín y una cola de siluetas tras el cristal de la puerta.
