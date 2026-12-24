@@ -188,6 +188,7 @@ Para saber qué intenta la gente, qué funciona y qué no.
 - Si falla el archivo, el jugador no lo nota.
 - `npm run report` genera en local `informes/informe.html`, ignorado por git: resumen por noche y conversaciones, separadas entre las que funcionaron y las que no. Con `--local` muestra las partidas de desarrollo, que por defecto no cuentan.
 - Una partida sin terminar cuenta como abandonada cuando caduca su sesión. Quien entra y no escribe nada no aparece.
+- Las visitas se miden aparte con Vercel Web Analytics, sin cookies ni eventos propios. Se ven en el panel de Vercel.
 - No hay panel en la web: ninguna ruta entrega conversaciones ajenas.
 
 ## Interfaz

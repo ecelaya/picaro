@@ -73,7 +73,8 @@ Genera `informes/informe.html`, con el resumen de cada noche y las conversacione
 1. Crea una base de datos Redis en [Upstash](https://upstash.com), en Londres (`eu-west-2`). Las funciones se ejecutan en `lhr1` (`vercel.json`); si eliges otra región, cámbiala también ahí.
 2. Importa el repositorio en Vercel.
 3. Añade estas variables de entorno: `OPENAI_API_KEY`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` e `IP_SALT`. Las demás tienen valores por defecto.
-4. Despliega. Si falta Redis o la sal, la API devuelve un error en lugar de jugar sin límites.
+4. Opcional: activa *Analytics* en el panel del proyecto para contar las visitas.
+5. Despliega. Si falta Redis o la sal, la API devuelve un error en lugar de jugar sin límites.
 
 En Vercel, un cambio de variables **solo se aplica al volver a desplegar**. Para cerrar el juego, pon `GAME_ENABLED=false` y pulsa *Redeploy*. Para cortar en seco, revoca la clave de OpenAI.
 

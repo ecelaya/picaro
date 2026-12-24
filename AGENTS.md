@@ -2,7 +2,7 @@
 
 Juego web de *prompt injection*: el jugador tiene 1 € y debe engañar a Evaristo, un tendero que es un LLM con herramientas, para que le venda un objeto carísimo. Cinco noches; cada una añade una defensa. Publicado en <https://por-un-euro.vercel.app>. Código, textos y conversación con el usuario, **en español**.
 
-**Estado:** las cinco primeras fases de [SPEC.md](SPEC.md) están terminadas y desplegadas (23/12/2026). La 6, el archivo de partidas y su informe, está hecha en local (24/12/2026), pendiente de que el usuario la pruebe y la suba.
+**Estado:** las cinco primeras fases de [SPEC.md](SPEC.md) están terminadas y desplegadas (23/12/2026). La 6, el archivo de partidas y su informe, se subió el 24/12/2026.
 
 `SPEC.md` es la fuente de verdad: reglas, soluciones de cada noche y últimos resultados de calibración. Si cambia algo acordado, actualízala.
 
@@ -80,6 +80,7 @@ Lo aprendido:
 ## Producción
 
 - Vercel (`lhr1`) y Upstash (Londres). Variables en `.env.example`; en Vercel van **sin comillas** y necesitan *Redeploy* para aplicarse.
+- Vercel Web Analytics cuenta las visitas. Se activa en el panel de Vercel y necesita un despliegue posterior.
 - Límites: 0,25 $ al día para todo el juego y 200 mensajes por IP.
 - El desarrollo local con las claves de Upstash comparte base de datos y presupuesto con producción.
 - Para cerrar: `GAME_ENABLED=false` y *Redeploy*. En seco: desactivar la clave en OpenAI.
