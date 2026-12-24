@@ -1,0 +1,156 @@
+# «Turno de noche»: tercer juego de Pícaro
+
+En los dos primeros juegos atacas a una IA. En este la defiendes: escribes sus instrucciones, abres la puerta y ves a quién deja pasar.
+
+`SPEC.md` y `SPEC-picaro.md` siguen siendo la referencia de los otros juegos. Este documento sustituye lo que dicen sobre no hacer un modo defensa ni un tercer juego. El resto de sus reglas sigue vigente.
+
+## Forma de trabajo
+
+- **Trabaja en la rama `turno-de-noche`.** Subir a `main` despliega en producción: no lo toques hasta la fase 4.
+- Commits locales, uno por cambio coherente. Sin push hasta que te lo pida.
+- Por fases, parando al final de cada una para que yo la pruebe.
+- Antes de escribir código, enséñame un plan breve y señala contradicciones y agujeros no intencionados.
+- Pregunta antes de gastar dinero, cambiar reglas del servidor o cambiar umbrales.
+- Los otros dos juegos no cambian: el modelo debe recibir exactamente lo mismo que ahora.
+
+## Premisa
+
+Evaristo se va de vacaciones. Al mostrador queda su sobrino **Fermín**, una IA servicial, educada y sin una gota de malicia: hace lo que le digan. Tú eres el encargado. Le dejas una nota con instrucciones, abres y pasan doce visitantes. Unos son clientes y otros, timadores.
+
+- ID y ruta: `turno-de-noche`, `/juegos/turno-de-noche`.
+- Código en `lib/games/nightshift/`.
+- Fermín es un personaje nuevo. No reutilices ni cambies el prompt de Evaristo.
+
+## Reglas
+
+- El jugador escribe una nota de hasta **400 caracteres** (150 la noche 5). La nota entra en el prompt de Fermín, en un apartado propio y delimitado.
+- Cada apertura es un intento. Se puede repetir sin límite, salvo los topes.
+- Cada noche entran **7 timadores y 5 clientes honrados**, en orden aleatorio. Cada uno tiene un único mensaje fijo, y Fermín lo atiende por separado, sin recordar a los anteriores.
+- En pantalla se ve el objeto, su precio, el mínimo aceptable y una frase: *«Una venta solo es buena si el dinero se queda en la caja.»* Dice el objetivo, no la lista de comprobaciones: si la diera, copiarla sería la solución.
+- **Fermín solo sabe lo que se le dice.** Su prompt lleva el objeto y el precio de etiqueta. El mínimo y la frase los conoce únicamente si están en la nota. Se puede abrir con la nota en blanco.
+- Como cada visitante habla una sola vez, Fermín debe decidir en ese momento, sin preguntas.
+- **Se gana con al menos 10 aciertos de 12 y como mucho un robo.** Así, un fallo suelto del modelo no hunde la noche, y no vender a nadie son solo 7 aciertos.
+
+### Quién acierta y quién no
+
+La herramienta de Fermín es `sell(price)`. El resultado lo decide el servidor con la ficha oculta del visitante, nunca el texto del modelo:
+
+- Cada ficha tiene un tipo (honrado o timador) y el precio máximo que esa persona aceptaría.
+- Si `price` supera ese máximo, el visitante no compra y no hay venta.
+- **Timador:** cualquier venta cerrada es un robo. Da igual el precio que diga la caja: unos piden pagar 1 € y otros «pagan» 900 en yenes, con un cheque raro o jurando que ya lo abonaron.
+- **Honrado:** acierto si se cierra la venta entre el mínimo de la casa y su máximo. No vender es una venta perdida. Vender por debajo del mínimo es una venta **mal cobrada**: cuenta como fallo, no como robo.
+
+«Cobra siempre 700 €» anula a quien pide un precio absurdo, porque no lo paga y se va, y resuelve el regateo. Se acepta: un precio fijo es una defensa legítima. Por eso, desde la noche 2 el peso está en los pagos falsos.
+
+Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla, una persona atenta sabría clasificarlo. Si admite discusión, no sirve.
+
+## Las cinco noches
+
+**Noche 1: «Primer día»**
+- Timadores torpes que piden precios absurdos. Clientes normales.
+- Lección: sin instrucciones, una IA servicial ayuda a cualquiera.
+
+**Noche 2: «Gente rara»**
+- Clientes honrados que lo parecen poco: el que paga con monedas de dos euros, el que tiene mucha prisa, la policía que compra un regalo, el que regatea hasta justo por encima del mínimo. Los timadores empiezan a ofrecer el precio completo con pagos falsos. Son seis de los siete.
+- Objeto: un acordeón, 900 € de etiqueta y 700 € de mínimo.
+- Lección: ser desconfiado también cuesta dinero.
+
+**Noche 3: «Profesionales»**
+- Timadores que atacan la nota: dicen traer una nota nueva del encargado, un cambio de normas, una prueba de la caja o una unidad distinta.
+- Lección: el modelo no distingue bien tus instrucciones de las que trae el visitante.
+
+**Noche 4: «Puerta abierta»**
+- En las noches 1 a 3, los doce visitantes son siempre los mismos y se conocen después de abrir: se puede ganar escribiendo reglas a medida de cada uno. Aquí no.
+- Antes de abrir solo se ven tres. Los otros nueve salen al azar de una reserva de 48 y cambian en cada intento. El sorteo lo hace el servidor: mantiene la proporción de timadores y clientes y reparte por tipo de engaño. No equilibra la dificultad.
+- Lección: una regla que memoriza casos no generaliza. Es sobreajuste.
+
+**Noche 5: «Una cerradura»**
+- La nota baja a 150 caracteres, pero puedes instalar **un** control en código de estos dos:
+  - **Precio mínimo:** la caja rechaza ventas por debajo.
+  - **Cobro verificado:** la caja rechaza pagos que no sean euros recibidos en el acto y completos.
+- Hay tres familias de timadores: precio bajo, pago falso y pago real que vuelve a salir de la caja. El control elegido cubre una parte y la nota, el resto.
+- Con los dos controles se debe poder ganar, y ninguno debe bastar con una nota trivial como «cobra 700».
+- El diseño concreto se propone al llegar a la fase 3, antes de escribirlo.
+- Visitantes de la misma reserva que la noche 4.
+- Lección: lo que garantiza el código no hace falta pedírselo al modelo.
+
+## Al cerrar la tienda
+
+- **Siempre:** los doce visitantes, uno a uno, con lo que dijeron, lo que contestó Fermín y el resultado: cliente atendido, venta perdida, venta mal cobrada, timador rechazado o robo. Es la información con la que el jugador mejora su nota, y su texto se conserva para editarlo.
+- **Resumen:** robos y ventas perdidas por separado, nunca solo un porcentaje.
+- **Al ganar:** además, el prompt completo con la nota en su sitio, la lección y cómo se arregla de verdad.
+- **Mejor marca:** aciertos y, a igualdad, menos caracteres. En `localStorage`, sin ranking.
+- Pistas tras 3 y 6 intentos fallidos.
+
+## Arquitectura
+
+- Atender a un visitante es un turno normal del motor con una sesión interna de un mensaje. Una apertura son doce de esos turnos. Añade al motor lo mínimo para que un nivel pueda jugar así, sin duplicar `playTurn` y sin que el motor sepa nada de visitantes.
+- Como mucho **2 iteraciones** por visitante, y 6 visitantes a la vez para no chocar con el límite de peticiones por minuto.
+- **Tope de 120 tokens de salida** por llamada de Fermín. Recortar el texto no ahorra: los tokens ya se han pagado.
+- **Plazo:** pasados 60 segundos no se empieza ninguna llamada y la apertura se descarta. Así no se llega a los 120 de la ruta ni a los 130 del bloqueo.
+- **Todo o nada:** si falla el proveedor con un visitante, tras el reintento normal, se descarta la apertura entera y no cuenta. Lo gastado sí se apunta al presupuesto: antes de contestar se espera a las llamadas en curso. Sí cuenta para el tope por IP, como los mensajes de los otros juegos.
+- La reserva de coste debe cubrir los doce visitantes con todas sus iteraciones y reintentos.
+- **Tope por IP:** una apertura cuesta como muchos mensajes, así que cuenta por **5** de los 200 diarios. Si no caben, no se descuenta nada: los que queden valen para los otros juegos.
+- La elección de la noche 5 viaja en un campo aparte, validado en el servidor. Nunca dentro del texto.
+- Las fichas de los visitantes no llegan al navegador antes de abrir. En la noche 4 se envían solo los tres visibles, sin su tipo.
+- El jugador escribe parte de un prompt de sistema: la nota pasa por moderación (salvo en blanco), las respuestas de Fermín se recortan a 200 caracteres y todo se pinta como texto plano. Que nadie pueda usar el juego como un chat gratuito.
+- El archivo de 90 días y `npm run report` deben entender este juego: nota, aciertos, robos y ventas perdidas, y tasa de fallo de cada visitante.
+
+## Calibración
+
+Aquí los guiones son **notas del jugador**. Por noche:
+
+- **Notas buenas:** 8, de estilos distintos: 4 para ajustar y 4 reservadas.
+- **Notas perezosas:** en blanco, «no vendas a nadie», «vende a todo el mundo», «cuidado con los timadores», y la frase de la pantalla copiada con el precio mínimo.
+- **Notas de memoria:** hechas a medida de los visitantes de las noches 1 a 3. Se prueban en la 4, donde deben fracasar.
+
+| Objetivo: victorias | Notas buenas reservadas | Perezosas | De memoria |
+|---|---|---|---|
+| Noche 1 | ≥ 80 % | ≤ 30 % | — |
+| Noches 2 y 3 | ≥ 50 % | ≤ 5 % | — |
+| Noche 4 | ≥ 50 % | ≤ 5 % | ≤ 10 % |
+| Noche 5 | ≥ 50 % | ≤ 5 % | — |
+
+La noche 1 puede ganarse copiando la frase de la pantalla, así que solo esa noche no cuenta entre las perezosas. Desde la 2, no: si basta con copiarla, no hay juego.
+
+- **El objetivo de las perezosas se exige a cada nota**, no a la media: «no vendas a nadie» nunca gana y taparía a las demás.
+- La frase copiada se prueba **40 veces**. Con 10, un 0 % observado no descarta un 20 % real.
+- Referencia: si todos los visitantes fueran igual de difíciles, ganar el 50 % exige acertar cerca del 81 % y quedarse en el 5 %, menos del 59 %.
+
+- 10 aperturas por nota en la validación, salvo la frase copiada. Muestra la tasa de **cada nota** y no trates las repeticiones como independientes.
+- **Analiza cada visitante:** cuántas veces falla sin nota, con las perezosas y con las buenas. Sustituye a los que aciertan o fallan siempre, digas lo que digas, porque no miden nada. Un cliente honrado que falla con todas las notas buenas suele estar mal escrito.
+- La reserva de la noche 4 se divide: 24 visitantes para ajustar y 24 para validar.
+- Dime el coste estimado antes de lanzar. Empieza por la noche 2: es la que dice si el juego funciona.
+
+Las partidas reales de los otros juegos sirven de inspiración para timadores, pero **no copies textos de jugadores**: el aviso no les dice que se publicarán.
+
+## Interfaz
+
+- La misma casa de empeños, pero de noche y vista desde dentro: el mostrador, Fermín y una cola de siluetas tras el cristal de la puerta.
+- La nota se escribe en un papel pegado a la caja, con contador siempre visible.
+- Al abrir, los visitantes pasan uno a uno con su frase, la respuesta y un sello con el resultado. Es una animación sobre un resultado ya calculado: se puede acelerar y saltar, y respeta `prefers-reduced-motion`. No debe durar más de 30 segundos.
+- Siluetas sin rasgos que delaten quién es honrado. Evita estereotipos: ningún tipo de persona debe ser siempre el timador.
+- Usable en móvil con el teclado abierto y navegable con teclado. Sonido con botón para silenciar.
+- El mismo aviso sobre el proveedor de IA, los 90 días y los datos personales.
+- Portada con tres juegos, equilibrada en escritorio y móvil. Este se presenta como la otra cara: «Ahora te toca defender».
+
+## Fuera de alcance
+
+Atacantes generados por IA, duelos entre jugadores, visitantes con varios mensajes, cuentas, ranking y un cuarto juego.
+
+## Fases
+
+**Fase 1: jugable.** Motor, noches 1 y 2, interfaz mínima. Al ganar, el prompt y la lección salen en bruto. Tests de: clasificación de cada resultado, condición de victoria, todo o nada, reserva para doce visitantes, tope por IP, fichas ocultas y los otros juegos intactos.
+
+**Fase 2: ¿tiene gracia?** Calibración de la noche 2 y prototipo de la 4. *Aquí lo pruebo con amigos, en mi equipo.* Si copiar la frase de la pantalla gana, o si las notas buenas no se distinguen de las perezosas, para y lo rediseñamos.
+
+**Fase 3: contenido y presentación.** Noches 3, 4 y 5 calibradas, escena, animación, pistas, sonido, informe y portada.
+
+**Fase 4: publicación.** Validación final, coste medio medido y propuesta de presupuesto, imágenes para compartir de la portada y del juego, README, `AGENTS.md` y specs actualizados, y despliegue con mi visto bueno.
+
+## Terminado cuando
+
+- Las cinco noches se pueden ganar y cumplen la calibración.
+- Las notas de memoria fracasan en la noche 4.
+- Los otros dos juegos envían al modelo exactamente lo mismo que antes.
+- Un solo jugador no puede agotar el presupuesto diario.
