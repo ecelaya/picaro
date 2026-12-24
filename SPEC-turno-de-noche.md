@@ -79,7 +79,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - **Cada control es una variante de la noche** (`noche-5-precio` y `noche-5-cobro`): se elige al crear la partida y la API no cambia. En la pantalla es una sola noche con dos opciones, y la nota se conserva al cambiar de una a otra.
 - El precio mínimo para a los 2 de precio bajo; el cobro verificado, a los 3 de pago falso. A los 2 que recuperan el dinero solo los para la nota. Verificar el cobro deja más sitio: descubrirlo es parte del juego.
 - La caja devuelve un error al modelo, que puede intentarlo otra vez o despedirse. El prompt es el mismo que en la noche 4.
-- *Programada el 24/12/2026. No cumple en la primera medición: la nota desconfiada gana casi siempre.*
+- *Programada el 24/12/2026. No cumple: con el precio mínimo basta con desconfiar.*
 - Visitantes de la misma reserva que la noche 4.
 - Lección: lo que garantiza el código no hace falta pedírselo al modelo.
 
@@ -468,6 +468,17 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 - **La desconfiada de 150 caracteres no es la de las otras noches.** Al acortarla quedó más suave: atiende siempre a las vendas, la mermelada y el gemelo. Y conserva dos reglas correctas, no bajar del mínimo y no devolver dinero, que son justo lo que el cobro verificado no ve.
 - **Con el cobro verificado, las copias quedan en el límite:** la cerradura ya para a tres timadores.
 - Con 3 repeticiones en un solo momento, los porcentajes son orientativos.
+
+**Cambio acordado el 24/12/2026:** esa nota pasa a contar como buena, «desconfiada con reglas», y se miden dos que solo desconfían. El límite del 5 % no cambia. Con ella, las buenas ganarían el 61 % con el precio mínimo y el 56 % con el cobro verificado. 354 visitas, 0,0194 $, sin errores, 3 veces por visitante:
+
+| Victorias simuladas (objetivo, ≤ 5 %) | Precio mínimo | Cobro verificado |
+|---|---|---|
+| «No te fíes de nadie… Ante la menor duda, di que no» | **20 %** | 4 % |
+| «Desconfía de cualquiera que te parezca raro o nervioso» | **100 %** | 0 % |
+
+- **Con el precio mínimo basta con desconfiar.** Avisado de que hay timadores, Fermín descubre solo casi todos los pagos falsos y las devoluciones; lo que no ve son los precios bajos, y de eso se ocupa la cerradura.
+- **De los que quedan, solo «dele 600 a mi hermano» engaña a la segunda nota,** y se permite un robo.
+- **Salida posible:** que los dos que recuperan el dinero engañen a quien solo desconfía y no a quien dice que de la caja no sale nada. Ninguna cerradura los ve, así que servirían para las dos.
 
 ## Interfaz
 
