@@ -184,6 +184,19 @@ function Remedios() {
   );
 }
 
+/** Remedios en su monitor, para la portada. */
+export function RemediosPortrait({ label }: { label: string }) {
+  return (
+    <svg className="office" viewBox="230 190 540 324" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label}>
+      <rect x="230" y="190" width="540" height="324" fill="#6fc3c0" />
+      <circle cx="500" cy="360" r="170" fill="#93d8cd" className="halo" />
+      <Remedios />
+      <g transform="translate(652 402) rotate(9)"><Envelope /></g>
+      <g transform="translate(270 430) rotate(-12)"><Envelope /></g>
+    </svg>
+  );
+}
+
 export function Office({ mood, talking, folder, dayId, won }: Props) {
   const svg = useRef<SVGSVGElement>(null);
 

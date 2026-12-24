@@ -22,6 +22,8 @@ button:disabled { opacity: 0.55; cursor: default; }
   .log { min-height: 4rem; }
 }
 .shop h1 { font-size: 1.25rem; }
+.home-link { font-size: 0.875rem; color: #b5b49a; text-decoration: none; }
+.home-link:hover { text-decoration: underline; }
 .shop h2 { font-size: 1.5rem; font-weight: normal; }
 .shop header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; }
 nav { display: flex; gap: 0.5rem; }

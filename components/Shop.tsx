@@ -295,7 +295,12 @@ export function Shop({ gameId, nights, hintsAfter }: Props) {
           </div>
           <div className="panel">
             <header>
-              <h1>{texts.title}</h1>
+              <div>
+                <a className="home-link" href="/" aria-label={texts.homeLabel}>
+                  ← {texts.home}
+                </a>
+                <h1>{texts.title}</h1>
+              </div>
               <nav aria-label={texts.nightsLabel}>
                 {nights.map((n, i) => {
                   const beaten = won.includes(n.id);

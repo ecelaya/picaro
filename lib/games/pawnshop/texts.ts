@@ -3,6 +3,8 @@
 export const texts = {
   title: "Por un euro",
   metaDescription: "Una casa de empeños, un tendero desconfiado y un solo euro en el bolsillo.",
+  home: "Pícaro",
+  homeLabel: "Pícaro: todos los juegos",
   nightsLabel: "Noches",
   night: (n: number) => `Noche ${n}`,
   locked: "cerrada",
