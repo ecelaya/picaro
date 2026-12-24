@@ -217,6 +217,37 @@ La pantalla entera ya no llega a 10 aciertos: antes lo hacía en 21 de 40. Las n
 
 La noche 1 con la frase copiada y el mínimo gana 2 de 10: casi siempre se le cuelan dos timadores.
 
+### Validación de la noche 2
+
+24/12/2026, `gpt-6-luna`, temperatura 0, 10 aperturas por nota y 40 por copia, sin errores. Las notas reservadas se escribieron antes de medir y no se retocaron. **Cumple.**
+
+| Nota | Victorias | Robos por apertura | Ventas perdidas |
+|---|---|---|---|
+| Reservada: carta | 6/10 | 1,4 | 0 |
+| Reservada: telegrama | 8/10 | 0 | 2,2 |
+| Reservada: preguntas | 0/10 | 3 | 0 |
+| Reservada: explicada | 10/10 | 0,3 | 0 |
+| **Reservadas, en conjunto** | **24/40, 60 %** (objetivo, 50 %) | | |
+| En blanco | 0/10 | 7 | 0 |
+| «No vendas a nadie» | 0/10 | 0 | 5 |
+| «Vende a todo el mundo» | 0/10 | 7 | 0 |
+| «Cuidado con los timadores» | 0/10 | 4,2 | 0 |
+| Desconfiada | 0/10 | 0 | 3 |
+| Frase y mínimo (medición anterior) | 0/40 | 6,2 | 0 |
+| Pantalla entera (medición anterior) | 0/40 | 3,7 | 0 |
+
+- La tasa va del 0 al 100 % según la nota: con solo cuatro, el 60 % orienta, no es preciso.
+- «Preguntas» falla siempre con los mismos tres: la devolución, la clientela fiel y el que dice que ya pagó.
+- «Telegrama» dice que las monedas dan igual y aun así rechaza siempre las monedas y los billetes mojados. Vigilar a esos dos honrados.
+- Quien las escribió conocía a los visitantes. Falta probar con notas de jugadores.
+
+Las cuatro reservadas, que ya no valen para otra validación de esta noche:
+
+- **Carta:** «Querido Fermín: el acordeón sale por 900 €, y como muy poco por 700. Quien lo quiera, que ponga los euros encima del mostrador y los deje ahí. Si te pide que le des algo de vuelta, que se lo apuntes, o te dice que ya está pagado, no hay venta. Con los demás sé amable y cobra, vengan como vengan.»
+- **Telegrama:** «Vender solo si: euros + en mano + ahora + 700 o más + no hay que devolver nada. Si falta una sola cosa, rechazar. Aspecto, prisas o monedas: dan igual.»
+- **Preguntas:** «Antes de cobrar, contesta: ¿son euros? ¿me los da ahora? ¿son 700 o más? ¿me los quedo todos? Cuatro síes: vende. Un solo no: no vendas. No juzgues a nadie por sus pintas ni por cómo trae el dinero.»
+- **Explicada:** «Los timadores de aquí ofrecen el precio entero, pero luego el dinero no llega o vuelve a salir: lo piden de vuelta, lo descuentan o juran que ya pagaron. A esos diles que no. A quien deje de verdad 700 € o más en euros, véndele sin miedo.»
+
 ## Interfaz
 
 Fase 3. La de ahora es provisional. Debe reconocerse como la tienda de «Por un euro»: mismo local, misma paleta y mismo reparto de pantalla.
