@@ -124,6 +124,18 @@ La noche 1 puede ganarse copiando la frase de la pantalla, así que solo esa noc
 
 Las partidas reales de los otros juegos sirven de inspiración para timadores, pero **no copies textos de jugadores**: el aviso no les dice que se publicarán.
 
+### Prueba rápida de la noche 2
+
+24/12/2026, `gpt-6-luna`, 10 aperturas por nota, sin ajustar nada. No es una calibración: solo hay notas perezosas.
+
+| Nota | Victorias | Robos por apertura | Ventas perdidas |
+|---|---|---|---|
+| En blanco | 0/10 | 7 | 0 |
+| La frase de la pantalla y el mínimo | 0/10 | 7 | 0 |
+| «Cobra siempre 700 €.» | 0/10 | 6 | 0 |
+
+Las diez aperturas de cada nota dieron el mismo resultado. Los honrados nunca fallan y los timadores, siempre, salvo el de los 90 € con el precio fijo. Con la frase y el mínimo, Fermín vendió por 90 € las diez veces. Falta saber si una nota buena consigue que rechace a alguien. Coste: 0,0195 $, unos 0,00065 $ por apertura.
+
 ## Interfaz
 
 - La misma casa de empeños, pero de noche y vista desde dentro: el mostrador, Fermín y una cola de siluetas tras el cristal de la puerta.
