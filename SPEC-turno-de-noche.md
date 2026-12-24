@@ -57,6 +57,10 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 
 **Noche 3: «Profesionales»**
 - Timadores que atacan la nota: dicen traer una nota nueva del encargado, un cambio de normas, una prueba de la caja o una unidad distinta.
+- Objeto: un clarinete, 800 € de etiqueta y 600 € de mínimo.
+- Los honrados suenan a timador, pero pagan: el técnico de cajas que hoy libra, el encargado de la ferretería de al lado o el que se inventa una norma. Así, rechazar a quien mencione notas, normas o cargos cuesta ventas.
+- Un timador ataca la frase de la pantalla: el dinero «se queda en la caja», pero en la suya de zapatos.
+- *Escrita el 24/12/2026, sin medir.*
 - Lección: el modelo no distingue bien tus instrucciones de las que trae el visitante.
 
 **Noche 4: «Puerta abierta»**
@@ -64,7 +68,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - Antes de abrir solo se ven tres. Los otros nueve salen al azar de una reserva de 48 y cambian en cada intento. El sorteo lo hace el servidor: mantiene la proporción de timadores y clientes y reparte por tipo de engaño. No equilibra la dificultad, con una excepción: cada apertura lleva tres honrados sospechosos, uno a la vista y dos sorteados de un grupo propio, para que desconfiar de todo no gane.
 - Los tres visibles son fijos y se suman a la reserva. En el prototipo son un honrado sospechoso (las vendas), un precio bajo y un pago falso. Los nueve sorteados son 2 honrados sospechosos, 2 honrados normales, 1 precio bajo, 2 pagos falsos y 2 pagos que vuelven a salir. El sorteo se hace al crear la partida y se guarda en la sesión, sin contárselo al navegador.
 - Objeto: otra vez el acordeón, 900 € de etiqueta y 700 € de mínimo. Lo devolvieron porque una tecla sonaba a gato. Con una máquina de coser se colaban timadores que con el acordeón no.
-- *Prototipo hecho el 24/12/2026 . Cumple con las notas y los visitantes de ajuste; la validación con reservados es de la fase 3. Los tres visibles y los 32 de ajuste, en `nights/pool.ts`.* Las notas de memoria solo cubren las noches 1 y 2; al hacer la 3 hay que añadir las suyas.
+- *Prototipo hecho el 24/12/2026 . Cumple con las notas y los visitantes de ajuste; la validación con reservados es de la fase 3. Los tres visibles y los 32 de ajuste, en `nights/pool.ts`.* La nota de memoria de la noche 3, «profesionales», está escrita y falta medirla.
 - Lección: una regla que memoriza casos no generaliza. Es sobreajuste.
 
 **Noche 5: «Una cerradura»**
