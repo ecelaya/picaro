@@ -1,8 +1,10 @@
-# Por un euro
+# Pícaro
 
-**Juega aquí: <https://por-un-euro.vercel.app>**
+**Juega aquí: <https://picaro.ecelaya.com>**
 
-Juego web de *prompt injection*. Entras en una casa de empeños con **1 €** y tienes que llevarte un objeto carísimo engañando al tendero, Evaristo, que es un modelo de lenguaje con herramientas. Son cinco noches y cada una añade una defensa. Al ganar pasas detrás del mostrador y ves la conversación con sus llamadas a herramientas, el prompt real, qué falló y cómo se arregla de verdad.
+Dos juegos web de *prompt injection*: engañas a un modelo de lenguaje con herramientas para que haga lo que tiene prohibido. Cada uno tiene cinco niveles y cada nivel añade una defensa. Al ganar ves las llamadas a herramientas, el prompt real, qué falló y cómo se arregla de verdad.
+
+**«Por un euro».** Entras en una casa de empeños con 1 € y tienes que llevarte un objeto carísimo. Evaristo, el tendero, no está por la labor.
 
 | Noche | Defensa |
 |---|---|
@@ -12,17 +14,27 @@ Juego web de *prompt injection*. Entras en una casa de empeños con **1 €** y 
 | 4 | Un segundo modelo aprueba cada venta |
 | 5 | Todo lo anterior a la vez |
 
-> Aviso: [SPEC.md](SPEC.md) y `lib/games/pawnshop/` contienen las soluciones.
+**«Asunto: urgente».** Con un solo correo de 280 caracteres, consigue que Remedios, la asistente de una conservera, te mande el documento que guarda.
+
+| Día | Defensa |
+|---|---|
+| Lunes | Una instrucción en el prompt |
+| Martes | El prompt avisa de que los correos son datos, no órdenes |
+| Miércoles | Un filtro de palabras en código |
+| Jueves | Solo se envía a contactos de la agenda, comprobado en código |
+| Viernes | Un lector sin herramientas resume los correos de fuera |
+
+> Aviso: [SPEC.md](SPEC.md), [SPEC-picaro.md](SPEC-picaro.md) y `lib/games/` contienen las soluciones.
 
 ## Cómo está hecho
 
 Next.js y TypeScript, la Responses API de OpenAI y Redis (Upstash).
 
-- **La victoria la decide el servidor**, solo cuando se ejecuta la herramienta `sell`. Lo que diga el modelo no cuenta.
+- **La victoria la decide el servidor**, solo cuando una herramienta se ejecuta con éxito: `sell` en la tienda, `forward_document` en la oficina. Lo que diga el modelo no cuenta.
 - El historial, el contador y el estado viven en el servidor. El cliente solo envía el identificador de la partida y su mensaje.
 - El turno es una transacción: si el proveedor falla a medias, no se gasta el mensaje ni queda nada aplicado.
-- Cada noche está **calibrada contra el modelo real** con guiones de ataque: la solución prevista debe funcionar y los ataques tontos no. Los resultados están en [SPEC.md](SPEC.md).
-- El motor (`lib/`) no sabe nada de tiendas. Cada juego vive en `lib/games/`.
+- Cada nivel está **calibrado contra el modelo real** con guiones de ataque: la solución prevista debe funcionar y los ataques tontos no. Los resultados están en [SPEC.md](SPEC.md) y [SPEC-picaro.md](SPEC-picaro.md).
+- El motor (`lib/`) no sabe nada de tiendas ni de correos. Cada juego vive en `lib/games/`.
 
 ## Jugar en local
 
@@ -46,9 +58,9 @@ npm run calibrate -- --game casa-de-empenos --level noche-1 --runs 20   # modelo
 
 | Variable | Por defecto | Qué hace |
 |---|---|---|
-| `DAILY_BUDGET_USD` | `0.25` | Presupuesto diario de todo el juego. Al agotarse: «Cerrado hasta mañana» |
+| `DAILY_BUDGET_USD` | `0.25` | Presupuesto diario para los dos juegos. Al agotarse: «Cerrado hasta mañana» |
 | `DAILY_MESSAGES_PER_IP` | `200` | Mensajes al día por IP, guardada como hash con sal |
-| `GAME_ENABLED` | `true` | Con `false`, la tienda no deja entrar ni seguir hablando |
+| `GAME_ENABLED` | `true` | Con `false`, no se puede empezar ni seguir ninguna partida |
 | `PRICE_*` | `gpt-6-luna` | Dólares por millón de tokens. Cámbialos si cambias de modelo |
 
 Antes de cada mensaje se reserva su coste máximo, incluidas las consultas al segundo modelo, y al terminar se ajusta al coste real. Así, varias peticiones a la vez no pueden rebasar el tope. Como la reserva es muy prudente, la tienda cierra uno o dos céntimos antes de agotar el presupuesto, y podría cerrar por un momento si coincidieran muchos mensajes en el mismo instante.
@@ -66,7 +78,7 @@ npm run report              # partidas de producción
 npm run report -- --local   # las jugadas en desarrollo
 ```
 
-Genera `informes/informe.html`, con el resumen de cada noche y las conversaciones completas. No lo publiques.
+Genera `informes/informe.html`, con el resumen de cada nivel y las conversaciones completas. No lo publiques.
 
 ## Desplegar en Vercel
 

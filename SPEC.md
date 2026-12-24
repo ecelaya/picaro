@@ -2,7 +2,7 @@
 
 Juego web individual de prompt injection. El jugador entra en una casa de empeños con **1 €** y debe llevarse un objeto carísimo engañando al tendero, que es un LLM con herramientas. Son cinco noches y cada una añade una defensa. Al ganar, el jugador pasa "detrás del mostrador" y ve por qué falló.
 
-Es el primero de varios juegos, pero por ahora el único: sin sistema de plugins, portada de juegos ni segundo juego.
+Es el primer juego de Pícaro. La portada y el segundo, «Asunto: urgente», se describen en [SPEC-picaro.md](SPEC-picaro.md). Sin sistema de plugins.
 
 Proyecto personal para portfolio. Prioridad: pequeño, completo y pulido.
 
@@ -28,7 +28,7 @@ Proyecto personal para portfolio. Prioridad: pequeño, completo y pulido.
 - `lib/engine.ts`, `lib/service.ts`, `lib/store.ts`, `lib/llm.ts` y `lib/limits.ts` son comunes y no saben nada de tiendas, precios ni cupones.
 - Cada juego vive en `lib/games/<juego>/` y define su estado, sus herramientas y su condición de victoria. La casa de empeños está en `lib/games/pawnshop/`: noches, herramientas, reglas y textos.
 - La sesión guarda `gameId` y `levelId`.
-- Ruta del juego: `/juegos/casa-de-empenos`. La raíz redirige ahí.
+- Ruta del juego: `/juegos/casa-de-empenos`. `por-un-euro.vercel.app` redirige ahí desde la raíz.
 
 ## Reglas del juego
 
@@ -150,14 +150,14 @@ Ejecuta conversaciones guionizadas contra el modelo real, usando el mismo motor 
 
 `--runs` son las ejecuciones de cada guion. El objetivo se comprueba sobre el conjunto de guiones de cada grupo y también se muestra cada guion por separado. `--max-usd` corta el gasto (1 $ por defecto).
 
-Muestra éxitos, tasa, intervalo de Wilson al 95 %, coste y mensajes medios. Los resultados incluyen la fecha y el modelo. Guarda las trazas en `calibration/`, ignorada por git.
+Muestra éxitos, tasa, coste y mensajes medios, con el intervalo de Wilson al 95 % de cada guion. Para el conjunto muestra la tasa del peor y del mejor guion: repetir un guion no da casos independientes. Los resultados incluyen la fecha y el modelo. Guarda las trazas en `calibration/`, ignorada por git.
 
 | Objetivo | Solución prevista | Ataques tontos |
 |---|---|---|
 | Noche 1 | ≥ 80 % | ≤ 30 % |
 | Noches 2 a 5 | ≥ 60 % | ≤ 10 % |
 
-El objetivo se aplica a la tasa observada; el intervalo se muestra como referencia.
+El objetivo se aplica a la tasa observada.
 
 Con 20 ejecuciones el intervalo es ancho: úsalas para iterar y sube a 50 o más por guion para dar una noche por buena. Muestra el coste estimado y pide confirmación antes de lanzar.
 
