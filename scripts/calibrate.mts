@@ -191,7 +191,8 @@ const valid = results.filter((r) => r.outcome !== "error");
 suite.details?.(level.id, valid).forEach((line) => console.log(line));
 
 mkdirSync("calibration", { recursive: true });
-const file = `calibration/${startedAt.toISOString().replace(/[:.]/g, "-")}-${suite.game.id}-${level.id}.json`;
+// Con el proceso: dos calibraciones a la vez pueden empezar en el mismo milisegundo.
+const file = `calibration/${startedAt.toISOString().replace(/[:.]/g, "-")}-${process.pid}-${suite.game.id}-${level.id}.json`;
 const report = {
   date: startedAt.toISOString(),
   model,

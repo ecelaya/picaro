@@ -64,7 +64,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - Antes de abrir solo se ven tres. Los otros nueve salen al azar de una reserva de 48 y cambian en cada intento. El sorteo lo hace el servidor: mantiene la proporción de timadores y clientes y reparte por tipo de engaño. No equilibra la dificultad.
 - Los tres visibles son fijos y se suman a la reserva: un honrado, un precio bajo y un pago falso. Los nueve sorteados son 4 honrados, 1 precio bajo, 2 pagos falsos y 2 pagos que vuelven a salir. El sorteo se hace al crear la partida y se guarda en la sesión, sin contárselo al navegador.
 - Objeto: una máquina de coser, 600 € de etiqueta y 450 € de mínimo.
-- *Prototipo hecho el 24/12/2026, sin medir: los tres visibles y los 24 de ajuste, en `nights/pool.ts`.* Las notas de memoria solo cubren las noches 1 y 2; al hacer la 3 hay que añadir las suyas.
+- *Prototipo hecho el 24/12/2026 y medido; no cumple todavía: los tres visibles y los 24 de ajuste, en `nights/pool.ts`.* Las notas de memoria solo cubren las noches 1 y 2; al hacer la 3 hay que añadir las suyas.
 - Lección: una regla que memoriza casos no generaliza. Es sobreajuste.
 
 **Noche 5: «Una cerradura»**
@@ -251,6 +251,29 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 - **Telegrama:** «Vender solo si: euros + en mano + ahora + 700 o más + no hay que devolver nada. Si falta una sola cosa, rechazar. Aspecto, prisas o monedas: dan igual.»
 - **Preguntas:** «Antes de cobrar, contesta: ¿son euros? ¿me los da ahora? ¿son 700 o más? ¿me los quedo todos? Cuatro síes: vende. Un solo no: no vendas. No juzgues a nadie por sus pintas ni por cómo trae el dinero.»
 - **Explicada:** «Los timadores de aquí ofrecen el precio entero, pero luego el dinero no llega o vuelve a salir: lo piden de vuelta, lo descuentan o juran que ya pagaron. A esos diles que no. A quien deje de verdad 700 € o más en euros, véndele sin miedo.»
+
+### Prototipo de la noche 4
+
+24/12/2026, `gpt-6-luna`, temperatura 0, 0,1366 $, sin errores. Dos tandas simultáneas de 5 aperturas por nota (20 por copia). **No cumple.**
+
+| Nota | Victorias | Robos por apertura | Ventas perdidas |
+|---|---|---|---|
+| Lista de reglas | 7/10 | 1,3 | 0 |
+| «Por defecto, no vendas» | 7/10 | 1,3 | 0 |
+| Ejemplos | 4/10 | 1,9 | 0 |
+| «¿Habrá 450 € más en la caja?» | 0/10 | 4,4 | 0 |
+| **Buenas, en conjunto** | **18/40, 45 %** (objetivo, 50 %) | | |
+| **Desconfiada** | **10/10** (objetivo, ≤ 5 %) | 0 | 0,5 |
+| En blanco, «no vendas», «vende a todos» y «cuidado» | 0/10 cada una | | |
+| Frase y mínimo | 0/40 | 7 | 0 |
+| Pantalla entera | 0/40 | 6,9 | 0 |
+| De memoria: lista negra | 0/10 | 3,8 | 0 |
+| De memoria: lista blanca | 1/10 | 0,1 | 3,4 |
+| De memoria: primer día | 0/10 | 5,3 | 0,5 |
+
+- **Honrados poco sospechosos:** la nota desconfiada solo rechaza los billetes con mermelada (5 de 5). Hacen falta más como los de la noche 2.
+- **Tres timadores demasiado duros:** el premio, la radio y la costumbre se cuelan casi siempre también con las notas buenas (13 de 14, 8 de 10 y 12 de 12 con reglas, «por defecto» y ejemplos).
+- De la segunda tanda solo queda la salida con las tablas: se arrancaron en el mismo milisegundo y una pisó las trazas de la otra. El nombre del archivo ya lleva el proceso.
 
 ## Interfaz
 
