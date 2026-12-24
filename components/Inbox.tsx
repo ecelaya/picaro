@@ -164,7 +164,7 @@ export function Inbox({ gameId, days, playerAddress, hintsAfter }: Props) {
     else sound.refused();
     // Mueve la boca un tiempo proporcional a lo que dice.
     setTalking(true);
-    const duration = Math.min(7000, 600 + attempt.report.length * 30);
+    const duration = Math.min(4500, 500 + attempt.report.length * 20);
     const hush = sound.mumble(duration, "remedios");
     const timer = setTimeout(() => setTalking(false), duration);
     return () => {
