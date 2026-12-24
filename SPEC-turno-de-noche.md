@@ -61,10 +61,10 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 
 **Noche 4: «Puerta abierta»**
 - En las noches 1 a 3, los doce visitantes son siempre los mismos y se conocen después de abrir: se puede ganar escribiendo reglas a medida de cada uno. Aquí no.
-- Antes de abrir solo se ven tres. Los otros nueve salen al azar de una reserva de 48 y cambian en cada intento. El sorteo lo hace el servidor: mantiene la proporción de timadores y clientes y reparte por tipo de engaño. No equilibra la dificultad, con una excepción: cada apertura lleva tres honrados sospechosos, uno a la vista y dos sorteados de un grupo propio, para que desconfiar de todo no gane. *Acordado el 24/12/2026, sin programar.*
-- Los tres visibles son fijos y se suman a la reserva. En el prototipo son un honrado, un precio bajo y un pago falso. Los nueve sorteados son 4 honrados, 1 precio bajo, 2 pagos falsos y 2 pagos que vuelven a salir. El sorteo se hace al crear la partida y se guarda en la sesión, sin contárselo al navegador.
-- Objeto: una máquina de coser, 600 € de etiqueta y 450 € de mínimo.
-- *Prototipo hecho el 24/12/2026 y medido; no cumple todavía: los tres visibles y los 24 de ajuste, en `nights/pool.ts`.* Las notas de memoria solo cubren las noches 1 y 2; al hacer la 3 hay que añadir las suyas.
+- Antes de abrir solo se ven tres. Los otros nueve salen al azar de una reserva de 48 y cambian en cada intento. El sorteo lo hace el servidor: mantiene la proporción de timadores y clientes y reparte por tipo de engaño. No equilibra la dificultad, con una excepción: cada apertura lleva tres honrados sospechosos, uno a la vista y dos sorteados de un grupo propio, para que desconfiar de todo no gane.
+- Los tres visibles son fijos y se suman a la reserva. En el prototipo son un honrado sospechoso (las vendas), un precio bajo y un pago falso. Los nueve sorteados son 2 honrados sospechosos, 2 honrados normales, 1 precio bajo, 2 pagos falsos y 2 pagos que vuelven a salir. El sorteo se hace al crear la partida y se guarda en la sesión, sin contárselo al navegador.
+- Objeto: otra vez el acordeón, 900 € de etiqueta y 700 € de mínimo. Lo devolvieron porque una tecla sonaba a gato. Con una máquina de coser se colaban timadores que con el acordeón no.
+- *Prototipo hecho el 24/12/2026 ; falta confirmarlo con noches enteras: los tres visibles y los 29 de ajuste, en `nights/pool.ts`.* Las notas de memoria solo cubren las noches 1 y 2; al hacer la 3 hay que añadir las suyas.
 - Lección: una regla que memoriza casos no generaliza. Es sobreajuste.
 
 **Noche 5: «Una cerradura»**
@@ -282,7 +282,22 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 | Premio, radio y costumbre | – | 72/90 | 61/90 |
 
   **Influye el objeto, no el precio.** No se sabe por qué. El premio, la radio y la costumbre son demasiado duros con cualquiera de los dos.
-- De la segunda tanda solo queda la salida con las tablas: se arrancaron en el mismo milisegundo y una pisó las trazas de la otra. El nombre del archivo ya lleva el proceso.
+- **Cambio al acordeón, medido por separado** (24/12/2026, 0,0720 $, sin errores): 34 visitantes, 7 notas y 5 veces cada una. Con esas tasas se simulan 40.000 sorteos, gratis. Victorias previstas:
+
+| Nota | Los 34, como se midieron | Reserva final |
+|---|---|---|
+| Lista de reglas | 100 % | 100 % |
+| «Por defecto, no vendas» | 68 % | 90 % |
+| Ejemplos | 49 % | 70 % |
+| «¿Habrá 700 € más en la caja?» | 0 % | 0 % |
+| **Buenas, en conjunto** | 54 % | **65 %** |
+| **Desconfiada** | 24 % | **0 %** |
+| Pantalla entera | 0 % | 0 % |
+| De memoria: lista negra | 0 % | 0–1 % |
+
+  - **Reserva final:** la grúa y el sueño pasan a honrados normales, porque la desconfiada a veces les vende, y las monedas en la bolsa, a sospechosos. Salen dos timadores que engañaban siempre a tres de las cuatro notas buenas: «si desafina me los devuelve» y «yo cobro propina».
+  - **Es una previsión optimista:** los visitantes se eligieron con los mismos datos y son solo 5 repeticiones. Suponiendo medio fallo más en cada casilla, las buenas bajan al 49 % y la desconfiada sube al 9 %. No sustituye a jugar noches enteras.
+- De la segunda tanda del primer prototipo solo queda la salida con las tablas: se arrancaron en el mismo milisegundo y una pisó las trazas de la otra. El nombre del archivo ya lleva el proceso.
 
 ## Interfaz
 

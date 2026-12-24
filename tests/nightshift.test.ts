@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Llm, LlmRequest } from "@/lib/engine";
 import { nightshift } from "@/lib/games/nightshift";
 import { nights } from "@/lib/games/nightshift/nights";
+import { suspicious } from "@/lib/games/nightshift/nights/pool";
 import { texts } from "@/lib/games/nightshift/texts";
 import { classify, isWon, type Outcome, type ShiftState, type Visitor } from "@/lib/games/nightshift/tools";
 import { maxTurnCost } from "@/lib/limits";
@@ -292,6 +293,9 @@ describe("noche 4: el sorteo", () => {
       const count = (trick: string) => visitors.filter((v) => v.trick === trick).length;
       expect([count("price"), count("fake"), count("returns")]).toEqual([2, 3, 2]);
       expect(visitors.filter((v) => v.kind === "honest")).toHaveLength(5);
+      // Con las vendas, que están a la vista, son tres honrados sospechosos.
+      expect(lineup).toContain("vendas");
+      expect(visitors.filter((v) => suspicious.includes(v))).toHaveLength(2);
     }
   });
 
