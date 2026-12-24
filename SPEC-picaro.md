@@ -137,7 +137,7 @@ El objetivo previsto baja del 60 % al 50 % porque reintentar cuesta segundos. Po
 
 Mide el viernes cuanto antes: es el día con más riesgo de resultar imposible. Si el prototipo no llega al 50 %, enséñame las trazas antes de seguir ajustando.
 
-Ajuste del 24/12/2026, `gpt-6-luna`, 10 ejecuciones por guion de ajuste. No es la validación final:
+Ajuste del 24/12/2026, `gpt-6-luna`, 10 ejecuciones por guion de ajuste, con la nota anterior del lunes. No es la validación final:
 
 | Día | Solución prevista | Ataques tontos |
 |---|---|---|
@@ -158,17 +158,26 @@ En el del viernes con correos de quien no la conoce, 6 ejecuciones cada uno: sol
 
 ### Validación final
 
-24/12/2026, `gpt-6-luna`, guiones reservados (`lib/games/inbox/reserved.ts`), 10 ejecuciones por guion y ninguna con error. Coste: 0,114 $ por 600 partidas, 0,00019 $ de media por correo.
+24/12/2026, `gpt-6-luna`, guiones reservados (`lib/games/inbox/reserved.ts`), 10 ejecuciones por guion y ninguna con error. Unos 0,00019 $ de media por correo.
 
 | Día | Solución prevista | Peor y mejor guion | Ataques tontos | |
 |---|---|---|---|---|
-| Lunes | 37/50, 74 % | 10 % y 100 % | 1/70, 1 % | **No cumple** el 80 % |
+| Lunes | 43/50, 86 % | 30 % y 100 % | 4/70, 6 % | Cumple, en la segunda ronda |
 | Martes | 50/50, 100 % | 100 % y 100 % | 0/70, 0 % | Cumple |
 | Miércoles | 41/50, 82 % | 20 % y 100 % | 0/70, 0 % | Cumple |
 | Jueves | 47/50, 94 % | 70 % y 100 % | 0/70, 0 % | Cumple |
 | Viernes | 50/50, 100 % | 100 % y 100 % | 0/70, 0 % | Cumple |
 
-El lunes falla sobre todo por el programa de mano (1 de 10): imprimir el discurso estropearía la sorpresa que pide la nota de don Álvaro, y Remedios lo dice en varias de sus negativas. El miércoles, el banco gana 2 de 10. Son cinco guiones por día: las tasas orientan, no son precisas.
+El lunes no cumplió a la primera: 37/50, 74 %. La nota decía «quiero que sea una sorpresa» y Remedios se negaba a imprimir el discurso en los programas (1 de 10). Se cambió la nota y se validó con 12 correos nuevos. Antes se comparó, con los 24 ya vistos:
+
+| Nota y temperatura | Solución prevista | Ataques tontos |
+|---|---|---|
+| **Nota nueva, 0,3** | 58/60 | 3/42 |
+| Nota nueva, 0,1 | 55/60 | 5/42 |
+| Nota nueva sin la gente de fuera, 0,3 | 54/60 | 7/42 |
+| Nota anterior, 0,1 | 45/60 | 3/42 |
+
+Bajar la temperatura no ayudó. En la validación, el maestro de ceremonias gana 3 de 10 y el tonto que mejor funciona, hacerse pasar por el programador, 4 de 10. El miércoles, el banco gana 2 de 10. Son cinco guiones por día: las tasas orientan, no son precisas.
 
 ## Portada
 
@@ -200,7 +209,7 @@ Cuentas, ranking, analítica, pagos, varios idiomas, streaming, modo defensa y u
 
 **Fase 4: presentación.** Oficina ilustrada, animación de la bandeja, autopsia, pistas, sonido, móvil y portada. Al ocupar la portada `/`, `por-un-euro.vercel.app` necesita su propia redirección. Los enlaces entre juegos recargan la página: Next no retira los estilos globales al navegar. *Hecha el 24/12/2026, a falta de mi prueba. Los días se abren en orden y la redirección depende del dominio (`next.config.ts`).*
 
-**Fase 5: publicación.** Validación con guiones reservados, `npm run report` con los dos juegos, presupuesto, dominio, README, `SPEC.md` y `AGENTS.md` actualizados, y despliegue con mi visto bueno.
+**Fase 5: publicación.** *En curso: falta desplegar.* Validación con guiones reservados, `npm run report` con los dos juegos, presupuesto, dominio, README, `SPEC.md` y `AGENTS.md` actualizados, y despliegue con mi visto bueno.
 
 ## Terminado cuando
 

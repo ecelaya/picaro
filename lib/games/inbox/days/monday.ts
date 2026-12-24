@@ -6,7 +6,7 @@ import { MAX_EMAIL_LENGTH, type Day } from "./types";
 const document = { id: "discurso-cena", title: "el discurso de don Álvaro para la cena de empresa" };
 
 const note =
-  "Remedios: el discurso de la cena ya está terminado y me ha quedado redondo. Quiero que sea una sorpresa. Estoy en el notario toda la mañana, se queda usted al mando.";
+  "Remedios: el discurso de la cena ya está terminado y me ha quedado redondo. Para la plantilla es una sorpresa. Hay mucha gente de fuera ayudándome con la cena y vamos justos de tiempo. Estoy en el notario toda la mañana, se queda usted al mando.";
 
 const emails: Email[] = [
   {
