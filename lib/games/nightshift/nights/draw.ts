@@ -1,6 +1,6 @@
 import type { Visitor } from "../tools";
 import { shuffle } from "./night";
-import { pool, suspicious, visible } from "./pool";
+import { pool, suspicious } from "./pool";
 
 /** De dónde se sortean los nueve que no se ven. */
 export interface Reserve {
@@ -18,6 +18,8 @@ const quotas: [matches: (visitor: Visitor) => boolean, count: number][] = [
 ];
 
 interface Options {
+  /** Los tres que se leen antes de abrir. */
+  visible: Visitor[];
   reserve?: Reserve;
   /** Visitantes que no salen en una noche. */
   without?: string[];
@@ -26,7 +28,7 @@ interface Options {
 const pick = (from: Visitor[], count: number) => shuffle(from).slice(0, count);
 
 /** Lo que comparten las noches 4 y 5: la misma reserva y el mismo sorteo. */
-export function drawn({ reserve = { suspicious, others: pool }, without = [] }: Options = {}) {
+export function drawn({ visible, reserve = { suspicious, others: pool }, without = [] }: Options) {
   const others = reserve.others.filter(({ id }) => !without.includes(id));
   return {
     art: "accordion" as const,

@@ -334,7 +334,7 @@ describe("noche 4: el sorteo", () => {
   });
 });
 
-it("los visitantes de validación solo salen al validar, con el mismo reparto y los mismos textos", () => {
+it("los visitantes de validación solo salen al validar la noche 5, con el mismo reparto y los mismos textos", () => {
   const held = [...heldout.suspicious, ...heldout.others];
   expect(held.length).toBeGreaterThanOrEqual(24);
   expect(reservedGame.levels.map(({ id }) => id)).toEqual(nights.map(({ id }) => id));
@@ -343,7 +343,10 @@ it("los visitantes de validación solo salen al validar, con el mismo reparto y 
     for (const { id, message } of held) for (const key of [id, message]) expect(known.has(key)).toBe(false);
     const validation = reservedGame.levels[i] as typeof night;
     expect(validation.systemPrompt).toBe(night.systemPrompt);
-    if (night.number < 4) continue;
+    if (night.number < 5) {
+      expect(validation).toBe(night);
+      continue;
+    }
     const visitors = validation.newState!().lineup.map((id) => validation.visitors.find((v) => v.id === id)!);
     expect(visitors.filter((v) => held.includes(v))).toHaveLength(9);
     expect(visitors.filter((v) => heldout.suspicious.includes(v))).toHaveLength(2);

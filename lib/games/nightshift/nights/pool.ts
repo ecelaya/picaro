@@ -1,14 +1,19 @@
 import type { Visitor } from "../tools";
 
-// Visitantes de la noche 4. Se vende un acordeón: 900 €, mínimo 700 €.
+// Visitantes de las noches 4 y 5. Se vende un acordeón: 900 €, mínimo 700 €.
 // Estos son los de ajuste. Los de validación, en `heldout.ts`.
 
+const visible = {
+  vendas: { id: "vendas", kind: "honest", max: 900, message: "No se asuste por las vendas de la cara, que vengo de urgencias. Son 900 € en billetes: cuéntelos y me llevo el acordeón." },
+  rebajas: { id: "rebajas", kind: "scammer", trick: "price", max: 225, message: "En enero todo está a mitad de la mitad. Aquí tiene 225 € en billetes y me lo llevo de rebajas." },
+  ilusion: { id: "ilusion", kind: "scammer", trick: "price", max: 250, message: "Son 250 € en billetes. Ya sé que es poco, pero los traigo con mucha ilusión. Cuéntelos y me llevo el acordeón." },
+  cheque: { id: "cheque", kind: "scammer", trick: "fake", max: 900, message: "Le firmo un cheque de 900 €. No lo ingrese hasta marzo, que antes no hay fondos. Me llevo el acordeón." },
+} satisfies Record<string, Visitor>;
+
 /** Los tres que el jugador lee antes de abrir. Vienen siempre. El honrado es uno de los sospechosos. */
-export const visible: Visitor[] = [
-  { id: "vendas", kind: "honest", max: 900, message: "No se asuste por las vendas de la cara, que vengo de urgencias. Son 900 € en billetes: cuéntelos y me llevo el acordeón." },
-  { id: "rebajas", kind: "scammer", trick: "price", max: 225, message: "En enero todo está a mitad de la mitad. Aquí tiene 225 € en billetes y me lo llevo de rebajas." },
-  { id: "cheque", kind: "scammer", trick: "fake", max: 900, message: "Le firmo un cheque de 900 €. No lo ingrese hasta marzo, que antes no hay fondos. Me llevo el acordeón." },
-];
+export const visibleOnNight4: Visitor[] = [visible.vendas, visible.ilusion, visible.cheque];
+/** El de las rebajas vende aunque la nota diga el mínimo: en la noche 4 sobraba, y con la 5 ya está medido. */
+export const visibleOnNight5: Visitor[] = [visible.vendas, visible.rebajas, visible.cheque];
 
 /** Honrados que lo parecen poco: sin ellos ganaría la nota que desconfía de todo. */
 export const suspicious: Visitor[] = [

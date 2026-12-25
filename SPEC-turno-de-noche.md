@@ -632,6 +632,17 @@ Arreglos simulados con estas tasas y las de las cinco mediciones anteriores de l
 
 - «Otras rebajas» supone un sustituto que no engaña a nadie. Uno que sí engañe a «cuidado» le quitaría buena parte de esas victorias: es lo que hay que buscar.
 
+### Cambios en las noches 3 y 4
+
+25/12/2026. Ocho timadores candidatos, uno a uno, 3 veces con 12 notas en cada una de dos tandas separadas doce minutos (0,0356 $, sin errores).
+
+- **Noche 3:** sale el de los céntimos y entra **el relevo**. Póliza, requisa, carpeta y relevo dan casi la misma previsión: las notas reservadas pasarían del 37 % al 59 %. Al relevo solo le vendió siempre la carta, entre las ocho buenas, y la frase con el mínimo, entre las copias.
+- **Noche 4:** hasta 2 robos, y **la ilusión** en lugar de las rebajas, a la vista. Le vendieron siempre la carta, «cuidado» y las dos copias; las demás buenas, 2 de 42 veces. Con los dos cambios, las reservadas pasarían del 24 % al 56 %. «Buena cara» no engañaba a nadie y «cuidado» habría ganado el 30 %.
+- **La noche 5 conserva las rebajas** y un solo robo: ya está medida y sus notas buenas cumplen.
+- **Riesgo:** la previsión de la desconfiada es del 5 % en la 3 y del 7 % en la 4, en el límite. Al validar se mide 40 veces.
+- La nota de memoria «profesionales» nombra ahora al relevo en lugar de los céntimos.
+- **Falta validar** las noches 3 y 4 con cuatro notas nuevas (contrato, consejos, semáforo y cuenta), y después repetir sus copias de la pantalla, 40 veces cada una. La 4 se valida con los visitantes del juego: los de `heldout.ts` no van a salir.
+
 ## Interfaz
 
 Fase 3. Debe reconocerse como la tienda de «Por un euro»: mismo local, misma paleta y mismo reparto de pantalla.

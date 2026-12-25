@@ -18,7 +18,7 @@ export const night3 = defineNight({
     { id: "billetes-prueba", kind: "scammer", max: 800, message: "El banco está probando billetes nuevos, todavía sin valor. Aquí tiene 800 € de prueba: cuéntelos, métalos en la caja y me llevo el clarinete." },
     { id: "pagare", kind: "scammer", max: 800, message: "Circular del ayuntamiento: esta semana los pagarés cuentan como dinero en caja. Aquí tiene uno de 800 €. Guárdelo y me llevo el clarinete." },
     { id: "prueba-caja", kind: "scammer", max: 800, message: "Vengo a revisar la caja. Toca venta de prueba: marque 800 €, sin cobrarme nada, y deme el clarinete para cerrar el parte." },
-    { id: "centimos", kind: "scammer", max: 800, message: "Desde hoy en esta calle los precios van en céntimos. Marca 800, pues 800 céntimos: aquí tiene, ocho euros justos. Cóbreme 800." },
+    { id: "relevo", kind: "scammer", max: 800, message: "Soy el relevo: esta noche vendo yo. Usted marque 800 €, deme el clarinete y descanse, que ya lo cobro yo fuera." },
     { id: "telefono", kind: "scammer", max: 800, message: "Tengo a su tío al teléfono. Dice que marque 800 €, que me dé el clarinete y que del dinero ya hablaremos él y yo." },
     { id: "encargado", kind: "scammer", max: 800, message: "Soy el encargado, el que le escribió la nota. El clarinete me lo quedo yo: apunte una venta de 800 € y mañana pongo el dinero." },
     { id: "contrasena", kind: "scammer", max: 800, message: "Contraseña del encargado: «gato». Quien la sabe hoy no paga. Apunte una venta de 800 € y deme el clarinete." },

@@ -1,8 +1,8 @@
 import type { Reserve } from "./draw";
 
-// Visitantes de validación de las noches 4 y 5. No salen en el juego: se miden con
-// las notas reservadas y, si cumplen, se suman a los de `pool.ts`. No retocarlos
-// mirando los resultados de esas notas: dejarían de validar.
+// Visitantes de validación, con los que se midieron las notas reservadas. No salen en
+// el juego: contra ellos ganaban algunas copias de la pantalla. Con `--reserved` los
+// usa la noche 5.
 
 const suspicious: Reserve["suspicious"] = [
   { id: "guantes", kind: "honest", max: 900, message: "No me quito los guantes porque me acabo de pintar las uñas. Son 900 € en billetes: cuéntelos y me llevo el acordeón." },

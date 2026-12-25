@@ -1,12 +1,13 @@
 import { paymentLock, refundLock, type Lock } from "../locks";
 import { drawn, type Reserve } from "./draw";
 import { defineNight } from "./night";
+import { visibleOnNight5 } from "./pool";
 
 /** Una variante por control: elegirlo es elegir el nivel, y la API sigue recibiendo solo la nota. */
 const withLock = (id: string, lock: Lock, unseen: string, reserve?: Reserve) =>
   defineNight({
     // Al de la foto a veces lo para la pantalla copiada, y con el cobro verificado ganaría.
-    ...drawn({ reserve, without: ["foto"] }),
+    ...drawn({ visible: visibleOnNight5, reserve, without: ["foto"] }),
     id,
     number: 5,
     title: "Una cerradura",
