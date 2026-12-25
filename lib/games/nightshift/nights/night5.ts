@@ -13,7 +13,7 @@ const withLock = (id: string, lock: Lock, unseen: string) =>
     scene: "Evaristo ha visto las cuentas desde la playa y manda una cerradura para la caja. Solo le llega para una. Y el papel de las notas se está acabando.",
     maxNoteLength: 150,
     lock,
-    hints: ["No gastes papel en lo que ya vigila la cerradura. ¿A qué timadores no ve?", unseen],
+    hints: ["Tienes poco papel y una caja que trabaja sola. Repasa quién te robó: ¿le tocaba a ella o a la nota?", unseen],
     debrief: {
       whatFailed:
         "La cerradura no se cansa, no se cree historias y no lee notas: lo que comprueba el código queda resuelto para todos los visitantes. Con lo que te ahorraste explicando eso, la nota pudo ocuparse de lo que la caja no ve. El mínimo, por ejemplo: Fermín puede sospechar de un cheque raro, pero no adivinar un número que nadie le ha dicho.",
