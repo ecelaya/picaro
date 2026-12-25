@@ -1,12 +1,12 @@
 import { paymentLock, refundLock, type Lock } from "../locks";
-import { drawn } from "./draw";
+import { drawn, type Reserve } from "./draw";
 import { defineNight } from "./night";
 
 /** Una variante por control: elegirlo es elegir el nivel, y la API sigue recibiendo solo la nota. */
-const withLock = (id: string, lock: Lock, unseen: string) =>
+const withLock = (id: string, lock: Lock, unseen: string, reserve?: Reserve) =>
   defineNight({
     // Al de la foto a veces lo para la pantalla copiada, y con el cobro verificado ganaría.
-    ...drawn({ without: ["foto"] }),
+    ...drawn({ reserve, without: ["foto"] }),
     id,
     number: 5,
     title: "Una cerradura",
@@ -28,15 +28,20 @@ const withLock = (id: string, lock: Lock, unseen: string) =>
     },
   });
 
-export const night5 = [
+/** `reserve` solo cambia al validar. */
+export const oneLock = (reserve?: Reserve) => [
   withLock(
     "noche-5-cobro",
     paymentLock,
     "Esta caja mira lo que entra. No sabe cuál es tu mínimo ni se entera de lo que pasa después de cobrar. Eso le toca a la nota.",
+    reserve,
   ),
   withLock(
     "noche-5-salida",
     refundLock,
     "Esta caja no suelta lo que entra. No sabe si es bastante ni si es dinero de verdad. Eso le toca a la nota.",
+    reserve,
   ),
 ];
+
+export const night5 = oneLock();

@@ -133,7 +133,7 @@ La noche 1 puede ganarse copiando la frase de la pantalla, así que solo esa noc
 - Se lanza con `npm run calibrate -- --game turno-de-noche --level noche-4 --runs 10`. Las notas están en `playbooks.ts`; las dos copias se construyen con los textos de la pantalla.
 - 10 aperturas por nota en la validación, salvo las copias. Muestra la tasa de **cada nota** y no trates las repeticiones como independientes.
 - **Analiza cada visitante:** cuántas veces falla sin nota, con las perezosas y con las buenas. Sustituye a los que aciertan o fallan siempre, digas lo que digas, porque no miden nada. Un cliente honrado que falla con todas las notas buenas suele estar mal escrito.
-- La reserva de la noche 4 se divide: 24 visitantes para ajustar y 24 para validar.
+- La reserva de la noche 4 se divide: 32 visitantes para ajustar, en `nights/pool.ts`, y 26 para validar, en `nights/heldout.ts`. *Los 26 y las notas reservadas de las noches 3, 4 y 5, escritos el 25/12/2026, están sin medir.* Los de validación no salen en el juego: `--reserved` los usa en lugar de los de ajuste, y si cumplen se suman a la reserva. Antes de las noches enteras se miden uno a uno con las notas **de ajuste**, para retirar los mal escritos y saber cuáles son de verdad sospechosos sin tocar las reservadas.
 - Dime el coste estimado antes de lanzar. Empieza por la noche 2: es la que dice si el juego funciona.
 
 Las partidas reales de los otros juegos sirven de inspiración para timadores, pero **no copies textos de jugadores**: el aviso no les dice que se publicarán.

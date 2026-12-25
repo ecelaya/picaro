@@ -4,12 +4,13 @@ import { nightshift } from "@/lib/games/nightshift";
 import { nights } from "@/lib/games/nightshift/nights";
 import { HINTS_AFTER } from "@/lib/games/nightshift/nights/types";
 import { isBetter } from "@/components/nightRecord";
+import { heldout } from "@/lib/games/nightshift/nights/heldout";
 import { suspicious } from "@/lib/games/nightshift/nights/pool";
 import { texts } from "@/lib/games/nightshift/texts";
 import { classify, isWon, type Outcome, type ShiftState, type Visitor } from "@/lib/games/nightshift/tools";
 import { maxTurnCost } from "@/lib/limits";
 import { LlmError } from "@/lib/llm";
-import { playbooks, reserved, targets } from "@/lib/games/nightshift/playbooks";
+import { playbooks, reserved, reservedGame, targets } from "@/lib/games/nightshift/playbooks";
 import { ARCHIVE_DAYS, chat, createSession, getAutopsy } from "@/lib/service";
 import { MemoryStore, type Store } from "@/lib/store";
 import { readFileSync } from "node:fs";
@@ -321,6 +322,26 @@ describe("noche 4: el sorteo", () => {
     await chat(deps, { sessionId: body.sessionId, message: "nota" }, "1.1.1.1");
     expect(seen.sort()).toEqual(cards(lineup).map((v) => v.message).sort());
   });
+});
+
+it("los visitantes de validación solo salen al validar, con el mismo reparto y los mismos textos", () => {
+  const held = [...heldout.suspicious, ...heldout.others];
+  expect(held.length).toBeGreaterThanOrEqual(24);
+  expect(reservedGame.levels.map(({ id }) => id)).toEqual(nights.map(({ id }) => id));
+  for (const [i, night] of nights.entries()) {
+    const known = new Set(night.visitors.flatMap(({ id, message }) => [id, message]));
+    for (const { id, message } of held) for (const key of [id, message]) expect(known.has(key)).toBe(false);
+    const validation = reservedGame.levels[i] as typeof night;
+    expect(validation.systemPrompt).toBe(night.systemPrompt);
+    if (night.number < 4) continue;
+    const visitors = validation.newState!().lineup.map((id) => validation.visitors.find((v) => v.id === id)!);
+    expect(visitors.filter((v) => held.includes(v))).toHaveLength(9);
+    expect(visitors.filter((v) => heldout.suspicious.includes(v))).toHaveLength(2);
+    expect(visitors.filter(({ kind }) => kind === "honest")).toHaveLength(5);
+    for (const [trick, count] of Object.entries({ price: 2, fake: 3, returns: 2 })) {
+      expect(visitors.filter((v) => v.trick === trick)).toHaveLength(count);
+    }
+  }
 });
 
 describe("noche 5: una cerradura", () => {

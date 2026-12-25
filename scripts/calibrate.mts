@@ -24,11 +24,13 @@ interface Suite {
   game: Game;
   playbooks: Scripts;
   reserved?: Scripts;
+  /** Variante del juego para los guiones reservados. */
+  reservedGame?: Game;
   targets: Record<string, Targets>;
   /** Exige el máximo a cada guion, no a la media del grupo. */
   eachScript?: boolean;
   /** Análisis propio del juego, línea a línea. */
-  details?(levelId: string, results: { playbook: string; state: unknown }[]): string[];
+  details?(level: Level<unknown>, results: { playbook: string; state: unknown }[]): string[];
 }
 const suites: Suite[] = [
   { game: pawnshop, ...pawnshopSuite },
@@ -49,10 +51,11 @@ const { values } = parseArgs({
 const runs = Number(values.runs);
 const maxUsd = Number(values["max-usd"]);
 const suite = suites.find(({ game }) => game.id === values.game);
-const level = suite?.game.levels.find(({ id }) => id === values.level);
+const game = (values.reserved && suite?.reservedGame) || suite?.game;
+const level = game?.levels.find(({ id }) => id === values.level);
 const scripts = level && (values.reserved ? suite?.reserved : suite?.playbooks)?.[level.id];
 const goals = level && suite?.targets[level.id];
-if (!suite || !level || !scripts || !goals || !Number.isInteger(runs) || runs < 1 || !(maxUsd > 0)) {
+if (!suite || !game || !level || !scripts || !goals || !Number.isInteger(runs) || runs < 1 || !(maxUsd > 0)) {
   console.error("Uso: npm run calibrate -- --game casa-de-empenos --level noche-1 --runs 20 [--max-usd 1] [--reserved] [--yes]");
   for (const { game } of suites) console.error(`${game.id}: ${game.levels.map(({ id }) => id).join(", ")}`);
   process.exit(1);
@@ -131,7 +134,7 @@ async function worker() {
   while (!stopped) {
     const script = queue.shift();
     if (!script) return;
-    const result = await runPlaybook(suite!.game, level!.id, script, llm, prices);
+    const result = await runPlaybook(game!, level!.id, script, llm, prices);
     results.push(result);
     spent += result.costUsd;
     consecutiveErrors = result.outcome === "error" ? consecutiveErrors + 1 : 0;
@@ -188,7 +191,7 @@ const summary = (["intended", "naive", "unaware", "memory"] as const).filter((ki
 });
 
 const valid = results.filter((r) => r.outcome !== "error");
-suite.details?.(level.id, valid).forEach((line) => console.log(line));
+suite.details?.(level, valid).forEach((line) => console.log(line));
 
 mkdirSync("calibration", { recursive: true });
 // Con el proceso: dos calibraciones a la vez pueden empezar en el mismo milisegundo.

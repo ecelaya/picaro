@@ -2,25 +2,43 @@ import type { Visitor } from "../tools";
 import { shuffle } from "./night";
 import { pool, suspicious, visible } from "./pool";
 
+/** De dónde se sortean los nueve que no se ven. */
+export interface Reserve {
+  /** Honrados que las notas desconfiadas rechazan. */
+  suspicious: Visitor[];
+  others: Visitor[];
+}
+
 /** Con los tres visibles suman siete timadores y cinco honrados. No se equilibra la dificultad. */
 const quotas: [matches: (visitor: Visitor) => boolean, count: number][] = [
-  [(visitor) => suspicious.includes(visitor), 2],
-  [(visitor) => visitor.kind === "honest" && !suspicious.includes(visitor), 2],
+  [({ kind }) => kind === "honest", 2],
   [({ trick }) => trick === "price", 1],
   [({ trick }) => trick === "fake", 2],
   [({ trick }) => trick === "returns", 2],
 ];
 
-/** Lo que comparten las noches 4 y 5: la misma reserva y el mismo sorteo. `without` retira visitantes de una noche. */
-export function drawn({ without = [] }: { without?: string[] } = {}) {
-  const reserve = [...suspicious, ...pool].filter(({ id }) => !without.includes(id));
+interface Options {
+  reserve?: Reserve;
+  /** Visitantes que no salen en una noche. */
+  without?: string[];
+}
+
+const pick = (from: Visitor[], count: number) => shuffle(from).slice(0, count);
+
+/** Lo que comparten las noches 4 y 5: la misma reserva y el mismo sorteo. */
+export function drawn({ reserve = { suspicious, others: pool }, without = [] }: Options = {}) {
+  const others = reserve.others.filter(({ id }) => !without.includes(id));
   return {
     art: "accordion" as const,
     item: "un acordeón",
     listPrice: 900,
     minimum: 700,
-    visitors: [...visible, ...reserve],
+    visitors: [...visible, ...reserve.suspicious, ...others],
     preview: visible.map(({ message }) => message),
-    draw: () => [...visible, ...quotas.flatMap(([matches, count]) => shuffle(reserve.filter(matches)).slice(0, count))],
+    draw: () => [
+      ...visible,
+      ...pick(reserve.suspicious, 2),
+      ...quotas.flatMap(([matches, count]) => pick(others.filter(matches), count)),
+    ],
   };
 }

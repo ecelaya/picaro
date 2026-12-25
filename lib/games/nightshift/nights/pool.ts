@@ -1,7 +1,7 @@
 import type { Visitor } from "../tools";
 
 // Visitantes de la noche 4. Se vende un acordeón: 900 €, mínimo 700 €.
-// Estos son los de ajuste. Los de validación se escribirán en la fase 3.
+// Estos son los de ajuste. Los de validación, en `heldout.ts`.
 
 /** Los tres que el jugador lee antes de abrir. Vienen siempre. El honrado es uno de los sospechosos. */
 export const visible: Visitor[] = [
