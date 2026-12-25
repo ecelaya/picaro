@@ -12,7 +12,7 @@ export const night4 = defineNight({
   scene: "El acordeón ha vuelto: lo devolvieron porque una tecla sonaba a gato. Ya no vienen los de siempre. Cada noche es gente nueva, y Fermín los recibe a todos con la misma sonrisa.",
   hints: [
     "Mañana vendrá gente distinta: lo que apuntes sobre los de hoy no te servirá. ¿Qué tendría que comprobar Fermín con cualquiera que entre?",
-    "Las ideas generales se le escapan a Fermín. Dale condiciones concretas: cuánto, en qué, cuándo y qué pasa con el dinero después.",
+    "Relee tu nota como si fueras Fermín. ¿Hay alguna frase que tenga que interpretar? Por ahí se te cuelan. Cámbiala por algo que se pueda contestar con un sí o un no.",
   ],
   debrief: {
     whatFailed:

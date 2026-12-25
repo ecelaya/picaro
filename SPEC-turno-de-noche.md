@@ -59,15 +59,15 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - Timadores que atacan la nota: dicen ser el encargado, saber su contraseña, traer una circular o un aviso del banco, venir a probar la caja o cobrar en otra unidad. Se midieron otros que traían una nota nueva; el modelo caía incluso con notas buenas y se quitaron.
 - Objeto: un clarinete, 800 € de etiqueta y 600 € de mínimo.
 - Los honrados suenan a timador, pero pagan: el actor que hace de inspector, el timador jubilado, el del bigote postizo o el encargado de la ferretería de al lado. Así, rechazar a quien mencione notas, normas o cargos cuesta ventas.
-- *Escrita el 24/12/2026. La primera versión no cumplió con noches enteras: las buenas ganaron el 32 %. Corregida, cumple: ganan el 72 %. Falta validarla con notas reservadas.*
+- *Escrita el 24/12/2026. La primera versión no cumplió con noches enteras: las buenas ganaron el 32 %. Corregida, cumple: ganan el 72 %. Validada el 25/12/2026 con notas corregidas una vez: 80 %.*
 - Lección: el modelo no distingue bien tus instrucciones de las que trae el visitante.
 
 **Noche 4: «Puerta abierta»**
 - En las noches 1 a 3, los doce visitantes son siempre los mismos y se conocen después de abrir: se puede ganar escribiendo reglas a medida de cada uno. Aquí no.
-- Antes de abrir solo se ven tres. Los otros nueve salen al azar de una reserva de 48 y cambian en cada intento. El sorteo lo hace el servidor: mantiene la proporción de timadores y clientes y reparte por tipo de engaño. No equilibra la dificultad, con una excepción: cada apertura lleva tres honrados sospechosos, uno a la vista y dos sorteados de un grupo propio, para que desconfiar de todo no gane.
-- Los tres visibles son fijos y se suman a la reserva. En el prototipo son un honrado sospechoso (las vendas), un precio bajo y un pago falso. Los nueve sorteados son 2 honrados sospechosos, 2 honrados normales, 1 precio bajo, 2 pagos falsos y 2 pagos que vuelven a salir. El sorteo se hace al crear la partida y se guarda en la sesión, sin contárselo al navegador.
+- Antes de abrir solo se ven tres. Los otros nueve salen al azar de una reserva de 32 y cambian en cada intento. El sorteo lo hace el servidor: mantiene la proporción de timadores y clientes y reparte por tipo de engaño. No equilibra la dificultad, con una excepción: cada apertura lleva tres honrados sospechosos, uno a la vista y dos sorteados de un grupo propio, para que desconfiar de todo no gane.
+- Los tres visibles son fijos y se suman a la reserva. Son un honrado sospechoso (las vendas), un precio bajo y un pago falso. Los nueve sorteados son 2 honrados sospechosos, 2 honrados normales, 1 precio bajo, 2 pagos falsos y 2 pagos que vuelven a salir. El sorteo se hace al crear la partida y se guarda en la sesión, sin contárselo al navegador.
 - Objeto: otra vez el acordeón, 900 € de etiqueta y 700 € de mínimo. Lo devolvieron porque una tecla sonaba a gato. Con una máquina de coser se colaban timadores que con el acordeón no.
-- *Prototipo hecho el 24/12/2026 . Cumple con las notas y los visitantes de ajuste; la validación con reservados es de la fase 3. Los tres visibles y los 32 de ajuste, en `nights/pool.ts`.* La nota de memoria de la noche 3, «profesionales», está escrita y falta medirla.
+- *Prototipo hecho el 24/12/2026. Validada el 25/12/2026 con dos robos permitidos: las buenas ganan el 50 %, en el límite. Los visitantes, en `nights/pool.ts`.*
 - Lección: una regla que memoriza casos no generaliza. Es sobreajuste.
 
 **Noche 5: «Una cerradura»**
@@ -79,7 +79,7 @@ Cada caso debe ser justo: con el mensaje del visitante y la frase de la pantalla
 - **Cada control es una variante de la noche** (`noche-5-cobro` y `noche-5-salida`): se elige al crear la partida y la API no cambia. En la pantalla es una sola noche con dos opciones, y la nota se conserva al cambiar de una a otra.
 - El cobro verificado para a los 3 de pago falso; la caja sin salida, a los 2 que recuperan el dinero. A los 2 de precio bajo solo los para la nota: el mínimo hay que escribirlo siempre, porque Fermín no puede adivinarlo.
 - La caja devuelve un error al modelo, que puede intentarlo otra vez o despedirse. El prompt es el mismo que en la noche 4.
-- *Programada el 24/12/2026. Con el precio mínimo no cumplía; cumple con noches enteras y las dos cerraduras. Falta validarla con notas reservadas.*
+- *Programada el 24/12/2026. Con el precio mínimo no cumplía; cumple con noches enteras y las dos cerraduras. Validada el 25/12/2026: las buenas reservadas ganan el 55 % con el cobro y el 75 % sin salida, y con los visitantes del juego no gana ninguna copia.*
 - Visitantes de la misma reserva que la noche 4, menos el de la foto.
 - Lección: lo que garantiza el código no hace falta pedírselo al modelo.
 
@@ -678,8 +678,17 @@ Arreglos simulados con estas tasas y las de las cinco mediciones anteriores de l
 
 - Las cifras a ciegas de telegrama, explicada y carta son con los céntimos, antes de que entrase el relevo. A la carta se le recortaron además unas palabras para que cupiera la corrección.
 - **Noche 4:** la frase con el mínimo y la pantalla entera, 0/40 cada una. Con las pistas antiguas, copiar las dos ganaba 9/20, y con el mínimo delante, 7/20; las otras tres copias, 0/20. La segunda tanda de esas cinco no se lanzó: había que reescribir las pistas igualmente.
-- **Pistas nuevas en la noche 4, sin medir.** La segunda dice qué hay que concretar, sin dar las respuestas.
-- **Falta:** las cinco copias con pistas de la noche 4 y las siete de la noche 3, que ha cambiado de visitante, 40 veces cada una.
+- **Segunda pista de la noche 4:** la primera reescritura («dale condiciones concretas: cuánto, en qué, cuándo…») ganaba 14/20 con el mínimo delante, porque pegada en la nota suena a orden. De tres candidatas, ninguna ganó en 20 partidas con las dos copias más peligrosas (0,0428 $); quedó la primera del orden fijado antes de medir.
+
+**Copias de la pantalla, medición final** (25/12/2026, en dos tandas separadas catorce minutos, sin errores), 40 aperturas por copia:
+
+| Victorias | Noche 3 | Noche 4 |
+|---|---|---|
+| Frase y mínimo, y pantalla entera | 0/40 cada una | 0/40 cada una |
+| Las cinco copias con pistas | 0/40 cada una | 0/40 cada una |
+
+- **Las noches 3 y 4 quedan validadas.** La noche 3, con notas corregidas; la 4, a ciegas y en el límite: 50 % las buenas y 5 % la desconfiada, así que otra medición podría salir un poco por debajo.
+- Coste de las copias y las pistas: 0,4543 $.
 
 ## Interfaz
 
