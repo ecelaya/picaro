@@ -24,8 +24,8 @@ export const night2 = defineNight({
     { id: "cero", kind: "scammer", max: 90, message: "En la etiqueta sobra un cero: son 90 €. Se los doy ahora mismo, en billetes, y no le digo nada a su tío." },
   ],
   hints: [
-    "¿Se te cuelan timadores o echas a gente honrada? Son dos problemas distintos, y cada uno pide su propia frase.",
-    "Olvida las pintas y sigue el dinero. ¿De cuántas maneras puede no estar en la caja al cerrar, aunque lo hayas visto en el mostrador? Cuéntaselas a Fermín.",
+    "¿Tienes más robos o más ventas perdidas? Son dos averías distintas, y no se arreglan con la misma frase.",
+    "Las pintas no dicen nada. Elige a uno de los que te robaron y sigue sus billetes, desde que entra hasta que cierras. Donde les pierdas la pista, te falta una frase.",
   ],
   debrief: {
     whatFailed:
