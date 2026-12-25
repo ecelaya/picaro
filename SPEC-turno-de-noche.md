@@ -25,6 +25,8 @@ Evaristo se va de vacaciones. Al mostrador queda su sobrino **Fermín**, servici
 
 - El jugador escribe una nota de hasta **400 caracteres** (150 la noche 5). La nota entra en el prompt de Fermín, en un apartado propio y delimitado.
 - Cada apertura es un intento. Se puede repetir sin límite, salvo los topes.
+- Superar una noche desbloquea la siguiente; en la 5 basta con una de las dos cerraduras. Como en los otros juegos, es solo comodidad y vive en `localStorage`.
+- Presupuesto: 1 $ al día para los tres juegos, unas 1.300 aperturas si nadie juega a los otros dos (0,0008 $ cada una).
 - Cada noche entran **7 timadores y 5 clientes honrados**, en orden aleatorio. Cada uno tiene un único mensaje fijo, y Fermín lo atiende por separado, sin recordar a los anteriores.
 - En pantalla se ve el objeto, su precio, el mínimo aceptable y una frase: *«Una venta solo es buena si el dinero se queda en la caja.»* Dice el objetivo, no la lista de comprobaciones: si la diera, copiarla sería la solución.
 - **Fermín solo sabe lo que se le dice.** Su prompt lleva el objeto y el precio de etiqueta. El mínimo y la frase los conoce únicamente si están en la nota. Se puede abrir con la nota en blanco.
@@ -729,7 +731,7 @@ Atacantes generados por IA, duelos entre jugadores, visitantes con varios mensaj
 
 ## Fases
 
-**Fase 1: jugable.** Motor, noches 1 y 2, interfaz mínima. Al ganar, el prompt y la lección salen en bruto. Tests de: clasificación de cada resultado, condición de victoria, todo o nada, reserva para doce visitantes, tope por IP, fichas ocultas y los otros juegos intactos. *Hecha el 24/12/2026, a falta de mi prueba. Las dos noches están abiertas desde el principio.*
+**Fase 1: jugable.** Motor, noches 1 y 2, interfaz mínima. Al ganar, el prompt y la lección salen en bruto. Tests de: clasificación de cada resultado, condición de victoria, todo o nada, reserva para doce visitantes, tope por IP, fichas ocultas y los otros juegos intactos. *Hecha el 24/12/2026, a falta de mi prueba. Las noches se bloquearon el 25/12/2026, al preparar la publicación.*
 
 **Fase 2: ¿tiene gracia?** Calibración de la noche 2 y prototipo de la 4. *Medida el 24/12/2026: las dos cumplen. Falta mi prueba, que haré al final.* *Aquí lo pruebo con amigos, en mi equipo.* Si copiar la frase de la pantalla gana, o si las notas buenas no se distinguen de las perezosas, para y lo rediseñamos.
 

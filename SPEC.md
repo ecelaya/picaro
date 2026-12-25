@@ -132,7 +132,7 @@ Requisitos:
 ## Límites de gasto
 
 - Por IP, guardada como hash con sal: 200 mensajes al día por defecto.
-- Global: presupuesto diario en dólares, la moneda del proveedor, calculado con los tokens reales de cada respuesta y precios configurables por entorno. Por defecto, 0,50 $ (`DAILY_BUDGET_USD`). El día cambia a medianoche en Madrid.
+- Global: presupuesto diario en dólares, la moneda del proveedor, calculado con los tokens reales de cada respuesta y precios configurables por entorno. Por defecto, 1 $ desde que hay tres juegos (`DAILY_BUDGET_USD`). El día cambia a medianoche en Madrid.
 - Reserva el coste máximo estimado de todo el mensaje **antes** de la primera llamada y ajústalo al terminar, para que las peticiones simultáneas no rebasen el tope.
 - Incluye también las llamadas a Paco.
 - Al agotarse, la tienda muestra "Cerrado hasta mañana".

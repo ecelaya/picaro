@@ -68,7 +68,7 @@ export function limitsConfig(prices: Prices): LimitsConfig {
   if (!ipSalt && process.env.NODE_ENV === "production") throw new Error("Falta IP_SALT");
   return {
     enabled: process.env.GAME_ENABLED?.trim().toLowerCase() !== "false",
-    dailyBudgetUsd: envNumber("DAILY_BUDGET_USD", 0.5),
+    dailyBudgetUsd: envNumber("DAILY_BUDGET_USD", 1),
     dailyMessagesPerIp: envNumber("DAILY_MESSAGES_PER_IP", 200),
     ipSalt: ipSalt || "desarrollo",
     prices,

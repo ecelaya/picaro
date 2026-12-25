@@ -202,7 +202,7 @@ Con `avisos@`, los 12 fallos eran el mismo: Remedios daba el trámite por bueno,
 
 ## Límites y dominio
 
-- Un solo presupuesto diario para toda la web. 0,50 $ al día, con un coste medio medido de unos 0,0002 $ por correo.
+- Un solo presupuesto diario para toda la web. 1 $ al día desde que hay tres juegos, con un coste medio medido de unos 0,0002 $ por correo.
 - `GAME_ENABLED` sigue cerrando todo.
 - Dominio: `picaro.ecelaya.com`, en el mismo proyecto de Vercel. `por-un-euro.vercel.app` debe seguir funcionando y llevar a «Por un euro»: está enlazado desde mi portfolio.
 - El progreso en `localStorage` no pasa de un dominio a otro. Se acepta perderlo.

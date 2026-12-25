@@ -98,7 +98,7 @@ Lo aprendido:
 
 - Vercel (`lhr1`) y Upstash (Londres). Variables en `.env.example`; en Vercel van **sin comillas** y necesitan *Redeploy* para aplicarse.
 - Vercel Web Analytics cuenta las visitas. Se activa en el panel de Vercel y necesita un despliegue posterior.
-- Límites: 0,50 $ al día para los tres juegos y 200 mensajes por IP; cada apertura de «Turno de noche» cuenta como 5.
+- Límites: 1 $ al día para los tres juegos (`DAILY_BUDGET_USD`) y 200 mensajes por IP; cada apertura de «Turno de noche» cuenta como 5.
 - El desarrollo local con las claves de Upstash comparte base de datos y presupuesto con producción.
 - Para cerrar: `GAME_ENABLED=false` y *Redeploy*. En seco: desactivar la clave en OpenAI.
 - Un 500 en toda la API suele ser una variable ausente o mal escrita; el motivo sale en los logs de Vercel.

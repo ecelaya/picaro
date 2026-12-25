@@ -255,12 +255,13 @@ export function NightShift({ gameId, nights, hintsAfter }: Props) {
               .filter(({ number }, i) => nights.findIndex((other) => other.number === number) === i)
               .map(({ id, number }) => {
                 const beaten = isBeaten(number);
-                const label = beaten ? `${texts.night(number)}, ${texts.beaten}` : texts.night(number);
+                const locked = number > 1 && !beaten && !isBeaten(number - 1);
+                const label = [texts.night(number), locked && texts.locked, beaten && texts.beaten].filter(Boolean).join(", ");
                 return (
                   <button
                     key={id}
                     type="button"
-                    disabled={pending}
+                    disabled={locked || pending}
                     aria-label={label}
                     title={label}
                     aria-current={number === night.number ? "true" : undefined}

@@ -67,6 +67,7 @@ export const texts = {
   best: (hits: number, length: number) => `Tu mejor marca: ${hits} aciertos con ${length} caracteres`,
   newBest: "¡Nueva mejor marca!",
   beaten: "superada",
+  locked: "bloqueada",
   beatenMark: "✓",
   hint: (n: number) => (n === 1 ? "Pedir una pista" : "Pedir una pista más directa"),
   seeReport: "Ver el informe",

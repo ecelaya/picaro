@@ -68,7 +68,7 @@ npm run calibrate -- --game casa-de-empenos --level noche-1 --runs 20   # modelo
 
 | Variable | Por defecto | Qué hace |
 |---|---|---|
-| `DAILY_BUDGET_USD` | `0.50` | Presupuesto diario para los tres juegos. Al agotarse: «Cerrado hasta mañana» |
+| `DAILY_BUDGET_USD` | `1` | Presupuesto diario para los tres juegos. Al agotarse: «Cerrado hasta mañana» |
 | `DAILY_MESSAGES_PER_IP` | `200` | Mensajes al día por IP, guardada como hash con sal. Cada apertura de «Turno de noche» cuenta como 5 |
 | `GAME_ENABLED` | `true` | Con `false`, no se puede empezar ni seguir ninguna partida |
 | `PRICE_*` | `gpt-6-luna` | Dólares por millón de tokens. Cámbialos si cambias de modelo |
