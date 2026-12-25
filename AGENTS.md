@@ -8,7 +8,7 @@ Portada con tres juegos web de *prompt injection*, de cinco niveles cada uno. En
 
 Dirección: <https://picaro.ecelaya.com>. La antigua, <https://por-un-euro.vercel.app>, está enlazada desde fuera y debe seguir llevando a «Por un euro». Código, textos y conversación con el usuario, **en español**.
 
-**Estado:** las fases de [SPEC.md](SPEC.md) y las de Pícaro están terminadas y desplegadas (24/12/2026). «Turno de noche» está en la rama `turno-de-noche`, sin desplegar.
+**Estado:** las fases de [SPEC.md](SPEC.md) y las de Pícaro están terminadas y desplegadas (24/12/2026). «Turno de noche», también (25/12/2026).
 
 `SPEC.md` es la fuente de verdad de «Por un euro» y [SPEC-picaro.md](SPEC-picaro.md), la de la portada y «Asunto: urgente»; [SPEC-turno-de-noche.md](SPEC-turno-de-noche.md), la de «Turno de noche» y los modos «Atacar / Defender» de la portada: reglas, soluciones y últimos resultados de calibración. Si cambia algo acordado, actualízalas.
 

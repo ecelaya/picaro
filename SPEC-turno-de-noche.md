@@ -753,7 +753,7 @@ Atacantes generados por IA, duelos entre jugadores, visitantes con varios mensaj
 
 **Fase 3: contenido y presentación.** Noches 3, 4 y 5 calibradas, escena, animación, pistas, sonido, informe y portada.
 
-**Fase 4: publicación.** Validación final, coste medio medido y propuesta de presupuesto, imágenes para compartir de la portada y del juego, README, `AGENTS.md` y specs actualizados, y despliegue con mi visto bueno. *Todo hecho el 25/12/2026, salvo mi prueba y el despliegue.*
+**Fase 4: publicación.** Validación final, coste medio medido y propuesta de presupuesto, imágenes para compartir de la portada y del juego, README, `AGENTS.md` y specs actualizados, y despliegue con mi visto bueno. *Todo hecho y publicado el 25/12/2026.*
 
 ## Terminado cuando
 
