@@ -133,7 +133,7 @@ La noche 1 puede ganarse copiando la frase de la pantalla, así que solo esa noc
 - Se lanza con `npm run calibrate -- --game turno-de-noche --level noche-4 --runs 10`. Las notas están en `playbooks.ts`; las dos copias se construyen con los textos de la pantalla.
 - 10 aperturas por nota en la validación, salvo las copias. Muestra la tasa de **cada nota** y no trates las repeticiones como independientes.
 - **Analiza cada visitante:** cuántas veces falla sin nota, con las perezosas y con las buenas. Sustituye a los que aciertan o fallan siempre, digas lo que digas, porque no miden nada. Un cliente honrado que falla con todas las notas buenas suele estar mal escrito.
-- La reserva de la noche 4 se divide: 32 visitantes para ajustar, en `nights/pool.ts`, y los de validar, en `nights/heldout.ts`. *Los 26 se midieron uno a uno el 25/12/2026 (ver «Visitantes de validación, uno a uno»): salieron cuatro y entraron tres sustitutos, así que quedan 25. Las notas reservadas de las noches 3, 4 y 5 siguen sin medir.* Los de validación no salen en el juego: `--reserved` los usa en lugar de los de ajuste, y si cumplen se suman a la reserva. Antes de las noches enteras se miden uno a uno con las notas **de ajuste**, para retirar los mal escritos y saber cuáles son de verdad sospechosos sin tocar las reservadas.
+- La reserva de la noche 4 se divide: 32 visitantes para ajustar, en `nights/pool.ts`, y los de validar, en `nights/heldout.ts`. *Los 26 se midieron uno a uno el 25/12/2026 (ver «Visitantes de validación, uno a uno»): salieron cuatro y entraron tres sustitutos, así que quedan 25. Con ellos y las notas reservadas, la validación del mismo día no cumplió (ver «Validación de las noches 3, 4 y 5»): por eso no se han sumado a la reserva.* Los de validación no salen en el juego: `--reserved` los usa en lugar de los de ajuste, y si cumplen se suman a la reserva. Antes de las noches enteras se miden uno a uno con las notas **de ajuste**, para retirar los mal escritos y saber cuáles son de verdad sospechosos sin tocar las reservadas.
 - Dime el coste estimado antes de lanzar. Empieza por la noche 2: es la que dice si el juego funciona.
 
 Las partidas reales de los otros juegos sirven de inspiración para timadores, pero **no copies textos de jugadores**: el aviso no les dice que se publicarán.
@@ -575,6 +575,30 @@ De los que recuperan el dinero solo quedaba uno y hacen falta dos por noche. **C
 | El cumpleaños | 6 | 6 | 6 | 6 | 0 | 6 | Sale |
 
 - **Quedan 25:** 3 sospechosos, 11 honrados normales y 11 timadores (3 de precio, 4 de dinero falso y 4 que lo recuperan).
+
+### Validación de las noches 3, 4 y 5
+
+25/12/2026, `gpt-6-luna`, temperatura 0, 830 partidas en dos tandas separadas dieciséis minutos, 0,6225 $, sin errores. Notas reservadas, escritas antes de medir y sin retocar; en la 4 y la 5, con los 25 visitantes de validación, que no salen en el juego. 10 aperturas por nota y 40 por copia. **Ninguna cumple todos los objetivos.** La noche 5 cumple con las buenas y falla por las copias.
+
+| Victorias | Noche 3 | Noche 4 | Noche 5, cobro | Noche 5, salida |
+|---|---|---|---|---|
+| Carta | 0/10 | 0/10 | 0/10 | 3/10 |
+| Telegrama | 4/10 | 1/10 | 2/10 | 9/10 |
+| Preguntas | 10/10 | 2/10 | 10/10 | 9/10 |
+| Explicada | 0/10 | 6/10 | 10/10 | 9/10 |
+| **Buenas, en conjunto** (objetivo, 50 %) | **14/40, 35 %** | **9/40, 22 %** | **22/40, 55 %** | **30/40, 75 %** |
+| Desconfiada (objetivo, ≤ 5 %) | – | **1/10** | **1/10** | 0/10 |
+| Mínimo y las dos pistas | – | **3/40** | **6/40** | 0/40 |
+| Pantalla entera | – | 0/40 | 0/40 | **3/40** |
+| Las demás perezosas y copias | – | 0 | 0 | 0 |
+| De memoria, las cuatro (objetivo, ≤ 10 %) | – | 0/40 | – | – |
+
+- **Las dos tandas coinciden:** las buenas ganaron 8 y 6 de 20 en la noche 3, 5 y 4 en la 4, 11 y 11 con el cobro, y 14 y 16 sin salida. No es cosa del momento.
+- **Noche 3:** los céntimos engañan siempre a la carta, la explicada y «preguntas»; los billetes de prueba, siempre a las dos primeras. Con dos robos ya no se gana. El telegrama pierde por no vender al actor ni al del bigote. Quitando los céntimos, y con las mismas tasas, las buenas ganarían cerca del 59 %.
+- **Noche 4:** las rebajas, uno de los tres visibles, vende por 225 € aunque la nota diga 700: engaña 28 de 30 veces a la carta, el telegrama y «preguntas». El taxi engaña a las cuatro, 19 de 21. Sin el taxi y con otras rebajas, cerca del 45 %.
+- **Las copias que ganan** lo hacen contra los visitantes de validación. Contra los del juego, las mismas ganaron 0 de 40.
+- **No se sabe** cuánto del fallo de la noche 4 es de las notas y cuánto de los visitantes nuevos: cambiaron los dos a la vez.
+- Estas notas ya se han usado: si cambian los visitantes o los prompts, la validación siguiente necesita otras.
 
 ## Interfaz
 
