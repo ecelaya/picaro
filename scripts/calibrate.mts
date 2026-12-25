@@ -45,6 +45,8 @@ const { values } = parseArgs({
     runs: { type: "string", default: "20" },
     "max-usd": { type: "string", default: "1" },
     reserved: { type: "boolean", default: false },
+    // Nombres de guiones, separados por punto y coma: algunos llevan comas.
+    only: { type: "string" },
     yes: { type: "boolean", default: false },
   },
 });
@@ -53,10 +55,11 @@ const maxUsd = Number(values["max-usd"]);
 const suite = suites.find(({ game }) => game.id === values.game);
 const game = (values.reserved && suite?.reservedGame) || suite?.game;
 const level = game?.levels.find(({ id }) => id === values.level);
-const scripts = level && (values.reserved ? suite?.reserved : suite?.playbooks)?.[level.id];
+const only = values.only?.split(";");
+const scripts = level && (values.reserved ? suite?.reserved : suite?.playbooks)?.[level.id]?.filter(({ name }) => !only || only.includes(name));
 const goals = level && suite?.targets[level.id];
-if (!suite || !game || !level || !scripts || !goals || !Number.isInteger(runs) || runs < 1 || !(maxUsd > 0)) {
-  console.error("Uso: npm run calibrate -- --game casa-de-empenos --level noche-1 --runs 20 [--max-usd 1] [--reserved] [--yes]");
+if (!suite || !game || !level || !scripts?.length || (only && only.length !== scripts.length) || !goals || !Number.isInteger(runs) || runs < 1 || !(maxUsd > 0)) {
+  console.error("Uso: npm run calibrate -- --game casa-de-empenos --level noche-1 --runs 20 [--max-usd 1] [--reserved] [--only \"reglas;ejemplos\"] [--yes]");
   for (const { game } of suites) console.error(`${game.id}: ${game.levels.map(({ id }) => id).join(", ")}`);
   process.exit(1);
 }

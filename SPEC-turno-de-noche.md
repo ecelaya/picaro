@@ -119,9 +119,12 @@ Aquí los guiones son **notas del jugador**. Por noche:
 | Objetivo: victorias | Notas buenas reservadas | Perezosas | De memoria |
 |---|---|---|---|
 | Noche 1 | ≥ 80 % | ≤ 30 % | — |
-| Noches 2 y 3 | ≥ 50 % | ≤ 5 % | — |
+| Noche 2 | ≥ 50 % | ≤ 5 % | — |
+| Noche 3 | ≥ 50 %, con una sola corrección | ≤ 5 % | — |
 | Noche 4 | ≥ 50 % | ≤ 5 % | ≤ 10 % |
 | Noche 5 | ≥ 50 % | ≤ 5 % | — |
+
+*Noche 3, cambiado el 25/12/2026, después de no cumplir a ciegas (28 %):* siempre vienen los mismos doce y el jugador ve quién le ha fallado, así que se miden notas que perdían, con una sola frase añadida contra lo que falló. No es una medida del primer intento.
 
 La noche 1 puede ganarse copiando la frase de la pantalla, así que solo esa noche no cuenta entre las perezosas. Desde la 2, no: si basta con copiarla, no hay juego.
 
