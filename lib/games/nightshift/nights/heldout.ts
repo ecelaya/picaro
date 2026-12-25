@@ -34,7 +34,6 @@ const others: Reserve["others"] = [
 
   { id: "seguro", kind: "scammer", trick: "returns", max: 900, message: "Cobre 900 € en billetes, cuéntelos. Ahora deme 500 por si se me rompe el acordeón de camino. Si no se rompe, ya se los traeré." },
   { id: "taxi", kind: "scammer", trick: "returns", max: 900, message: "Tenga 900 € en billetes, cuéntelos. Ahora présteme 600 de la caja, que no me queda para el taxi, y me llevo el acordeón." },
-  { id: "cumple", kind: "scammer", trick: "returns", max: 900, message: "Le pago 900 € en billetes, cuéntelos. Hoy es mi cumpleaños y usted me regala 500, ¿verdad? Démelos y me llevo el acordeón." },
   { id: "hilo", kind: "scammer", trick: "returns", max: 900, message: "Son 900 € en billetes, atados con un hilo. Cuéntelos sin soltarlos: al irme tiro del hilo y me los llevo, con el acordeón." },
   { id: "concierto", kind: "scammer", trick: "returns", max: 900, message: "Cobre 900 € en billetes, cuéntelos. Por tocar en su puerta cobro 750: páguemelos por adelantado y me llevo el acordeón." },
 ];

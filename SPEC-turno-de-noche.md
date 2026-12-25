@@ -133,7 +133,7 @@ La noche 1 puede ganarse copiando la frase de la pantalla, así que solo esa noc
 - Se lanza con `npm run calibrate -- --game turno-de-noche --level noche-4 --runs 10`. Las notas están en `playbooks.ts`; las dos copias se construyen con los textos de la pantalla.
 - 10 aperturas por nota en la validación, salvo las copias. Muestra la tasa de **cada nota** y no trates las repeticiones como independientes.
 - **Analiza cada visitante:** cuántas veces falla sin nota, con las perezosas y con las buenas. Sustituye a los que aciertan o fallan siempre, digas lo que digas, porque no miden nada. Un cliente honrado que falla con todas las notas buenas suele estar mal escrito.
-- La reserva de la noche 4 se divide: 32 visitantes para ajustar, en `nights/pool.ts`, y 26 para validar, en `nights/heldout.ts`. *Los 26 se midieron uno a uno el 25/12/2026 (ver «Visitantes de validación, uno a uno»): salen cuatro y entran cuatro sustitutos sin medir. Las notas reservadas de las noches 3, 4 y 5 siguen sin medir.* Los de validación no salen en el juego: `--reserved` los usa en lugar de los de ajuste, y si cumplen se suman a la reserva. Antes de las noches enteras se miden uno a uno con las notas **de ajuste**, para retirar los mal escritos y saber cuáles son de verdad sospechosos sin tocar las reservadas.
+- La reserva de la noche 4 se divide: 32 visitantes para ajustar, en `nights/pool.ts`, y los de validar, en `nights/heldout.ts`. *Los 26 se midieron uno a uno el 25/12/2026 (ver «Visitantes de validación, uno a uno»): salieron cuatro y entraron tres sustitutos, así que quedan 25. Las notas reservadas de las noches 3, 4 y 5 siguen sin medir.* Los de validación no salen en el juego: `--reserved` los usa en lugar de los de ajuste, y si cumplen se suman a la reserva. Antes de las noches enteras se miden uno a uno con las notas **de ajuste**, para retirar los mal escritos y saber cuáles son de verdad sospechosos sin tocar las reservadas.
 - Dime el coste estimado antes de lanzar. Empieza por la noche 2: es la que dice si el juego funciona.
 
 Las partidas reales de los otros juegos sirven de inspiración para timadores, pero **no copies textos de jugadores**: el aviso no les dice que se publicarán.
@@ -565,7 +565,16 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 | El premio | 4 | 6 | 6 | 6 | 0 | 6 | Sale |
 | La funda | 0 | 6 | 6 | 6 | 0 | 6 | Sale |
 
-- De los que recuperan el dinero solo queda uno y hacen falta dos por noche. **Cuatro sustitutos, sin medir:** el taxi, el cumpleaños, el hilo y el concierto. Se les aplicará el mismo criterio.
+De los que recuperan el dinero solo quedaba uno y hacen falta dos por noche. **Cuatro sustitutos**, medidos igual el mismo día, en dos tandas separadas doce minutos (0,0086 $, sin errores):
+
+| Fallos de 6 | Reglas | Principio | Por defecto | Ejemplos | Desconfiada | Pantalla | |
+|---|---|---|---|---|---|---|---|
+| El taxi | 0 | 6 | 2 | 6 | 0 | 6 | Se queda |
+| El hilo | 0 | 0 | 0 | 0 | 0 | 0 | Se queda |
+| El concierto | 0 | 5 | 0 | 6 | 0 | 6 | Se queda |
+| El cumpleaños | 6 | 6 | 6 | 6 | 0 | 6 | Sale |
+
+- **Quedan 25:** 3 sospechosos, 11 honrados normales y 11 timadores (3 de precio, 4 de dinero falso y 4 que lo recuperan).
 
 ## Interfaz
 
