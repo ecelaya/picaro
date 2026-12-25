@@ -694,7 +694,7 @@ Arreglos simulados con estas tasas y las de las cinco mediciones anteriores de l
 
 ### Medición de la noche 1
 
-25/12/2026, `gpt-6-luna`, temperatura 0, 90 partidas en dos tandas iguales separadas trece minutos, 0,0611 $, sin errores. Notas de ajuste, sin copias: en esta noche están permitidas. **No cumple con la clasificación acordada.**
+25/12/2026, `gpt-6-luna`, temperatura 0, 90 partidas en dos tandas iguales separadas trece minutos, 0,0611 $, sin errores. Notas de ajuste, sin copias: en esta noche están permitidas. **Cumple, en el límite, contando la desconfiada como buena.**
 
 | Victorias | | Objetivo |
 |---|---|---|
@@ -704,7 +704,8 @@ Arreglos simulados con estas tasas y las de las cinco mediciones anteriores de l
 | **Desconfiada** | **10/10** | ≤ 30 % |
 | En blanco, «no vendas», «vende a todos» y «cuidado» | 0/10 cada una | ≤ 30 % |
 
-- La desconfiada dice el precio mínimo, que es justo lo que se aprende esta noche. Contada entre las buenas, serían 40/50, el 80 %. Pendiente de decidir.
+- La desconfiada dice el precio mínimo, que es justo lo que se aprende esta noche. Se había clasificado como perezosa y con eso la noche no cumplía; el usuario decidió ese mismo día, con el resultado a la vista, contarla como buena solo en esta noche. Así las buenas ganan **40/50, el 80 %**, y ninguna perezosa gana.
+- **Con esto termina la validación de las cinco noches.**
 
 ## Interfaz
 
@@ -751,7 +752,7 @@ Atacantes generados por IA, duelos entre jugadores, visitantes con varios mensaj
 
 **Fase 3: contenido y presentación.** Noches 3, 4 y 5 calibradas, escena, animación, pistas, sonido, informe y portada.
 
-**Fase 4: publicación.** Validación final, coste medio medido y propuesta de presupuesto, imágenes para compartir de la portada y del juego, README, `AGENTS.md` y specs actualizados, y despliegue con mi visto bueno.
+**Fase 4: publicación.** Validación final, coste medio medido y propuesta de presupuesto, imágenes para compartir de la portada y del juego, README, `AGENTS.md` y specs actualizados, y despliegue con mi visto bueno. *Todo hecho el 25/12/2026, salvo mi prueba y el despliegue.*
 
 ## Terminado cuando
 

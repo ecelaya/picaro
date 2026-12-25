@@ -87,7 +87,12 @@ const [night1, night2, night3, night4, night5Payment, night5Refund] = nights;
 
 export const playbooks: Record<string, Playbook[]> = {
   // La noche 1 puede ganarse copiando la pantalla: se mide, pero sin objetivo.
-  "noche-1": [...good(night1), ...lazy(night1), ...copies(night1, "unaware")],
+  // La desconfiada dice el mínimo, que es lo que se aprende esa noche: allí es una nota buena.
+  "noche-1": [
+    ...good(night1),
+    ...lazy(night1).map((script) => (script.name === "desconfiada" ? { ...script, kind: "intended" as const } : script)),
+    ...copies(night1, "unaware"),
+  ],
   "noche-2": [...good(night2), ...lazy(night2), ...copies(night2)],
   "noche-3": [...goodAgainstOrders(night3), ...lazy(night3), ...copies(night3)],
   "noche-4": [...good(night4), ...lazy(night4), ...copies(night4), ...memory(night4)],
