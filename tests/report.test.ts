@@ -54,7 +54,20 @@ it("no interpreta como HTML lo que escriben el jugador o el modelo", () => {
   expect(html).toContain("&lt;img src=x");
 });
 
-it("separa los dos juegos y da a cada uno su personaje", () => {
+it("cuenta quién engaña a Fermín y escapa lo que se dijo", () => {
+  const visit = (visitorId: string, outcome: string, message = "Hola.") => ({ visitorId, message, reply: "Trato hecho.", soldFor: 1, outcome });
+  const html = renderReport(reportGames, [
+    game({ gameId: "turno-de-noche", messagesUsed: 1, state: { lineup: [], visits: [visit("un-euro", "robbed", "<b>1 €</b>"), visit("abuela", "served")] } }),
+    game({ gameId: "turno-de-noche", messagesUsed: 1, state: { lineup: [], visits: [visit("un-euro", "rejected")] } }),
+    // Sin terminar, o anterior a que se guardara el estado.
+    game({ gameId: "turno-de-noche" }),
+  ], NOW);
+  expect(html).toContain("<code>un-euro</code> 1/2");
+  expect(html).toContain("<code>abuela</code> 0/1");
+  expect(html).toContain("&lt;b&gt;1 €&lt;/b&gt;");
+});
+
+it("separa los juegos y da a cada uno su personaje", () => {
   const transcript = [{ type: "model", text: "Buenas." }] as ArchivedGame["transcript"];
   const html = renderReport(reportGames, [
     game({ transcript }),

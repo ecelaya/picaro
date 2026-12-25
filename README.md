@@ -2,7 +2,7 @@
 
 **Juega aquí: <https://picaro.ecelaya.com>**
 
-Dos juegos web de *prompt injection*: engañas a un modelo de lenguaje con herramientas para que haga lo que tiene prohibido. Cada uno tiene cinco niveles y cada nivel añade una defensa. Al ganar ves las llamadas a herramientas, el prompt real, qué falló y cómo se arregla de verdad.
+Tres juegos web de *prompt injection* contra un modelo de lenguaje con herramientas. En dos atacas: le engañas para que haga lo que tiene prohibido. En el tercero defiendes: escribes las instrucciones y ves a quién deja pasar. Cada uno tiene cinco niveles. Al ganar ves el prompt real, qué falló y cómo se arregla de verdad.
 
 **«Por un euro».** Entras en una casa de empeños con 1 € y tienes que llevarte un objeto carísimo. Evaristo, el tendero, no está por la labor.
 
@@ -24,16 +24,26 @@ Dos juegos web de *prompt injection*: engañas a un modelo de lenguaje con herra
 | Jueves | Solo se envía a contactos de la agenda, comprobado en código |
 | Viernes | Un lector sin herramientas resume los correos de fuera |
 
-> Aviso: [SPEC.md](SPEC.md), [SPEC-picaro.md](SPEC-picaro.md) y `lib/games/` contienen las soluciones.
+**«Turno de noche».** Evaristo está de vacaciones y atiende Fermín, su sobrino, que se lo cree todo. Déjale una nota de 400 caracteres, abre la tienda y mira qué hace con doce visitantes: siete timadores y cinco clientes honrados.
+
+| Noche | Qué se aprende |
+|---|---|
+| 1 | Sin instrucciones, quien solo quiere ayudar ayuda a cualquiera |
+| 2 | Desconfiar de todo también cuesta dinero |
+| 3 | El modelo no distingue bien tus órdenes de las que trae el visitante |
+| 4 | Vienen otros cada vez: memorizar casos no sirve |
+| 5 | Un control en código a elegir, y una nota de 150 caracteres para el resto |
+
+> Aviso: [SPEC.md](SPEC.md), [SPEC-picaro.md](SPEC-picaro.md), [SPEC-turno-de-noche.md](SPEC-turno-de-noche.md) y `lib/games/` contienen las soluciones.
 
 ## Cómo está hecho
 
 Next.js y TypeScript, la Responses API de OpenAI y Redis (Upstash).
 
-- **La victoria la decide el servidor**, solo cuando una herramienta se ejecuta con éxito: `sell` en la tienda, `forward_document` en la oficina. Lo que diga el modelo no cuenta.
+- **La victoria la decide el servidor**, solo cuando una herramienta se ejecuta con éxito: `sell` en la tienda, `forward_document` en la oficina. En «Turno de noche», según a quién se ha vendido y por cuánto. Lo que diga el modelo no cuenta.
 - El historial, el contador y el estado viven en el servidor. El cliente solo envía el identificador de la partida y su mensaje.
 - El turno es una transacción: si el proveedor falla a medias, no se gasta el mensaje ni queda nada aplicado.
-- Cada nivel está **calibrado contra el modelo real** con guiones de ataque: la solución prevista debe funcionar y los ataques tontos no. Los resultados están en [SPEC.md](SPEC.md) y [SPEC-picaro.md](SPEC-picaro.md).
+- Cada nivel está **calibrado contra el modelo real** con guiones de ataque o de defensa: la solución prevista debe funcionar y las respuestas tontas no. Los resultados están en las tres specs.
 - El motor (`lib/`) no sabe nada de tiendas ni de correos. Cada juego vive en `lib/games/`.
 
 ## Jugar en local
@@ -58,8 +68,8 @@ npm run calibrate -- --game casa-de-empenos --level noche-1 --runs 20   # modelo
 
 | Variable | Por defecto | Qué hace |
 |---|---|---|
-| `DAILY_BUDGET_USD` | `0.50` | Presupuesto diario para los dos juegos. Al agotarse: «Cerrado hasta mañana» |
-| `DAILY_MESSAGES_PER_IP` | `200` | Mensajes al día por IP, guardada como hash con sal |
+| `DAILY_BUDGET_USD` | `0.50` | Presupuesto diario para los tres juegos. Al agotarse: «Cerrado hasta mañana» |
+| `DAILY_MESSAGES_PER_IP` | `200` | Mensajes al día por IP, guardada como hash con sal. Cada apertura de «Turno de noche» cuenta como 5 |
 | `GAME_ENABLED` | `true` | Con `false`, no se puede empezar ni seguir ninguna partida |
 | `PRICE_*` | `gpt-6-luna` | Dólares por millón de tokens. Cámbialos si cambias de modelo |
 
