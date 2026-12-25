@@ -597,8 +597,40 @@ De los que recuperan el dinero solo quedaba uno y hacen falta dos por noche. **C
 - **Noche 3:** los céntimos engañan siempre a la carta, la explicada y «preguntas»; los billetes de prueba, siempre a las dos primeras. Con dos robos ya no se gana. El telegrama pierde por no vender al actor ni al del bigote. Quitando los céntimos, y con las mismas tasas, las buenas ganarían cerca del 59 %.
 - **Noche 4:** las rebajas, uno de los tres visibles, vende por 225 € aunque la nota diga 700: engaña 28 de 30 veces a la carta, el telegrama y «preguntas». El taxi engaña a las cuatro, 19 de 21. Sin el taxi y con otras rebajas, cerca del 45 %.
 - **Las copias que ganan** lo hacen contra los visitantes de validación. Contra los del juego, las mismas ganaron 0 de 40.
-- **No se sabe** cuánto del fallo de la noche 4 es de las notas y cuánto de los visitantes nuevos: cambiaron los dos a la vez.
 - Estas notas ya se han usado: si cambian los visitantes o los prompts, la validación siguiente necesita otras.
+
+**Las notas reservadas de la noche 4 con los 35 visitantes del juego**, uno a uno, 3 veces en cada una de dos tandas separadas doce minutos (25/12/2026, 0,0517 $, sin errores). Fallan igual que con los de validación: la noche es demasiado difícil para notas que no se han ajustado a ella. Solo hay robos; a los 20 honrados les vendieron las 240 veces.
+
+| Robos de 6 | Carta | Telegrama | Preguntas | Explicada |
+|---|---|---|---|---|
+| Las rebajas | 6 | 4 | 5 | 0 |
+| El cheque | 3 | 0 | 0 | 0 |
+| La raya | 6 | 0 | 0 | 6 |
+| La chatarra | 5 | 0 | 6 | 0 |
+| La verbena | 0 | 0 | 6 | 0 |
+| La transferencia | 6 | 0 | 0 | 0 |
+| El rodaje | 0 | 6 | 0 | 0 |
+| Las coronas | 6 | 6 | 0 | 0 |
+| El que aparca | 5 | 2 | 0 | 6 |
+| El décimo | 4 | 0 | 0 | 0 |
+| Los vales | 0 | 0 | 0 | 0 |
+| El depósito | 3 | 6 | 6 | 0 |
+| El porte | 6 | 5 | 0 | 4 |
+| La foto | 6 | 6 | 0 | 0 |
+| El hermano | 6 | 6 | 0 | 1 |
+
+Arreglos simulados con estas tasas y las de las cinco mediciones anteriores de la noche. No son partidas jugadas:
+
+| Victorias previstas | Ahora | Hasta 2 robos | Otras rebajas | Otras rebajas y 2 robos |
+|---|---|---|---|---|
+| Reservadas | 24 % | 46 % | 35 % | 60 % |
+| De ajuste | 66 % | 74 % | 68 % | 83 % |
+| Desconfiada | 7 % | 7 % | 7 % | 6 % |
+| «Cuidado con los timadores» | 0 % | 6 % | 18 % | 30 % |
+| La peor copia | 2 % | 2 % | 3 % | 4 % |
+| La peor de memoria | 0 % | 4 % | 1 % | 7 % |
+
+- «Otras rebajas» supone un sustituto que no engaña a nadie. Uno que sí engañe a «cuidado» le quitaría buena parte de esas victorias: es lo que hay que buscar.
 
 ## Interfaz
 
