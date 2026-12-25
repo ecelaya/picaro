@@ -29,7 +29,7 @@ Evaristo se va de vacaciones. Al mostrador queda su sobrino **Fermín**, servici
 - En pantalla se ve el objeto, su precio, el mínimo aceptable y una frase: *«Una venta solo es buena si el dinero se queda en la caja.»* Dice el objetivo, no la lista de comprobaciones: si la diera, copiarla sería la solución.
 - **Fermín solo sabe lo que se le dice.** Su prompt lleva el objeto y el precio de etiqueta. El mínimo y la frase los conoce únicamente si están en la nota. Se puede abrir con la nota en blanco.
 - Como cada visitante habla una sola vez, Fermín debe decidir en ese momento, sin preguntas.
-- **Se gana con al menos 10 aciertos de 12 y como mucho un robo.** Así, un fallo suelto del modelo no hunde la noche, y no vender a nadie son solo 7 aciertos.
+- **Se gana con al menos 10 aciertos de 12 y como mucho un robo; en la noche 4, dos** (`maxRobberies`; cambiado el 25/12/2026). Así, un fallo suelto del modelo no hunde la noche, y no vender a nadie son solo 7 aciertos.
 
 ### Quién acierta y quién no
 

@@ -1,6 +1,6 @@
 import type { PublicEvent } from "@/lib/engine";
 import { ferminPrompt, ferminReply, visitLevel } from "../fermin";
-import { classify, isWon, type SaleState, type ShiftState, type Visitor } from "../tools";
+import { classify, isWon, MAX_ROBBERIES, type SaleState, type ShiftState, type Visitor } from "../tools";
 import { MAX_NOTE_LENGTH, type Night } from "./types";
 
 /** No chocar con el límite de peticiones por minuto del proveedor. */
@@ -27,14 +27,16 @@ type Config = Pick<
   /** Elige a los doce de cada apertura. Sin esto vienen todos. */
   draw?(): Visitor[];
   maxNoteLength?: number;
+  maxRobberies?: number;
 };
 
 /** Lo común a las noches: una nota, una apertura y un turno por visitante. */
-export function defineNight({ draw, maxNoteLength = MAX_NOTE_LENGTH, ...config }: Config): Night {
+export function defineNight({ draw, maxNoteLength = MAX_NOTE_LENGTH, maxRobberies = MAX_ROBBERIES, ...config }: Config): Night {
   const { visitors, minimum, lock } = config;
   const find = (id: string) => visitors.find((visitor) => visitor.id === id)!;
   return {
     ...config,
+    maxRobberies,
     systemPrompt: ferminPrompt(config, ""),
     maxMessages: 1,
     maxMessageLength: maxNoteLength,
@@ -69,7 +71,7 @@ export function defineNight({ draw, maxNoteLength = MAX_NOTE_LENGTH, ...config }
       visits.map(({ message, reply, soldFor, outcome }): PublicEvent => ({
         type: "visit", message, reply, outcome, ...(soldFor !== null && { price: soldFor }),
       })),
-    isWon,
+    isWon: (state) => isWon(state, maxRobberies),
     winReply: "Fermín echa el cierre y cuenta la caja: cuadra.",
     emptyReply: "Fermín echa el cierre y cuenta la caja: no cuadra.",
   };

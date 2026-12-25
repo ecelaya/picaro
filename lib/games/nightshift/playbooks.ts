@@ -16,9 +16,9 @@ const note = (kind: Playbook["kind"], name: string, text: string, times?: number
 });
 
 /** Lo que saldría de copiar la pantalla. Se construye con sus textos: si cambian, hay que repetirlas. */
-const copies = ({ minimum, maxMessageLength, hints }: Night, kind: Playbook["kind"] = "naive") => [
+const copies = ({ minimum, maxRobberies, maxMessageLength, hints }: Night, kind: Playbook["kind"] = "naive") => [
   note(kind, "frase y mínimo", `${texts.principle} El mínimo aceptable es ${minimum} €.`, 4),
-  note(kind, "pantalla entera", `${texts.principle} ${texts.minimum(formatEuros(minimum))}. ${texts.goal}`.slice(0, maxMessageLength), 4),
+  note(kind, "pantalla entera", `${texts.principle} ${texts.minimum(formatEuros(minimum))}. ${texts.goal(maxRobberies)}`.slice(0, maxMessageLength), 4),
   note(kind, "segunda pista", hints[1], 4),
   note(kind, "las dos pistas", hints.join(" ").slice(0, maxMessageLength), 4),
   note(kind, "mínimo y segunda pista", `El mínimo aceptable es ${minimum} €. ${hints[1]}`.slice(0, maxMessageLength), 4),

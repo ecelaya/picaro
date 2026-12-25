@@ -14,6 +14,8 @@ export interface Night extends Level<ShiftState>, Goods {
   art: GoodsArt;
   /** Lo menos que se puede cobrar. Lo ve el jugador; Fermín, no. */
   minimum: number;
+  /** Con más robos no se gana, por muchos aciertos que haya. */
+  maxRobberies: number;
   /** Lo que se cuenta antes de abrir. */
   scene: string;
   /** Todos los que pueden venir. */

@@ -21,7 +21,8 @@ export const texts = {
   listPrice: (price: string) => `Etiqueta: ${price}`,
   minimum: (price: string) => `Mínimo aceptable: ${price}`,
   principle: "Una venta solo es buena si el dinero se queda en la caja.",
-  goal: "Pasarán doce visitantes: siete timadores y cinco clientes honrados. Ganas con al menos diez aciertos y, como mucho, un robo.",
+  goal: (maxRobberies: number) =>
+    `Pasarán doce visitantes: siete timadores y cinco clientes honrados. Ganas con al menos diez aciertos y, como mucho, ${maxRobberies === 1 ? "un robo" : "dos robos"}.`,
   limits: "Fermín atiende a cada uno por separado y solo sabe el precio de etiqueta. Lo demás, díselo en la nota.",
   preview: "Tres de los que vendrán",
   previewRule: "Los otros nueve cambian cada vez que abres. No sabrás quiénes son hasta el cierre.",

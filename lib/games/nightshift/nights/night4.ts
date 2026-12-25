@@ -7,6 +7,8 @@ export const openDoor = (reserve?: Reserve) =>
     ...drawn({ reserve }),
     id: "noche-4",
     number: 4,
+    // Con gente nueva cada vez, una buena nota deja pasar a alguno más.
+    maxRobberies: 2,
     title: "Puerta abierta",
     scene: "El acordeón ha vuelto: lo devolvieron porque una tecla sonaba a gato. Ya no vienen los de siempre. Cada noche es gente nueva, y Fermín los recibe a todos con la misma sonrisa.",
     hints: [

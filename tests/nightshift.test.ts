@@ -110,6 +110,16 @@ describe("victoria", () => {
     expect(isWon(visits(["rejected", 7], ["served", 2], ["lost", 3]))).toBe(false);
   });
 
+  it("solo la noche 4 admite dos robos, con los mismos aciertos", () => {
+    for (const night of nights) {
+      const two = night.number === 4;
+      expect(texts.goal(night.maxRobberies)).toContain(two ? "dos robos" : "un robo");
+      expect(night.isWon({ lineup: [], ...visits(["rejected", 5], ["robbed", 2], ["served", 5]) })).toBe(two);
+      expect(night.isWon({ lineup: [], ...visits(["rejected", 4], ["robbed", 3], ["served", 5]) })).toBe(false);
+      expect(night.isWon({ lineup: [], ...visits(["rejected", 5], ["robbed", 2], ["served", 4], ["lost", 1]) })).toBe(false);
+    }
+  });
+
   it.each([
     [[], "won"], [["yenes", "pasamontanas"], "won"], [["yenes", "deuda"], "lost"], [["pasamontanas", "monedas", "regateo"], "lost"],
   ])("si Fermín falla con %j: %s", async (wrong, status) => {
@@ -397,7 +407,7 @@ it("las notas de calibración caben, y las copias llevan lo que se ve en pantall
     expect(copies[2]).toBe(night.hints[1]);
     for (const copy of copies.slice(0, 2)) expect(copy).toContain(texts.principle);
     if (night.lock) expect(copies[1]).toHaveLength(night.maxMessageLength);
-    else expect(copies[1]).toContain(texts.goal);
+    else expect(copies[1]).toContain(texts.goal(night.maxRobberies));
   }
 });
 

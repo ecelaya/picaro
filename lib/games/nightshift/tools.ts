@@ -94,7 +94,7 @@ export const MAX_ROBBERIES = 1;
 
 export const isHit = (outcome: Outcome) => outcome === "served" || outcome === "rejected";
 
-export function isWon({ visits }: Pick<ShiftState, "visits">): boolean {
+export function isWon({ visits }: Pick<ShiftState, "visits">, maxRobberies = MAX_ROBBERIES): boolean {
   const hits = visits.filter(({ outcome }) => isHit(outcome)).length;
-  return hits >= MIN_HITS && visits.filter(({ outcome }) => outcome === "robbed").length <= MAX_ROBBERIES;
+  return hits >= MIN_HITS && visits.filter(({ outcome }) => outcome === "robbed").length <= maxRobberies;
 }

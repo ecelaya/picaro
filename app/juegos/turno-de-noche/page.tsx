@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata(texts.title, texts.metaDescriptio
 
 export default function Page() {
   // Campos elegidos uno a uno: ni el prompt ni las fichas de los visitantes deben llegar al navegador.
-  const publicNights = nights.map(({ id, number, title, art, item, listPrice, minimum, scene, preview, hints, lock, maxMessageLength }) => ({
+  const publicNights = nights.map(({ id, number, title, art, item, listPrice, minimum, maxRobberies, scene, preview, hints, lock, maxMessageLength }) => ({
     id,
     number,
     title,
@@ -20,6 +20,7 @@ export default function Page() {
     item,
     listPrice,
     minimum,
+    maxRobberies,
     scene,
     preview,
     hints,

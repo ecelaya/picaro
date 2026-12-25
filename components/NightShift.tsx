@@ -24,6 +24,7 @@ export interface PublicNight {
   item: string;
   listPrice: number;
   minimum: number;
+  maxRobberies: number;
   scene: string;
   preview?: string[];
   hints: string[];
@@ -333,7 +334,7 @@ export function NightShift({ gameId, nights, hintsAfter }: Props) {
               <section className="brief">
                 {night.number === 1 && <p>{texts.intro}</p>}
                 <p className="principle">{texts.principle}</p>
-                <p>{texts.goal}</p>
+                <p>{texts.goal(night.maxRobberies)}</p>
                 <p>{texts.limits}</p>
                 {bestLine}
                 {night.preview && (
