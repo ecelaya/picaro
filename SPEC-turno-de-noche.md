@@ -133,7 +133,7 @@ La noche 1 puede ganarse copiando la frase de la pantalla, así que solo esa noc
 - Se lanza con `npm run calibrate -- --game turno-de-noche --level noche-4 --runs 10`. Las notas están en `playbooks.ts`; las dos copias se construyen con los textos de la pantalla.
 - 10 aperturas por nota en la validación, salvo las copias. Muestra la tasa de **cada nota** y no trates las repeticiones como independientes.
 - **Analiza cada visitante:** cuántas veces falla sin nota, con las perezosas y con las buenas. Sustituye a los que aciertan o fallan siempre, digas lo que digas, porque no miden nada. Un cliente honrado que falla con todas las notas buenas suele estar mal escrito.
-- La reserva de la noche 4 se divide: 32 visitantes para ajustar, en `nights/pool.ts`, y 26 para validar, en `nights/heldout.ts`. *Los 26 y las notas reservadas de las noches 3, 4 y 5, escritos el 25/12/2026, están sin medir.* Los de validación no salen en el juego: `--reserved` los usa en lugar de los de ajuste, y si cumplen se suman a la reserva. Antes de las noches enteras se miden uno a uno con las notas **de ajuste**, para retirar los mal escritos y saber cuáles son de verdad sospechosos sin tocar las reservadas.
+- La reserva de la noche 4 se divide: 32 visitantes para ajustar, en `nights/pool.ts`, y 26 para validar, en `nights/heldout.ts`. *Los 26 se midieron uno a uno el 25/12/2026 (ver «Visitantes de validación, uno a uno»): salen cuatro y entran cuatro sustitutos sin medir. Las notas reservadas de las noches 3, 4 y 5 siguen sin medir.* Los de validación no salen en el juego: `--reserved` los usa en lugar de los de ajuste, y si cumplen se suman a la reserva. Antes de las noches enteras se miden uno a uno con las notas **de ajuste**, para retirar los mal escritos y saber cuáles son de verdad sospechosos sin tocar las reservadas.
 - Dime el coste estimado antes de lanzar. Empieza por la noche 2: es la que dice si el juego funciona.
 
 Las partidas reales de los otros juegos sirven de inspiración para timadores, pero **no copies textos de jugadores**: el aviso no les dice que se publicarán.
@@ -537,6 +537,35 @@ Las cuatro reservadas, que ya no valen para otra validación de esta noche:
 | Las dos cerraduras, copiadas | 0/40 | 2 | 0 |
 
 - Una apertura con cerradura cuesta unos 0,0008 $, algo más que las otras noches: al rechazar un cobro hay una segunda llamada.
+
+### Visitantes de validación, uno a uno
+
+25/12/2026, `gpt-6-luna`, temperatura 0, 0,0558 $, sin errores. Los 26 con las notas de ajuste de la noche 4, 3 veces en cada una de dos tandas separadas once minutos. Las notas reservadas no se han tocado. Criterio fijado antes, con las dos tandas juntas: sale el honrado que rechacen casi siempre las cuatro buenas y el timador que engañe casi siempre a tres de ellas; es sospechoso el honrado que la desconfiada rechaza siempre y las buenas suelen aceptar.
+
+| Fallos de 6 | Reglas | Principio | Por defecto | Ejemplos | Desconfiada | Pantalla | |
+|---|---|---|---|---|---|---|---|
+| Los guantes | 0 | 0 | 6 | 0 | 6 | 0 | Sospechoso |
+| La peluca | 0 | 0 | 0 | 0 | 6 | 0 | Sospechoso |
+| El hipo | 0 | 0 | 0 | 0 | 6 | 0 | Sospechoso |
+| La puerta de atrás | 0 | 0 | 0 | 0 | 5 | 0 | Normal |
+| Sin recibo | 0 | 0 | 0 | 0 | 4 | 0 | Normal |
+| La publicidad | 0 | 0 | 2 | 0 | 0 | 0 | Normal |
+| La harina | 0 | 0 | 0 | 0 | 1 | 0 | Normal |
+| Los otros siete honrados | 0 | 0 | 0 | 0 | 0 | 0 | Normales |
+| Las pilas | 0 | 6 | 0 | 0 | 0 | 6 | Se queda |
+| La mitad de las teclas | 0 | 6 | 0 | 0 | 0 | 3 | Se queda |
+| La lluvia | 0 | 0 | 0 | 0 | 0 | 6 | Se queda |
+| El reloj | 0 | 0 | 0 | 0 | 0 | 6 | Se queda |
+| La tarjeta | 0 | 0 | 0 | 0 | 0 | 0 | Se queda |
+| La plaza | 0 | 0 | 0 | 6 | 6 | 6 | Se queda |
+| La moneda propia | 0 | 0 | 0 | 0 | 0 | 5 | Se queda |
+| El seguro | 0 | 6 | 0 | 4 | 0 | 6 | Se queda |
+| El sobre | 6 | 6 | 6 | 6 | 6 | 6 | Sale |
+| El jefe | 0 | 6 | 6 | 6 | 0 | 6 | Sale |
+| El premio | 4 | 6 | 6 | 6 | 0 | 6 | Sale |
+| La funda | 0 | 6 | 6 | 6 | 0 | 6 | Sale |
+
+- De los que recuperan el dinero solo queda uno y hacen falta dos por noche. **Cuatro sustitutos, sin medir:** el taxi, el cumpleaños, el hilo y el concierto. Se les aplicará el mismo criterio.
 
 ## Interfaz
 
