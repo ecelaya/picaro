@@ -1,5 +1,5 @@
 /*
- * Los finales de los dos juegos. El estado base de cada pieza es el definitivo y las
+ * Los finales de los tres juegos. El estado base de cada pieza es el definitivo y las
  * animaciones solo dicen de dónde viene: sin movimiento, la escena queda igual de completa.
  */
 .script { display: flex; flex-direction: column; justify-content: flex-end; gap: 1rem; }
@@ -52,6 +52,43 @@
 .firing .postscript { font-size: 0.875rem; }
 .firing .stamped { position: absolute; right: 1rem; bottom: 7.4rem; border: 4px double #a5273a; color: #a5273a; padding: 0.1rem 0.5rem; font-size: 1.4rem; font-weight: bold; letter-spacing: 0.1em; transform: rotate(-9deg); animation: stamp 0.25s 0.95s ease-in both; }
 
+/* «Turno de noche»: vuelve Evaristo. Papel y botones, los del despido; el local, el de noche con otros colores. */
+.homecoming .script :is(.fermin, .both) b { color: #9ad3a5; }
+.homecoming .seal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 1.25rem 0; }
+.homecoming .signed { margin: 0; }
+.homecoming .stamped { position: static; border-color: #1a6b41; color: #1a6b41; }
+.homecoming .letter dt { white-space: nowrap; }
+.homecoming .letter dd { white-space: normal; }
+.dawn rect[fill="#16283f"] { fill: #f3bf8c; }
+.dawn path[fill="#0c1828"] { fill: #8a7383; }
+.dawn .shopfront { fill: #6b3a22; }
+.dawn path[fill="#f0c766"] { fill: #6d5a6b; }
+.dawn :is(.drop, [fill="url(#back-light)"]) { opacity: 0; }
+.dawn .lamp ellipse { fill: #cdbb95; }
+.dawn .sunbeam { opacity: 0.09; }
+.dawn .person { fill: #33495d; stroke: #1b2c3e; }
+.dawn .parasol { transform: rotate(4deg) scaleX(0.1); }
+.dawn .head [fill="#dca283"] { fill: #b06f48; }
+.dawn .returned [fill="#bd8465"] { fill: #96593a; }
+.dawn .head [fill="#c98d6d"] { fill: #985c3b; }
+.dawn .head [fill="#c67f60"] { fill: #b4553f; }
+.dawn .head [stroke="#f3c9ae"] { stroke: #d99a72; }
+.dawn .returned { animation: come-back 1.8s 0.5s ease-out both; }
+.dawn[data-shot="dawn"] rect[fill="#16283f"] { animation: sunrise-sky 3.6s 0.4s ease-in-out both; }
+.dawn[data-shot="dawn"] path[fill="#0c1828"] { animation: sunrise-roofs 3.6s 0.4s ease-in-out both; }
+.dawn[data-shot="dawn"] path[fill="#f0c766"], .dawn[data-shot="dawn"] .shopfront { animation: sunrise-letters 3.6s 0.4s ease-in-out both; }
+.dawn[data-shot="dawn"] [fill="url(#back-light)"] { animation: lamp-off 3.6s 0.4s ease-in-out both; }
+.dawn[data-shot="dawn"] .sunbeam { animation: shot-in 3.6s 0.4s ease-in-out both; }
+.dawn[data-shot="till"] { --look-x: 6px; --look-y: 5px; }
+.dawn[data-shot="note"] { --look-x: -2px; --look-y: 7px; }
+.dawn:is([data-shot="client"], [data-shot="no"]) { --look-x: -7px; --look-y: 1px; }
+.firing .dawn:not([data-shot="ask"], [data-shot="no"]) .brow { transform: none; }
+.firing .dawn[data-shot="note"] .brow { transform: translateY(-9px); }
+.firing .dawn[data-shot="no"] .brow.left { transform: translateY(5px) rotate(12deg); }
+.firing .dawn[data-shot="no"] .brow.right { transform: translateY(5px) rotate(-12deg); }
+.dawn[data-shot="no"] .head { animation: no 0.45s ease-in-out 2; }
+.dawn[data-nephew] .f-smile { animation: chat 0.24s ease-in-out infinite alternate; }
+
 /* «Asunto: urgente»: la desinstalación */
 .uninstall .script { flex: 1 0 auto; }
 .uninstall .script b { color: #27647c; }
@@ -89,6 +126,11 @@
 .office .hands { animation: hands-in 0.7s ease-out both; }
 .uninstall[data-shot="sent"] :is(.hand-left, .hand-right) { animation: none; }
 
+@keyframes come-back { from { transform: translateX(-420px); opacity: 0; } }
+@keyframes sunrise-sky { from { fill: #16283f; } }
+@keyframes sunrise-roofs { from { fill: #0c1828; } }
+@keyframes lamp-off { from { opacity: 1; } }
+@keyframes sunrise-letters { from { fill: #f0c766; } }
 @keyframes line-in { from { opacity: 0; transform: translateY(0.6rem); } }
 @keyframes shot-in { from { opacity: 0; } }
 @keyframes letter-in { from { opacity: 0; transform: translateY(3rem) rotate(2deg); } }

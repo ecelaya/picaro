@@ -14,6 +14,7 @@ const VOICES = {
   /** Remedios mientras la borran: cada vez más grave. */
   remediosFading: { top: 150, bottom: 84, fall: 6, muffle: 340 },
   paco: { top: 128, bottom: 104, fall: 4, muffle: 520 },
+  fermin: { top: 156, bottom: 126, fall: 4, muffle: 560 },
   alvaro: { top: 104, bottom: 84, fall: 3, muffle: 330 },
 };
 

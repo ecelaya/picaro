@@ -100,7 +100,7 @@ const looks = [
 ];
 
 /** Una silueta. (0, 0) es la coronilla. */
-function Person({ index }: { index: number }) {
+export function Person({ index }: { index: number }) {
   return (
     <g className="person">
       <path d="M-98 330 C-100 190 -76 132 -24 116 V90 H24 V116 C76 132 100 190 98 330 Z" />
@@ -136,7 +136,7 @@ function Queue({ total, inside }: { total: number; inside: number | null }) {
 }
 
 /** Tu nota, pegada por dentro del mostrador. Los renglones crecen con lo escrito. */
-function PinnedNote({ note }: { note: string }) {
+export function PinnedNote({ note }: { note: string }) {
   const letters = note.trim().length;
   const lines = Math.min(7, Math.ceil(letters / 50));
   return (
@@ -157,7 +157,7 @@ function PinnedNote({ note }: { note: string }) {
 }
 
 /** Fermín a tres cuartos: mira hacia el mostrador, donde se ponen los clientes. */
-function Fermin() {
+export function Fermin() {
   return (
     <g className="breath">
       <path d="M284 830 C276 680 316 600 408 566 H514 C608 596 650 680 646 830 Z" fill="#efe8d6" />

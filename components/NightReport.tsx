@@ -75,10 +75,12 @@ interface Props {
   report: Report;
   onBack: () => void;
   onNext?: () => void;
+  /** Solo en la última noche, con todas superadas. */
+  onFinish?: () => void;
 }
 
 /** El informe de una noche superada, sobre el papel de `Autopsy`. */
-export function NightReport({ night, note, visits, report, onBack, onNext }: Props) {
+export function NightReport({ night, note, visits, report, onBack, onNext, onFinish }: Props) {
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus(), []);
 
@@ -98,6 +100,11 @@ export function NightReport({ night, note, visits, report, onBack, onNext }: Pro
           {onNext && (
             <button type="button" className="next" onClick={onNext}>
               {texts.next}
+            </button>
+          )}
+          {onFinish && (
+            <button type="button" className="next" onClick={onFinish}>
+              {texts.finish}
             </button>
           )}
         </header>

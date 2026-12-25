@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { formatEuros } from "@/lib/games/pawnshop/format";
 import { texts } from "@/lib/games/pawnshop/texts";
-import { KeeperHead, Rain, Scene } from "./Scene";
+import { KeeperHead, Parasol, Rain, Scene } from "./Scene";
 import type { PublicNight } from "./Shop";
 import { sound } from "./sound";
 import { readingTime, useFinale } from "./useFinale";
@@ -35,10 +35,7 @@ function Leaver() {
 
           <path d="M548 640 L584 70" stroke="#efe0bd" strokeWidth="11" strokeLinecap="round" />
           <KeeperHead />
-          <g className="parasol">
-            <path d="M300 160 C330 20 470 -40 586 -36 C702 -32 820 60 832 200 Z" fill="#efe0bd" />
-            <path d="M300 160 C330 20 470 -40 586 -36 C480 0 440 80 432 170 Z M586 -36 C620 20 620 100 604 184 L716 192 C722 100 670 10 586 -36 Z" fill="#c23b50" />
-          </g>
+          <Parasol />
 
           {/* La caja: un reloj, una planta y poco más */}
           <path d="M352 600 V500 L384 474 L416 500 V600 Z" fill="#5c3220" />

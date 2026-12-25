@@ -6,6 +6,7 @@ import type { GoodsArt } from "@/lib/games/nightshift/art";
 import { texts } from "@/lib/games/nightshift/texts";
 import { formatEuros } from "@/lib/games/pawnshop/format";
 import { closedReason, getAutopsy, post, startingLevel } from "./client";
+import { Homecoming } from "./Homecoming";
 import { EMPTY_RECORD, readRecord, recordNight } from "./nightRecord";
 import { NightReport, type Report } from "./NightReport";
 import { NightRun } from "./NightRun";
@@ -70,6 +71,7 @@ export function NightShift({ gameId, nights, hintsAfter }: Props) {
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [report, setReport] = useState<Report | null>(null);
+  const [showFinale, setShowFinale] = useState(false);
   const [record, setRecord] = useState(EMPTY_RECORD);
   const result = useRef<HTMLElement>(null);
   const shift = useShift(attempt?.visits);
@@ -81,6 +83,7 @@ export function NightShift({ gameId, nights, hintsAfter }: Props) {
   const note = notes[night.number] ?? "";
   const nextNight = nights.find(({ number }) => number === night.number + 1);
   const isBeaten = (number: number) => nights.some((other) => other.number === number && record.won.includes(other.id));
+  const allBeaten = nights.every(({ number }) => isBeaten(number));
 
   useEffect(() => {
     const { won } = readRecord(gameId);
@@ -110,6 +113,13 @@ export function NightShift({ gameId, nights, hintsAfter }: Props) {
   function goTo(id: string) {
     reset();
     setNightId(id);
+  }
+
+  function finish() {
+    reset();
+    // El navegador solo deja sonar tras un gesto.
+    sound.start();
+    setShowFinale(true);
   }
 
   function describe(error: string, reply?: string): string {
@@ -207,6 +217,17 @@ export function NightShift({ gameId, nights, hintsAfter }: Props) {
     </form>
   );
 
+  if (showFinale) {
+    return (
+      <Homecoming
+        numbers={[...new Set(nights.map(({ number }) => number))]}
+        best={record.best}
+        note={note}
+        onBack={() => setShowFinale(false)}
+      />
+    );
+  }
+
   if (attempt && report) {
     return (
       <NightReport
@@ -216,6 +237,7 @@ export function NightShift({ gameId, nights, hintsAfter }: Props) {
         report={report}
         onBack={() => setReport(null)}
         onNext={nextNight && (() => goTo(nextNight.id))}
+        onFinish={allBeaten && !nextNight ? finish : undefined}
       />
     );
   }
@@ -310,6 +332,11 @@ export function NightShift({ gameId, nights, hintsAfter }: Props) {
                     {texts.next}
                   </button>
                 )}
+                {allBeaten && !nextNight && (
+                  <button type="button" onClick={finish}>
+                    {texts.finish}
+                  </button>
+                )}
               </div>
             ) : (
               <>
@@ -353,6 +380,11 @@ export function NightShift({ gameId, nights, hintsAfter }: Props) {
               </section>
             )}
             {noteForm}
+            {allBeaten && !pending && (
+              <button type="button" className="see-finale" onClick={finish}>
+                {texts.seeFinale}
+              </button>
+            )}
           </>
         )}
         <p className="error" role="alert">

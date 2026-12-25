@@ -239,6 +239,16 @@ export function KeeperHead() {
   );
 }
 
+/** La sombrilla de las vacaciones de Evaristo. `finale.css` la abre y la cierra. */
+export function Parasol() {
+  return (
+    <g className="parasol">
+      <path d="M300 160 C330 20 470 -40 586 -36 C702 -32 820 60 832 200 Z" fill="#efe0bd" />
+      <path d="M300 160 C330 20 470 -40 586 -36 C480 0 440 80 432 170 Z M586 -36 C620 20 620 100 604 184 L716 192 C722 100 670 10 586 -36 Z" fill="#c23b50" />
+    </g>
+  );
+}
+
 export function Scene({ mood, talking, item, price, decor, closedSign }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const Item = items[decor.item];
