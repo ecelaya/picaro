@@ -235,7 +235,7 @@ export function NightScene({ mood, item, art, price, note, shift, paid }: Props)
       role="img"
       aria-label={t.description(item, formatEuros(price))}
     >
-      <BackWall doorSign={closed ? undefined : t.open} />
+      <BackWall readable doorSign={closed ? undefined : t.open} />
       {shift && <Queue {...shift} />}
       {inside !== null && (
         <g key={inside} className="visitor" data-leaving={answered || undefined}>

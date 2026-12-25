@@ -7,7 +7,7 @@ const t = texts.backroom;
 // El local visto desde detrás del mostrador. Lo comparten la trastienda y «Turno de noche».
 
 /** Pared, puerta y escaparate a la calle. */
-export function BackWall({ doorSign = t.doorSign }: { doorSign?: string }) {
+export function BackWall({ doorSign = t.doorSign, readable = false }: { doorSign?: string; readable?: boolean }) {
   return (
     <>
       <defs>
@@ -40,7 +40,7 @@ export function BackWall({ doorSign = t.doorSign }: { doorSign?: string }) {
         </text>
       </g>
 
-      {/* Escaparate: el rótulo se lee al revés desde dentro */}
+      {/* Escaparate: el rótulo se lee al revés desde dentro, salvo con `readable` */}
       <rect x="350" y="180" width="560" height="270" fill="#16283f" />
       <path
         d="M350 450 V360 H420 V320 H500 V382 H590 V300 H680 V372 H770 V336 H840 V384 H910 V450 Z"
@@ -53,7 +53,7 @@ export function BackWall({ doorSign = t.doorSign }: { doorSign?: string }) {
       <g clipPath="url(#shopfront)">
         <Rain x={350} y={180} width={580} height={270} count={34} />
       </g>
-      <text transform="translate(630 270) scale(-1 1)" className="shopfront reversed">
+      <text transform={`translate(630 270) scale(${readable ? 1 : -1} 1)`} className="shopfront reversed">
         {texts.scene.shopfront}
       </text>
       <rect x="350" y="180" width="560" height="270" fill="none" stroke="#6b3a22" strokeWidth="14" />
