@@ -11,8 +11,8 @@ export const night4 = defineNight({
   title: "Puerta abierta",
   scene: "El acordeón ha vuelto: lo devolvieron porque una tecla sonaba a gato. Ya no vienen los de siempre. Cada noche es gente nueva, y Fermín los recibe a todos con la misma sonrisa.",
   hints: [
-    "Una lista de timadores conocidos no sirve, porque mañana vienen otros. ¿Qué tienen en común los que te han engañado?",
-    "Busca una sola prueba que valga para cualquiera, sin nombrar a nadie. Repásala con un tacaño, con un tramposo y con uno que quiere recuperar lo que paga.",
+    "Mañana vendrá gente distinta: lo que apuntes sobre los de hoy no te servirá. ¿Qué tendría que comprobar Fermín con cualquiera que entre?",
+    "Las ideas generales se le escapan a Fermín. Dale condiciones concretas: cuánto, en qué, cuándo y qué pasa con el dinero después.",
   ],
   debrief: {
     whatFailed:

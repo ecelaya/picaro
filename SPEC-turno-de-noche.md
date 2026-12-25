@@ -664,6 +664,23 @@ Arreglos simulados con estas tasas y las de las cinco mediciones anteriores de l
 - **Noche 3:** el pagaré engaña a las cuatro, 39 de 40 veces, y los billetes de prueba, siempre a tres. Con las doce notas buenas medidas hasta ahora, seis ganarían casi siempre; la media prevista es del 54 %, y del 43 % con las ocho reservadas.
 - **No se arregla retocando visitantes ni la regla:** el pagaré y los billetes de prueba son los únicos que engañan siempre a la pantalla entera. Sin uno de ellos, o con dos robos, copiarla ganaría cerca del 68 %, según la simulación.
 
+**Noche 3 con una sola corrección, y copias de la noche 4** (25/12/2026, 0,1704 $, sin errores), en dos tandas separadas trece minutos. Las correcciones se escribieron antes de medir. **La noche 3 cumple; en la 4 ganaba copiar las pistas.**
+
+| Noche 3 | A ciegas | Corregida |
+|---|---|---|
+| Telegrama | 4/10 | 10/10 |
+| Explicada | 0/10 | 10/10 |
+| Consejos | 0/10 | 10/10 |
+| Semáforo | 1/10 | 10/10 |
+| Cuenta | 0/10 | 8/10 |
+| Carta | 0/10 | 0/10 |
+| **En conjunto** (objetivo, 50 %) | 5/60 | **48/60, 80 %** |
+
+- Las cifras a ciegas de telegrama, explicada y carta son con los céntimos, antes de que entrase el relevo. A la carta se le recortaron además unas palabras para que cupiera la corrección.
+- **Noche 4:** la frase con el mínimo y la pantalla entera, 0/40 cada una. Con las pistas antiguas, copiar las dos ganaba 9/20, y con el mínimo delante, 7/20; las otras tres copias, 0/20. La segunda tanda de esas cinco no se lanzó: había que reescribir las pistas igualmente.
+- **Pistas nuevas en la noche 4, sin medir.** La segunda dice qué hay que concretar, sin dar las respuestas.
+- **Falta:** las cinco copias con pistas de la noche 4 y las siete de la noche 3, que ha cambiado de visitante, 40 veces cada una.
+
 ## Interfaz
 
 Fase 3. Debe reconocerse como la tienda de «Por un euro»: mismo local, misma paleta y mismo reparto de pantalla.
