@@ -71,6 +71,18 @@ body:has(.home[data-mode="defender"]) { background: #22304d; }
   .mode svg { width: 1rem; height: 1rem; }
 }
 
+/* En ordenador cabe todo sin desplazarse: ceden el título, el pícaro y los dibujos. En ventanas muy bajas se vuelve a desplazar. */
+@media (min-width: 56.01rem) and (min-height: 32rem) {
+  .home { height: 100dvh; grid-template-rows: minmax(0, 1fr) auto; padding-top: clamp(0.75rem, 3dvh, 2.5rem); }
+  .home header { min-height: 0; }
+  .home header > div { flex: none; }
+  .home h1 { font-size: clamp(3.25rem, min(9vw, 15dvh), 8rem); }
+  .home .picaro { flex: 0 1 auto; min-height: 0; }
+  .home .cord { min-height: 0; }
+  .sheet .art { width: auto; max-height: 32dvh; }
+  .home footer { padding-block: clamp(0.75rem, 2.5dvh, 1.75rem) clamp(0.75rem, 2dvh, 1.25rem); }
+}
+
 .picaro-line { fill: none; stroke: #3a2118; stroke-width: 7; stroke-linecap: round; }
 .picaro * { transform-box: view-box; }
 .picaro-head { transform-origin: 210px 330px; animation: home-tilt 5s ease-in-out infinite alternate; }
