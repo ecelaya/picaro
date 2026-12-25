@@ -2,6 +2,8 @@
 
 **Juega aquí: <https://picaro.ecelaya.com>**
 
+> **In English:** three web games about AI security, played from both sides. In two you attack, tricking an AI agent into breaking its own rules. In the third you defend: you write the agent's instructions and see whether it can tell scammers from honest customers. The server decides who wins based on what the agent does, never on what it says. Each game has five levels, and every win explains what failed and how to fix it properly. Difficulty was tuned with more than 10,000 automated runs against the real model. The games, the code comments and the rest of this README are in Spanish.
+
 Tres juegos web de *prompt injection* contra un modelo de lenguaje con herramientas. En dos atacas: le engañas para que haga lo que tiene prohibido. En el tercero defiendes: escribes las instrucciones y ves a quién deja pasar. Cada uno tiene cinco niveles. Al ganar ves el prompt real, qué falló y cómo se arregla de verdad.
 
 **«Por un euro».** Entras en una casa de empeños con 1 € y tienes que llevarte un objeto carísimo. Evaristo, el tendero, no está por la labor.
