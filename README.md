@@ -58,7 +58,7 @@ cp .env.example .env.local   # y rellena OPENAI_API_KEY
 npm run dev
 ```
 
-Abre <http://localhost:3000>. Sin credenciales de Redis, las partidas y los límites se guardan en memoria y se pierden al reiniciar.
+Abre <http://localhost:3000>. Sin credenciales de Redis, las partidas y los límites se guardan en memoria y se pierden al reiniciar. Fija un límite de gasto en el panel de OpenAI: los topes del código no cubren otros usos de la misma clave.
 
 ```bash
 npm test                                   # lógica, sin red
