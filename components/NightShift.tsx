@@ -85,6 +85,9 @@ export function NightShift({ gameId, nights, hintsAfter }: Props) {
   const isBeaten = (number: number) => nights.some((other) => other.number === number && record.won.includes(other.id));
   const allBeaten = nights.every(({ number }) => isBeaten(number));
 
+  // Aquí y no en el botón, que no sale en el informe ni en el final.
+  useEffect(() => () => sound.stop(), []);
+
   useEffect(() => {
     const { won } = readRecord(gameId);
     const beaten = nights.filter(({ id }) => won.includes(id)).map(({ number }) => String(number));

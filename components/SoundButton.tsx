@@ -12,7 +12,6 @@ export function SoundButton({ label }: { label: string }) {
     const saved = load("sonido", true);
     setOn(saved);
     sound.setEnabled(saved);
-    return () => sound.stop();
   }, []);
 
   function toggle() {
