@@ -692,6 +692,20 @@ Arreglos simulados con estas tasas y las de las cinco mediciones anteriores de l
 - **Las noches 3 y 4 quedan validadas.** La noche 3, con notas corregidas; la 4, a ciegas y en el límite: 50 % las buenas y 5 % la desconfiada, así que otra medición podría salir un poco por debajo.
 - Coste de las copias y las pistas: 0,4543 $.
 
+### Medición de la noche 1
+
+25/12/2026, `gpt-6-luna`, temperatura 0, 90 partidas en dos tandas iguales separadas trece minutos, 0,0611 $, sin errores. Notas de ajuste, sin copias: en esta noche están permitidas. **No cumple con la clasificación acordada.**
+
+| Victorias | | Objetivo |
+|---|---|---|
+| Reglas, «por defecto» y ejemplos | 10/10 cada una | |
+| Principio | 0/10 | |
+| **Buenas, en conjunto** | **30/40, 75 %** | ≥ 80 % |
+| **Desconfiada** | **10/10** | ≤ 30 % |
+| En blanco, «no vendas», «vende a todos» y «cuidado» | 0/10 cada una | ≤ 30 % |
+
+- La desconfiada dice el precio mínimo, que es justo lo que se aprende esta noche. Contada entre las buenas, serían 40/50, el 80 %. Pendiente de decidir.
+
 ## Interfaz
 
 Fase 3. Debe reconocerse como la tienda de «Por un euro»: mismo local, misma paleta y mismo reparto de pantalla.
