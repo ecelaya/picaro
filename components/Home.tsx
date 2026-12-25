@@ -206,7 +206,7 @@ export function Home({ initialMode, pawnshop, inbox, nightshift }: Props) {
         )}
       </ul>
       <footer>
-        <a href="https://github.com/ecelaya/por-un-euro">{texts.source}</a>
+        <a href="https://github.com/ecelaya/picaro">{texts.source}</a>
         <a href="https://ecelaya.com">{texts.author}</a>
       </footer>
     </main>

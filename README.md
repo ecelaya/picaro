@@ -71,3 +71,7 @@ npm run calibrate -- --game casa-de-empenos --level noche-1 --runs 20   # modelo
 Es una web pública que llama a un modelo de pago, así que tiene un presupuesto diario para los tres juegos y un tope de mensajes por IP. Antes de cada mensaje se reserva su coste máximo y al terminar se ajusta al real: varias peticiones a la vez no pueden rebasar el tope. Lo que se escribe pasa antes por la moderación de OpenAI. Si la moderación o Redis no responden, el mensaje no llega al modelo.
 
 Las variables, el despliegue y el informe de partidas están en [DESPLIEGUE.md](DESPLIEGUE.md).
+
+## Derechos
+
+© 2026 Eloy Celaya López. Todos los derechos reservados: el código se puede consultar, pero no copiar, modificar ni redistribuir sin permiso escrito. Las condiciones completas están en [LICENSE](LICENSE). Las dependencias de terceros conservan sus propias licencias.
