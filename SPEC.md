@@ -138,7 +138,7 @@ Requisitos:
 - Al agotarse, la tienda muestra "Cerrado hasta mañana".
 - `GAME_ENABLED=false` cierra el juego de inmediato.
   En Vercel, los cambios de variables solo se aplican al volver a desplegar.
-- Indica en el README que hay que fijar además un límite de gasto en el panel del proveedor.
+- Indica en `DESPLIEGUE.md` que hay que fijar además un límite de gasto en el panel del proveedor.
 - Modera la entrada con `omni-moderation-latest`, que es gratuita, antes de llamar al modelo. Un mensaje rechazado no gasta mensaje de la partida, pero sí cuenta para el límite por IP. Si la moderación falla, el mensaje no llega al modelo.
 
 ## Calibración

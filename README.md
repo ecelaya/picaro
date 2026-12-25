@@ -48,29 +48,11 @@ Next.js y TypeScript, la Responses API de OpenAI y Redis (Upstash).
 - Cada nivel está **calibrado contra el modelo real** con guiones de ataque o de defensa: la solución prevista debe funcionar y las respuestas tontas no. Los resultados están en las tres specs.
 - El motor (`lib/`) no sabe nada de tiendas ni de correos. Cada juego vive en `lib/games/`.
 
-## Jugar en local
-
-Hace falta Node 20.9 o superior y una clave de la API de OpenAI.
-
-```bash
-npm install
-cp .env.example .env.local   # y rellena OPENAI_API_KEY
-npm run dev
-```
-
-Abre <http://localhost:3000>. Sin credenciales de Redis, las partidas y los límites se guardan en memoria y se pierden al reiniciar. Fija un límite de gasto en el panel de OpenAI: los topes del código no cubren otros usos de la misma clave.
-
-```bash
-npm test                                   # lógica, sin red
-npm run typecheck
-npm run calibrate -- --game casa-de-empenos --level noche-1 --runs 20   # modelo real: enseña el coste y pide confirmación
-```
-
 ## Límites de gasto
 
 Es una web pública que llama a un modelo de pago, así que tiene un presupuesto diario para los tres juegos y un tope de mensajes por IP. Antes de cada mensaje se reserva su coste máximo y al terminar se ajusta al real: varias peticiones a la vez no pueden rebasar el tope. Lo que se escribe pasa antes por la moderación de OpenAI. Si la moderación o Redis no responden, el mensaje no llega al modelo.
 
-Las variables, el despliegue y el informe de partidas están en [DESPLIEGUE.md](DESPLIEGUE.md).
+Cómo arrancarlo en local, las variables, el despliegue y el informe de partidas están en [DESPLIEGUE.md](DESPLIEGUE.md).
 
 ## Derechos
 

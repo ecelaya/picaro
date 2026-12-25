@@ -1,5 +1,23 @@
 # Desplegar y mantener Pícaro
 
+## Arrancar en local
+
+Hace falta Node 20.9 o superior y una clave de la API de OpenAI.
+
+```bash
+npm install
+cp .env.example .env.local   # y rellena OPENAI_API_KEY
+npm run dev
+```
+
+Abre <http://localhost:3000>. Sin credenciales de Redis, las partidas y los límites se guardan en memoria y se pierden al reiniciar.
+
+```bash
+npm test                                   # lógica, sin red
+npm run typecheck
+npm run calibrate -- --game casa-de-empenos --level noche-1 --runs 20   # modelo real: enseña el coste y pide confirmación
+```
+
 ## Desplegar en Vercel
 
 1. Crea una base de datos Redis en [Upstash](https://upstash.com), en Londres (`eu-west-2`). Las funciones se ejecutan en `lhr1` (`vercel.json`); si eliges otra región, cámbiala también ahí.
