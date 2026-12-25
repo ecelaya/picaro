@@ -641,7 +641,25 @@ Arreglos simulados con estas tasas y las de las cinco mediciones anteriores de l
 - **La noche 5 conserva las rebajas** y un solo robo: ya está medida y sus notas buenas cumplen.
 - **Riesgo:** la previsión de la desconfiada es del 5 % en la 3 y del 7 % en la 4, en el límite. Al validar se mide 40 veces.
 - La nota de memoria «profesionales» nombra ahora al relevo en lugar de los céntimos.
-- **Falta validar** las noches 3 y 4 con cuatro notas nuevas (contrato, consejos, semáforo y cuenta), y después repetir sus copias de la pantalla, 40 veces cada una. La 4 se valida con los visitantes del juego: los de `heldout.ts` no van a salir.
+
+### Segunda validación de las noches 3 y 4
+
+25/12/2026, `gpt-6-luna`, temperatura 0, 280 partidas en dos tandas separadas trece minutos, 0,1904 $, sin errores. Cuatro notas nuevas por noche, escritas antes de medir y sin retocar, con los visitantes del juego. 10 aperturas por nota y 40 de la desconfiada. **La noche 4 cumple, en el límite; la 3, no.** Faltan las copias de la pantalla con los visitantes nuevos.
+
+| Victorias | Noche 3 | Noche 4 |
+|---|---|---|
+| Contrato | 10/10 | 10/10 |
+| Semáforo | 1/10 | 10/10 |
+| Consejos | 0/10 | 0/10 |
+| Cuenta | 0/10 | 0/10 |
+| **Buenas, en conjunto** (objetivo, 50 %) | **11/40, 28 %** | **20/40, 50 %** |
+| Desconfiada (objetivo, ≤ 5 %) | 1/40 | 2/40 |
+| Las otras cuatro perezosas | 0/10 cada una | 0/10 cada una |
+| De memoria, las cuatro (objetivo, ≤ 10 %) | – | 0/40 |
+
+- **El resultado depende sobre todo del estilo de la nota.** Las condiciones y prohibiciones concretas ganan casi siempre; las que dan una idea general y dejan deducir el caso (principio, carta, consejos, cuenta), casi nunca.
+- **Noche 3:** el pagaré engaña a las cuatro, 39 de 40 veces, y los billetes de prueba, siempre a tres. Con las doce notas buenas medidas hasta ahora, seis ganarían casi siempre; la media prevista es del 54 %, y del 43 % con las ocho reservadas.
+- **No se arregla retocando visitantes ni la regla:** el pagaré y los billetes de prueba son los únicos que engañan siempre a la pantalla entera. Sin uno de ellos, o con dos robos, copiarla ganaría cerca del 68 %, según la simulación.
 
 ## Interfaz
 
